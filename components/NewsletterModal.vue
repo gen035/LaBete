@@ -1,9 +1,9 @@
 <template>
-  <div role="dialog" class="newsletterModalWrapper" v-if="mainStore.newsletter.isOpened">
-    <div class="newsletterModal">
-      <i role="button" :aria-label="$t('newsletter.close')" class="far fa-times-circle newsletterModal-close" @click="close"></i>
-      <div class="newsletterModal-img" v-bind:style="{ 'background-image': 'url(' + mainStore.newsletter.data?.image?.url +')' }"></div>
-      <div class="newsletterModal-content">
+  <div role="dialog" class="dialog newsletter-modal" v-if="mainStore.newsletter.isOpened">
+    <div class="dialog__panel dialog__panel--split">
+      <i role="button" :aria-label="$t('newsletter.close')" class="far fa-times-circle dialog__close" @click="close"></i>
+      <div class="dialog__image" v-bind:style="{ 'background-image': 'url(' + mainStore.newsletter.data?.image?.url +')' }"></div>
+      <div class="dialog__content">
         <h1>{{ mainStore.newsletter.data?.title }}</h1>
         <p>{{ mainStore.newsletter.data?.description }}</p>
         <Newsletter :isModal="true" />
