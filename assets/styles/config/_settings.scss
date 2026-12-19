@@ -69,7 +69,3 @@ $z-newsletter: 998; // newsletter modal: above the page, below the cookie banner
 $z-cookie: 999; // cookie banner and cookie preferences
 $z-notification: 999;
 $z-page-loader: 1000;
-
-// Legacy names still used until the token lanes migrate them
-$z-index-10: $z-page-loader;
-$b-a--short: .25s;
