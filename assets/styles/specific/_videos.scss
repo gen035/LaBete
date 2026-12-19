@@ -3,14 +3,14 @@
     margin-top: 18px;
 
     h2 {
-      font-size: 18px;
+      font-size: $text-md;
       font-weight: 600;
       margin-bottom: 5px;
     }
 
     time {
       color: $gold;
-      font-size: 16px;
+      font-size: $text-base;
       margin-bottom: 16px;
       display: block;
     }
@@ -30,7 +30,7 @@
         height: 100%;
         border: 0;
         border-radius: 8px;
-        box-shadow: 5px 5px 20px 5px rgba(0,0,0,0.3);
+        box-shadow: 5px 5px 20px 5px rgba($black, 0.3);
       }
     }
   }

@@ -6,7 +6,7 @@
       background-color: $very-light-grey;
       padding: 5px 10px;
       height: 30px;
-      border-radius: 35px;
+      border-radius: $radius-pill;
       &:first-of-type {
         margin-left: 0;
       }
@@ -14,7 +14,7 @@
   }
 
   img {
-    border-radius: 10px;
+    border-radius: $radius;
   }
   
   time {
@@ -45,7 +45,7 @@
   &-item {
     cursor: pointer;
     display: flex;
-    transition: opacity 125ms linear;
+    transition: opacity $duration-fast linear;
     &-date {
       color: $gold;
     }
@@ -55,7 +55,7 @@
     }
 
     h1 {
-      font-size: 24px;
+      font-size: $text-xl;
       margin: 0 auto 12px auto;
       text-align: left;
       &::after {
@@ -71,7 +71,7 @@
     }
 
     img {
-      border-radius: 10px;
+      border-radius: $radius;
     }
 
     &:hover {

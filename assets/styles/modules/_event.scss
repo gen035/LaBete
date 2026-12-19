@@ -2,10 +2,10 @@
   border: 1px solid $gold;
   display: block;
   margin-bottom: 32px;
-  transition: opacity 250ms ease-in;
-  border-radius: 10px;
+  transition: opacity $duration-base ease-in;
+  border-radius: $radius;
   overflow: hidden;
-  @media (min-width: 992px) {
+  @include media-breakpoint-up(lg) {
     display: flex;
   }
 }
@@ -15,7 +15,7 @@
 .event-content {
   flex: 1 1 40%;
   width: 100%;
-  @media (min-width: 992px) {
+  @include media-breakpoint-up(lg) {
     min-height: 300px;
     width: auto;
   }
@@ -29,7 +29,7 @@
   background-position: center;
   background-size: 100% auto;
   width: 100%;
-  @media (min-width: 992px) {
+  @include media-breakpoint-up(lg) {
     flex: 0 0 60%;
   }
 }
@@ -39,12 +39,12 @@
   width: 100%;
 }
 .event-name {
-  font-size: 18px;
+  font-size: $text-md;
   margin-bottom: 5px;
 }
 .event-city {
   color: $gold;
-  font-size: 14px;
+  font-size: $text-sm;
   margin-bottom: 14px;
 }
 .event-venue {
@@ -62,7 +62,7 @@
 
   h2 {
     font-weight: 600;
-    font-size: 24px;
+    font-size: $text-xl;
   }
 }
 .event-links {
