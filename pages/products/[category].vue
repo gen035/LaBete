@@ -9,7 +9,7 @@
       <div class="row" v-if="categoryDesc">
         <div
           v-html="categoryDesc"
-          class="col-md-8 offset-md-2 text-center product-description"
+          class="col-md-8 offset-md-2 text-center products__description"
         />
       </div>
       <div class="row">
