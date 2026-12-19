@@ -1,14 +1,14 @@
 .cookiePreferencesModalWrapper {
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: $overlay-bg;
   position: fixed;
   height: 100%;
   width: 100%;
   top: 0;
   left: 0;
-  z-index: 999;
+  z-index: $z-cookie;
   .cookiePreferencesModal {
     background-color: $medium-grey;
-    border-radius: 10px;
+    border-radius: $radius;
     position: fixed;
     left: 50%;
     top: 50%;
@@ -16,7 +16,7 @@
     padding: 20px;
     width: 80%;
     max-width: 600px;
-    @media (min-width: 576px) {
+    @include media-breakpoint-up(sm) {
       width: 80%;
       max-width: 500px;
     }
@@ -37,7 +37,7 @@
         font-size: 20px;
       }
       p {
-        font-size: 12px;
+        font-size: $text-xs;
       }
     }
     button {

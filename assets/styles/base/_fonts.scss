@@ -1,14 +1,14 @@
 .title-h1,
 h1 {
-  font-family: 'PT Serif', serif;
-  font-size: 36px;
+  font-family: $font-serif;
+  font-size: $text-3xl;
   margin: 48px 0;
   position: relative;
   text-align: center;
 }
 
 .title-h2 {
-  font-size: 24px;
+  font-size: $text-xl;
   margin: 48px 0;
   position: relative;
   text-align: center;

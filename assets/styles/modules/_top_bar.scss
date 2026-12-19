@@ -1,9 +1,9 @@
 .top-bar {
   background-color: $dark-grey;
-  font-family: 'Assistant', sans-serif;
+  font-family: $font-sans;
   padding: 8px;
   text-align: center;
-  @media (min-width: 768px) {
+  @include media-breakpoint-up(md) {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -17,7 +17,7 @@
 }
 .top-bar-list {
   text-align: center;
-  @media (min-width: 768px) {
+  @include media-breakpoint-up(md) {
     text-align: right;
   }
 }

@@ -1,7 +1,7 @@
 header {
   &.header {
     padding: 16px;
-    @media (min-width: 992px) {
+    @include media-breakpoint-up(lg) {
       height: 120px;
     }
     img {
@@ -9,26 +9,26 @@ header {
     }
   }
   .header-logo-wrapper {
-    @media (min-width: 768px) {
+    @include media-breakpoint-up(md) {
       text-align: center;
     }
-    @media (min-width: 992px) {
+    @include media-breakpoint-up(lg) {
       text-align: left;
     }
   }
   .header-nav-wrapper {
     display: none;
-    @media (min-width: 768px) {
+    @include media-breakpoint-up(md) {
       display: block;
       text-align: center;
     }
-    @media (min-width: 992px) {
+    @include media-breakpoint-up(lg) {
       text-align: right;
     }
     .header-nav {
       display: inline;
       margin-top: 24px;
-      @media (min-width: 1200px) {
+      @include media-breakpoint-up(xl) {
         margin-top: 0;
       }
     }
@@ -59,11 +59,11 @@ header {
       cursor: pointer;
       position: relative;
       .fa {
-        font-size: 18px;
+        font-size: $text-md;
       }
       span {
         display: none;
-        background-color: red;
+        background-color: $color-alert;
         height: 5px;
         width: 5px;
         border-radius: 50%;
@@ -94,7 +94,7 @@ header {
       i {
         color: $gold;
         margin-left: 10px;
-        transition: transform 250ms linear;
+        transition: transform $duration-base linear;
       }
     }
   }
@@ -102,7 +102,7 @@ header {
     text-align: center;
     span {
       display: none;
-      background-color: red;
+      background-color: $color-alert;
       height: 5px;
       width: 5px;
       border-radius: 50%;

@@ -13,7 +13,7 @@
   &-item {
     margin: 0 auto 20px auto;
     position: relative;
-    transition: border-color 125ms linear;
+    transition: border-color $duration-fast linear;
     &:hover {
       border-color: $gold;
     }
@@ -23,13 +23,13 @@
     }
     .cart-item-qty {
       font-weight: bold;
-      font-size: 14px;
+      font-size: $text-sm;
     }
     .cart-item-delete {
       cursor: pointer;
-      font-size: 12px;
+      font-size: $text-xs;
       text-transform: uppercase;
-      transition: color 125ms linear;
+      transition: color $duration-fast linear;
       text-align: right;
       &:hover {
         color: $gold;
@@ -49,15 +49,15 @@
     position: absolute;
     height: 100%;
     width: 100%;
-    background: rgba(255, 255, 255, 0.9);
-    z-index: 1;
+    background: rgba($white, 0.9);
+    z-index: $z-raised;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     i {
-      color: #da1616;
+      color: $color-error;
       margin: 0 0 5px 0;
     }
     h3 {
@@ -65,7 +65,7 @@
       font-weight: 500;
     }
     p {
-      font-size: 12px;
+      font-size: $text-xs;
       font-weight: 600;
     }
   }
