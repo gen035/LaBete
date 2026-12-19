@@ -9,12 +9,12 @@
           <img v-if="$i18n.locale === 'en'" src="~/assets/images/quebec_en.png" class="product-card-quebec" />
         </div>
         <div class="product-card-name">{{ product.name }}</div>
-        <div v-if="!product.sale && this.in_stock" class="product-card-price">{{ formatPrice(product.price) }}</div>
-        <div v-if="product.sale && this.in_stock" class="product-card-price product-card-price--sale">
+        <div v-if="!product.sale && this.in_stock" class="product-card-price price">{{ formatPrice(product.price) }}</div>
+        <div v-if="product.sale && this.in_stock" class="product-card-price price price--sale">
           <span>{{ formatPrice(product.price) }}</span>
-          <s v-if="product.orig_price != null">{{ formatPrice(product.orig_price) }}</s>
+          <s v-if="product.orig_price != null" class="price__original">{{ formatPrice(product.orig_price) }}</s>
         </div>
-        <div v-if="product.stock_status !== 'in_stock'" class="product-card-price product-card-price--sold">
+        <div v-if="product.stock_status !== 'in_stock'" class="product-card-price price price--sold">
           <span>{{$t('product.sold')}}</span>
         </div>
       </div>
