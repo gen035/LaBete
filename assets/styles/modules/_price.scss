@@ -1,1 +1,12 @@
 // Shared price block: current price, struck-through original price, sale and sold states.
+// Context sizes stay with the page/card/cart rules.
+.price {
+  font-weight: 600;
+  &--sold {
+    color: $color-alert;
+  }
+}
+
+.price--sale .price__original {
+  color: $color-alert;
+}

@@ -136,24 +136,19 @@
     }
   }
   &-price {
-    font-weight: 600;
     font-size: $text-xl;
-    &--sale {
+    &.price--sale {
       font-size: $text-lg;
       @include media-breakpoint-up(sm) {
         font-size: $text-xl;
       }
-      s {
-        color: $color-alert;
-        font-size: $text-base;
-        font-weight: 400;
-        @include media-breakpoint-up(sm) {
-          font-size: $text-md;
-        }
-      }
     }
-    &--sold {
-      color: $color-alert;
+    .price__original {
+      font-size: $text-base;
+      font-weight: 400;
+      @include media-breakpoint-up(sm) {
+        font-size: $text-md;
+      }
     }
   }
 }

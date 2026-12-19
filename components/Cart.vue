@@ -39,12 +39,12 @@
                     <div class="card-body d-flex flex-column justify-content-between">
                       <h5 class="card-title">{{ item.product.name && item.product.name.substring(0, 20) + '...' }}</h5>
                       <div v-if="!item.discount_each" class="card-text row">
-                        <div class="col-12 cart-item-price">{{ formatPrice(item.price) }}</div>
+                        <div class="col-12 cart-item-price price">{{ formatPrice(item.price) }}</div>
                       </div>
                       <div v-if="item.discount_each" class="card-text row">
-                        <div class="col-6 cart-item-price">
+                        <div class="col-6 cart-item-price price">
                           {{ formatPrice(item.price - item.discount_each) }}
-                          <s class="col-8">{{ formatPrice(item.price) }}</s>
+                          <s class="col-8 price__original">{{ formatPrice(item.price) }}</s>
                         </div>
                       </div>
                       <div class="card-text row">
