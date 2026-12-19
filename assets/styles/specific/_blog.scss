@@ -1,5 +1,5 @@
 .blog {
-  &-header {
+  &__header {
     border-radius: $radius;
     display: flex;
     padding: 50px 0;
@@ -33,7 +33,7 @@
     }
   }
 
-  &-empty {
+  &__empty {
     h2 {
       margin: 0 auto 36px auto;
     }
