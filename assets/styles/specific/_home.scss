@@ -116,7 +116,7 @@
   }
 
   .block {
-    &-text {
+    &__text {
       text-align: left;
       background-color: $very-light-grey;     
       @include media-breakpoint-up(sm) {
@@ -137,7 +137,7 @@
       }
     }
 
-    &-img {
+    &__img {
       background-size: cover;
       height: 320px;
       @include media-breakpoint-up(md) {
@@ -149,8 +149,8 @@
     }
   }
 
-  .block-small {
-    .block-text {
+  .block--small {
+    .block__text {
       background-color: $beige;
       @include media-breakpoint-up(sm) {
         font-size: $text-base;
