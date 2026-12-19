@@ -8,7 +8,7 @@
         </p>
         <button class="button-simple" @click="goHome">{{ $t('error.home') }}</button>
         <Media
-          classes="error-img"
+          classes="error__image"
           :image="mainStore.settings?.error_image"
         />
       </div>
