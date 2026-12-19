@@ -23,7 +23,7 @@
     <div v-if="content" class="row">
       <div class="offset-md-3 col-md-6">
         <h2 class="title-h1">{{ content.title_passed?.[0]?.text }}</h2>
-        <ul class="accordion">
+        <ul class="passed-events">
           <template
             v-for="(item, index) in passed"
             :key="index">
