@@ -1,30 +1,30 @@
 .cart {
   cursor: pointer;
-  &-image {
+  &__image {
     background-size: cover;
     background-position: center center;
   }
-  &-title {
+  &__title {
     margin: 24px 0;
   }
-  &-items {
+  &__items {
     margin-top: 36px;
   }
-  &-item {
+  &__item {
     margin: 0 auto 20px auto;
     position: relative;
     transition: border-color $duration-fast linear;
     &:hover {
       border-color: $gold;
     }
-    .cart-item-price {
+    .cart__item-price {
       margin-bottom: 2px;
     }
-    .cart-item-qty {
+    .cart__item-qty {
       font-weight: bold;
       font-size: $text-sm;
     }
-    .cart-item-delete {
+    .cart__item-delete {
       cursor: pointer;
       font-size: $text-xs;
       text-transform: uppercase;
@@ -35,16 +35,16 @@
       }
     }
   }
-  &-shipping {
+  &__shipping {
     font-size: 11px;
   }
-  &-footer {
+  &__footer {
     .row {
       padding: 10px 5px;
       border-top: 1px solid $medium-grey;
     }
   }
-  &-unavailable {
+  &__unavailable {
     position: absolute;
     height: 100%;
     width: 100%;
