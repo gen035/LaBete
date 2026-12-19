@@ -13,7 +13,7 @@
         <div
           v-for="(video, index) in content.videos"
           :key="(video.video_link && video.video_link.embed_url) || index"
-          class="col-md-6 offset-md-3 mb-5 video"
+          class="col-md-6 offset-md-3 mb-5 videos__video"
         >
           <h2>{{ asText(video.video_title) }}</h2>
 
@@ -22,11 +22,11 @@
           </time>
 
           <div
-            class="video-wrapper"
+            class="videos__video-wrapper"
             v-if="video.video_link && video.video_link.html"
           >
             <div
-              class="video-embed"
+              class="videos__video-embed"
               v-html="responsiveEmbed(video.video_link.html)"
             />
           </div>
