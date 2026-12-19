@@ -3,8 +3,29 @@
   @media (min-width: 576px) {
     padding-top: 50px;
   }
+  &-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    transition: color $b-a--short;
+
+    &:hover,
+    &:focus-visible {
+      color: $gold;
+    }
+  }
   &-slider{
     position: relative;
+
+    @media (min-width: 992px) {
+      position: sticky;
+      top: 24px;
+      align-self: flex-start;
+    }
 
     .product-card-quebec {
       position: absolute;
@@ -15,6 +36,23 @@
 
     img {
       border-radius: 10px;
+    }
+
+    .carousel {
+      --vc-nav-width: 40px;
+      --vc-nav-height: 40px;
+      --vc-nav-border-radius: 50%;
+      --vc-nav-background: #{rgba($white, .85)};
+      --vc-nav-color: #{$dark-grey};
+      --vc-nav-color-hover: #{$gold};
+    }
+
+    .carousel__prev,
+    .carousel__next {
+      display: none;
+      @media (min-width: 992px) {
+        display: flex;
+      }
     }
 
     .carousel__pagination-button::after {
@@ -60,6 +98,27 @@
     @media (min-width: 576px) {
       font-size: 18px;
       margin-bottom: 28px;
+    }
+    @media (min-width: 992px) {
+      margin-bottom: 0;
+      &::after {
+        content: none;
+      }
+    }
+  }
+  &-buy {
+    @media (min-width: 992px) {
+      position: relative;
+      margin-bottom: 43px;
+      &::after {
+        content: "";
+        position: absolute;
+        width: 50px;
+        height: 5px;
+        bottom: -22px;
+        left: 0;
+        background-color: $gold;
+      }
     }
   }
   &-price {
