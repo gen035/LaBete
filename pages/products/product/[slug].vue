@@ -7,7 +7,7 @@
         </a>
         <div class="row">
           <div class="col-md-6 col-lg-5 product-slider">
-            <Carousel v-if="product && product.images && product.images.length > 0" :wrap-around="true" :autoplay="product.images.length > 1 ? 5000 : 0" :pause-autoplay-on-hover="true" :items-to-show="1">
+            <Carousel v-if="product && product.images && product.images.length > 0" :wrap-around="true" :items-to-show="1" :style="{ '--gallery-ratio': galleryRatio }">
               <Slide v-for="(image, index) in product.images" :key="index">
                 <!-- First photo is the LCP element: server-render it and fetch it first instead of lazy-loading a placeholder. -->
                 <img v-if="index === 0" :src="withSwellImageWidth(image.file.url, 750)" :srcset="imageSrcset(image.file.url)" :sizes="IMAGE_SIZES" :alt="`${product.name} - ${index}`" fetchpriority="high"/>
@@ -28,17 +28,17 @@
             <h1 class="product-title">{{product?.name}}</h1>
             <div class="product-desc order-lg-2" v-html="product?.description" />
             <div v-if="product && product.stock_level > 0" class="product-buy order-lg-1">
-              <div v-if="!product.sale" class="product-price">{{product.price}}$</div>
+              <div v-if="!product.sale" class="product-price">{{ formatPrice(product.price) }}</div>
               <div v-else class="product-price product-price--sale">
-                <span>{{product.price}}$</span>
-                <s>{{product.orig_price}}$</s>
+                <span>{{ formatPrice(product.price) }}</span>
+                <s v-if="product.orig_price != null">{{ formatPrice(product.orig_price) }}</s>
               </div>
               <AddToCart v-if="product.preview_only !== true" :product="product" />
             </div>
           </div>
         </div>
         <div class="row" v-if="getProductRecommended && getProductRecommended.length > 0">
-          <div class="col-md-12"><h1>{{ $t('product.recommended') }}</h1></div>
+          <div class="col-md-12"><h2 class="title-h1">{{ $t('product.recommended') }}</h2></div>
           <div class="row d-flex justify-content-center">
             <ProductCard v-for="(upsell, index) in getProductRecommended" :product="upsell" :key="index"/>
           </div>
@@ -77,6 +77,7 @@ function goBack() {
   else router.push(productsPath)
 }
 
+const formatPrice = usePriceFormat()
 const productApi = useProductApi()
 const productStore = useProductStore()
 
@@ -101,6 +102,15 @@ const { data: product } = useAsyncData(`product-${route.params.slug}`, async (nu
     console.error('[product] Failed to fetch product:', err?.message || String(err))
     return null
   }
+})
+
+// Every slide gets the shape of the product's tallest photo (product shots are 3:4, model shots 2:3),
+// so the gallery doesn't jump in height or recentre between photos. Swell stores the original dimensions.
+const galleryRatio = computed(() => {
+  const ratios = (product.value?.images ?? [])
+    .map(image => image?.file?.width && image?.file?.height ? image.file.width / image.file.height : 0)
+    .filter(ratio => ratio > 0)
+  return ratios.length ? Math.min(...ratios) : undefined
 })
 
 const requestUrl = useRequestURL()

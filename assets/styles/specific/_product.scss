@@ -38,6 +38,12 @@
       border-radius: 10px;
     }
 
+    .carousel__slide img {
+      width: 100%;
+      aspect-ratio: var(--gallery-ratio);
+      object-fit: contain;
+    }
+
     .carousel {
       --vc-nav-width: 40px;
       --vc-nav-height: 40px;

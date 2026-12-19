@@ -20,6 +20,7 @@ const ClientOnlyStub = defineComponent({
 beforeEach(() => {
   vi.stubGlobal('useI18n', () => ({ locale: 'en' }))
   vi.stubGlobal('useRouter', () => ({ push: vi.fn() }))
+  vi.stubGlobal('usePriceFormat', () => (amount: number) => `$${amount}`)
 })
 
 async function renderProduct(product: Record<string, unknown>) {
