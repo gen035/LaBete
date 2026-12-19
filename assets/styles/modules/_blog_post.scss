@@ -45,7 +45,7 @@
   &-item {
     cursor: pointer;
     display: flex;
-    transition: all 125ms linear;
+    transition: opacity 125ms linear;
     &-date {
       color: $gold;
     }

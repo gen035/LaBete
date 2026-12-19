@@ -1,7 +1,6 @@
 .store {
   padding: 15px;
   position: relative;
-  transition: all 125ms linear;
 }
 .store::after {
   background-color: $dark-grey;
