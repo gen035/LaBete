@@ -1,8 +1,5 @@
 module.exports = {
   customSyntax: 'postcss-scss',
-  ignoreFiles: [
-    'assets/styles/slick/**/*.scss',
-  ],
   plugins: [
     'stylelint-scss',
   ],
