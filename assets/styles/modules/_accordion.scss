@@ -12,9 +12,9 @@
     font-weight: 700;
     padding: 15px 0;
     position: relative;
-    -webkit-transition: all .4s ease;
-    -o-transition: all .4s ease;
-    transition: all .4s ease;
+    -webkit-transition: color .4s ease;
+    -o-transition: color .4s ease;
+    transition: color .4s ease;
   }
   li {
     cursor: pointer;
@@ -27,9 +27,9 @@
       left: 12px;
       position: absolute;
       top: 16px;
-      -webkit-transition: all .4s ease;
-      -o-transition: all .4s ease;
-      transition: all .4s ease;
+      -webkit-transition: color .4s ease, -webkit-transform .4s ease;
+      -o-transition: color .4s ease, -o-transform .4s ease;
+      transition: color .4s ease, transform .4s ease;
 
       &.fa-chevron-down {
         font-size: 16px;
