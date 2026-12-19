@@ -20,4 +20,11 @@
     max-width: 100%;
     border-radius: $radius;
   }
+
+  &--mobile-image &__image {
+    display: none;
+    @include media-breakpoint-up(md) {
+      display: block;
+    }
+  }
 }

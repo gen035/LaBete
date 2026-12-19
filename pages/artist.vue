@@ -1,5 +1,5 @@
 <template>
-  <section class="content artist">
+  <section :class="['content', 'artist', { 'artist--mobile-image': hasMobileImage }]">
       <section class="container" v-if="content">
         <div class="row">
           <div
@@ -16,7 +16,7 @@
               <Media
                 v-if="content.image"
                 :image="content.image"
-                :class="{ 'd-none d-md-block': hasMobileImage }"
+                class="artist__image"
               />
               <Media v-if="content.mobile_image" :image="content.mobile_image" class="d-md-none" />
             </div>
