@@ -1,9 +1,9 @@
 .error {
   p {
-    font-size: 22px;
+    font-size: $text-lg;
   }
   a {
-    font-size: 18px;
+    font-size: $text-md;
     color: $gold;
   }
 }

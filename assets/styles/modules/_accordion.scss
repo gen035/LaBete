@@ -4,17 +4,17 @@
   width: 100%;
 
   .link {
-    border-bottom: 1px solid #CCC;
+    border-bottom: 1px solid $border-light;
     color: $dark-grey;
     cursor: pointer;
     display: block;
-    font-size: 14px;
+    font-size: $text-sm;
     font-weight: 700;
     padding: 15px 0;
     position: relative;
-    -webkit-transition: color .4s ease;
-    -o-transition: color .4s ease;
-    transition: color .4s ease;
+    -webkit-transition: color $duration-slow ease;
+    -o-transition: color $duration-slow ease;
+    transition: color $duration-slow ease;
   }
   li {
     cursor: pointer;
@@ -23,16 +23,16 @@
     }
     i {
       color: $dark-grey;
-      font-size: 18px;
+      font-size: $text-md;
       left: 12px;
       position: absolute;
       top: 16px;
-      -webkit-transition: color .4s ease, -webkit-transform .4s ease;
-      -o-transition: color .4s ease, -o-transform .4s ease;
-      transition: color .4s ease, transform .4s ease;
+      -webkit-transition: color $duration-slow ease, -webkit-transform $duration-slow ease;
+      -o-transition: color $duration-slow ease, -o-transform $duration-slow ease;
+      transition: color $duration-slow ease, transform $duration-slow ease;
 
       &.fa-chevron-down {
-        font-size: 16px;
+        font-size: $text-base;
         left: auto;
         right: 0;
       }
@@ -59,7 +59,7 @@
 .submenu {
   background: $very-light-grey;
   display: none;
-  font-size: 14px;
+  font-size: $text-sm;
 
   li {
     padding: 15px;
