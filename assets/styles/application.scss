@@ -1,4 +1,8 @@
 @import "bootstrap/scss/functions";
+//
+// Configs: loaded before Bootstrap's variables so project values can configure Bootstrap
+//
+@import "config/settings";
 @import "bootstrap/scss/variables";
 @import "bootstrap/scss/variables-dark";
 @import "bootstrap/scss/maps";
@@ -19,10 +23,6 @@
 @import "bootstrap/scss/transitions";
 @import "bootstrap/scss/helpers";
 @import "bootstrap/scss/utilities/api";
-//
-// Configs
-//
-@import "config/settings";
 
 //
 // Base
