@@ -14,7 +14,7 @@
       </div>
       <div class="row">
         <div class="col-12 text-center">
-          <CategoriesDropdown />
+          <CategoryPills />
         </div>
       </div>
       <template v-if="hasFetched">
@@ -54,7 +54,12 @@ const { locale } = useI18n()
 const productApi = useProductApi()
 const mainStore = useMainStore()
 
-const { data: pageData } = useAsyncData(`products-category-${route.params.slug}`, async () => {
+const categorySlug = computed(() => route.params.category)
+const category = computed(() => (mainStore.categories || []).find(c => c.slug === categorySlug.value))
+const categoryTitle = computed(() => category.value?.name ?? '')
+const categoryDesc = computed(() => category.value?.description ?? '')
+
+const { data: pageData } = useAsyncData(`products-category-${categorySlug.value}`, async () => {
   try {
     const lang = `${locale.value}-ca`
 
@@ -75,9 +80,8 @@ const { data: pageData } = useAsyncData(`products-category-${route.params.slug}`
 })
 
 useHead(computed(() => {
-  const categorySlug = route.params.slug
   return {
-    title: pageData.value?.seo ? `${asText(pageData.value.seo.title)} - ${categorySlug}` : 'La Bête',
+    title: pageData.value?.seo ? `${asText(pageData.value.seo.title)} - ${categoryTitle.value}` : 'La Bête',
     meta: [
       { hid: 'description', name: 'description', content: pageData.value?.seo ? asText(pageData.value.seo.description) : '' }
     ]
@@ -90,18 +94,6 @@ const productsResults = ref([])
 const progress = ref(0)
 const hasFetched = ref(false)
 
-const categoryTitle = computed(() => {
-  const categories = mainStore.categories || []
-  const category = categories.find(c => c.slug === route.params.slug)
-  return category ? category.name : ''
-})
-
-const categoryDesc = computed(() => {
-  const categories = mainStore.categories || []
-  const category = categories.find(c => c.slug === route.params.slug)
-  return category ? category.description : ''
-})
-
 const setProgress = (amount, total) => {
   progress.value = (amount / total) * 100
 }
@@ -110,7 +102,7 @@ const fetchProducts = async () => {
   products.value = await productApi.list({
     limit: 24,
     sort: 'date_created desc',
-    categories: route.params.slug,
+    categories: categorySlug.value,
     page: products.value && products.value.page + 1 || 1
   })
 

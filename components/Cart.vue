@@ -39,12 +39,12 @@
                     <div class="card-body d-flex flex-column justify-content-between">
                       <h5 class="card-title">{{ item.product.name && item.product.name.substring(0, 20) + '...' }}</h5>
                       <div v-if="!item.discount_each" class="card-text row">
-                        <div class="col-12 cart-item-price">{{ item.price }}$</div>
+                        <div class="col-12 cart-item-price">{{ formatPrice(item.price) }}</div>
                       </div>
                       <div v-if="item.discount_each" class="card-text row">
                         <div class="col-6 cart-item-price">
-                          {{ item.price - item.discount_each }}$
-                          <s class="col-8">{{ item.price }}$</s>
+                          {{ formatPrice(item.price - item.discount_each) }}
+                          <s class="col-8">{{ formatPrice(item.price) }}</s>
                         </div>
                       </div>
                       <div class="card-text row">
@@ -67,11 +67,11 @@
         <div class="cart-footer container">
           <div v-if="cartStore.getCart?.discount_total" class="row">
             <div class="col-6">{{ $t('cart.promo') }}</div>
-            <div class="col-6 text-right">-{{ cartStore.getCart?.discount_total || 0 }}$</div>
+            <div class="col-6 text-right">-{{ formatPrice(cartStore.getCart?.discount_total || 0) }}</div>
           </div>
           <div class="row">
             <div class="col-6">{{ $t('cart.subtotal') }}</div>
-            <div class="col-6 text-right">{{ cartStore.getCart?.grand_total || 0 }}$</div>
+            <div class="col-6 text-right">{{ formatPrice(cartStore.getCart?.grand_total || 0) }}</div>
           </div>
           <div class="row">
             <div class="col-6">{{ $t('cart.shipping') }}</div>
@@ -101,6 +101,7 @@ import { useCartStore } from '~/stores/cart'
 
 const cartStore = useCartStore()
 const { locale } = useI18n()
+const formatPrice = usePriceFormat()
 const route = useRoute()
 const router = useRouter()
 
