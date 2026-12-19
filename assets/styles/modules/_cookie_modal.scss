@@ -5,9 +5,9 @@
   bottom: 0;
   padding: 20px;
   width: 100%;
-  z-index: 999;
-  @media (min-width: 576px) {
-    border-top-right-radius: 10px;
+  z-index: $z-cookie;
+  @include media-breakpoint-up(sm) {
+    border-top-right-radius: $radius;
     width: 80%;
     max-width: 500px;
   }
@@ -25,7 +25,7 @@
       margin-top: 10px;
       display: flex;
       flex-direction: column;
-      @media (min-width: 576px) {
+      @include media-breakpoint-up(sm) {
         flex-direction: row;
         justify-content: center;
       }
