@@ -1,5 +1,5 @@
 .blog-post {
-  &-tags,
+  &__tags,
   &-item__tags {
     li {
       display: inline-block;
@@ -36,7 +36,7 @@
     }
   }
 
-  &-body {
+  &__body {
     p {
       margin: 12px auto;
     }
