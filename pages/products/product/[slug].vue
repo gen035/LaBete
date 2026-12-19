@@ -1,35 +1,44 @@
 <template>
   <section class="content product">
-      <section class="container-fluid">
+      <section class="container-lg">
+        <a :href="productsPath" class="product-back" @click.prevent="goBack">
+          <i class="fas fa-arrow-left" aria-hidden="true" />
+          {{ $t('product.back') }}
+        </a>
         <div class="row">
-          <div class="col-md-6 col-lg-5 col-xl-4 col-xxl-3 offset-lg-1 offset-xl-2 offset-xxl-3 product-slider">
-            <Carousel v-if="product && product.images && product.images.length > 0" :wrap-around="true" :autoplay="product.images.length > 1 ? 2000 : 0" :pause-autoplay-on-hover="true" :items-to-show="1">
+          <div class="col-md-6 col-lg-5 product-slider">
+            <Carousel v-if="product && product.images && product.images.length > 0" :wrap-around="true" :items-to-show="1" :style="{ '--gallery-ratio': galleryRatio }">
               <Slide v-for="(image, index) in product.images" :key="index">
-                <v-lazy-image :src="withSwellImageWidth(image.file.url, 750)" :alt="`${product.name} - ${index}`" src-placeholder="/product_placeholder.jpg"/>
+                <!-- First photo is the LCP element: server-render it and fetch it first instead of lazy-loading a placeholder. -->
+                <img v-if="index === 0" :src="withSwellImageWidth(image.file.url, 750)" :srcset="imageSrcset(image.file.url)" :sizes="IMAGE_SIZES" :alt="`${product.name} - ${index}`" fetchpriority="high"/>
+                <v-lazy-image v-else :src="withSwellImageWidth(image.file.url, 750)" :srcset="imageSrcset(image.file.url)" :sizes="IMAGE_SIZES" :alt="`${product.name} - ${index}`" src-placeholder="/product_placeholder.jpg"/>
               </Slide>
               <template v-if="product.images.length > 1" #addons>
+                <Navigation />
                 <Pagination />
               </template>
             </Carousel>
             <img v-if="$i18n.locale === 'fr'" src="~/assets/images/quebec_fr.png" class="product-card-quebec" />
             <img v-if="$i18n.locale === 'en'" src="~/assets/images/quebec_en.png" class="product-card-quebec" />
           </div>
-          <div class="col-md-6 col-lg-5 col-xl-4 col-xxl-3 product-detail">
+          <div class="col-md-6 offset-lg-1 product-detail d-lg-flex flex-lg-column">
             <div v-if="product && product.stock_level <= 0" class="mb-2 product-price product-price--sold">
               <span>{{$t('product.sold')}}</span>
             </div>
             <h1 class="product-title">{{product?.name}}</h1>
-            <div class="product-desc" v-html="product?.description" />
-            <div v-if="product && !product.sale && product.stock_level > 0" class="product-price">{{product.price}}$</div>
-            <div v-if="product && product.sale && product.stock_level > 0" class="product-price product-price--sale">
-              <span>{{product.price}}$</span>
-              <s>{{product.orig_price}}$</s>
+            <div class="product-desc order-lg-2" v-html="product?.description" />
+            <div v-if="product && product.stock_level > 0" class="product-buy order-lg-1">
+              <div v-if="!product.sale" class="product-price">{{ formatPrice(product.price) }}</div>
+              <div v-else class="product-price product-price--sale">
+                <span>{{ formatPrice(product.price) }}</span>
+                <s v-if="product.orig_price != null">{{ formatPrice(product.orig_price) }}</s>
+              </div>
+              <AddToCart v-if="product.preview_only !== true" :product="product" />
             </div>
-            <AddToCart v-if="product && product.stock_level > 0 && product.preview_only !== true" :product="product" />
           </div>
         </div>
         <div class="row" v-if="getProductRecommended && getProductRecommended.length > 0">
-          <div class="col-md-12"><h1>{{ $t('product.recommended') }}</h1></div>
+          <div class="col-md-12"><h2 class="title-h1">{{ $t('product.recommended') }}</h2></div>
           <div class="row d-flex justify-content-center">
             <ProductCard v-for="(upsell, index) in getProductRecommended" :product="upsell" :key="index"/>
           </div>
@@ -39,10 +48,16 @@
 </template>
 
 <script setup>
-import { Carousel, Slide, Pagination } from 'vue3-carousel'
+import { Carousel, Slide, Pagination, Navigation } from 'vue3-carousel'
 import { withSwellImageWidth } from '~/utils/swellImage'
+import { productDescription, productImageUrls, productJsonLd, productTitle } from '~/utils/productSeo'
 import VLazyImage from 'v-lazy-image'
 import 'vue3-carousel/dist/carousel.css'
+
+// Rendered gallery width: col-lg-5 in container-lg at lg/xl/xxl, col-md-6 / full width below. Swell originals top out around 1000px wide.
+const IMAGE_SIZES = '(min-width: 1400px) 526px, (min-width: 1200px) 451px, (min-width: 992px) 376px, (min-width: 768px) calc(50vw - 24px), calc(100vw - 24px)'
+const imageSrcset = url =>
+  `${withSwellImageWidth(url, 750)} 750w, ${withSwellImageWidth(url, 1000)} 1000w`
 
 defineI18nRoute({
   paths: {
@@ -52,10 +67,21 @@ defineI18nRoute({
 })
 
 const route = useRoute()
+const router = useRouter()
+const productsPath = useLocalePath()('products')
+
+// Return to wherever the visitor came from (category, filters, scroll position). On a direct
+// landing there is no in-app history entry, so fall back to the products list rather than leave the site.
+function goBack() {
+  if (router.options.history.state.back) router.back()
+  else router.push(productsPath)
+}
+
+const formatPrice = usePriceFormat()
 const productApi = useProductApi()
 const productStore = useProductStore()
 
-const { data: product } = useAsyncData(`product-${route.params.slug}`, async () => {
+const { data: product } = useAsyncData(`product-${route.params.slug}`, async (nuxtApp) => {
   try {
     const p = await productApi.get(route.params.slug, {
       expand: ['cross_sells', 'up_sells']
@@ -67,7 +93,8 @@ const { data: product } = useAsyncData(`product-${route.params.slug}`, async () 
           typeof item === 'object' && item !== null && !Array.isArray(item),
         )
         : []
-      await productStore.fetchProductsBySlugs(upSells)
+      // The store action calls composables; the await above dropped the Nuxt context on SSR.
+      await nuxtApp.runWithContext(() => productStore.fetchProductsBySlugs(upSells))
     }
 
     return p || null
@@ -77,12 +104,38 @@ const { data: product } = useAsyncData(`product-${route.params.slug}`, async () 
   }
 })
 
+// Every slide gets the shape of the product's tallest photo (product shots are 3:4, model shots 2:3),
+// so the gallery doesn't jump in height or recentre between photos. Swell stores the original dimensions.
+const galleryRatio = computed(() => {
+  const ratios = (product.value?.images ?? [])
+    .map(image => image?.file?.width && image?.file?.height ? image.file.width / image.file.height : 0)
+    .filter(ratio => ratio > 0)
+  return ratios.length ? Math.min(...ratios) : undefined
+})
+
+const requestUrl = useRequestURL()
+const pageUrl = `${requestUrl.origin}${route.path}`
+const seoTitle = computed(() => product.value ? productTitle(product.value) : undefined)
+const seoDescription = computed(() => product.value ? productDescription(product.value) : undefined)
+
 useHead(computed(() => ({
-  title: product.value ? `La Bête | ${product.value.meta_title || product.value.name}` : 'La Bête',
-  meta: [
-    { hid: 'description', name: 'description', content: product.value ? `${product.value.meta_description || product.value.description}` : '' }
-  ]
+  title: seoTitle.value ?? 'La Bête',
+  script: product.value
+    ? [{ key: 'product-jsonld', type: 'application/ld+json', innerHTML: productJsonLd(product.value, pageUrl) }]
+    : [],
 })))
+
+// useSeoMeta needs per-key getters: a single computed() for the whole object emits no tags under unhead 3.
+useSeoMeta({
+  description: () => seoDescription.value,
+  ogTitle: () => seoTitle.value,
+  ogDescription: () => seoDescription.value,
+  ogImage: () => product.value ? productImageUrls(product.value)[0] : undefined,
+  ogUrl: pageUrl,
+  ogType: 'website',
+  ogSiteName: 'La Bête',
+  twitterCard: 'summary_large_image',
+})
 
 const getProductRecommended = computed(() => productStore.getProductRecommended)
 </script>

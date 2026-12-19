@@ -597,6 +597,7 @@ export default {
     },
     sale: "Sale",
     sold: "SOLD",
+    back: "Back",
     recommended: "You will also like..."
   },
   products: {

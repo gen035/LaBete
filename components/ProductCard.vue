@@ -9,10 +9,10 @@
           <img v-if="$i18n.locale === 'en'" src="~/assets/images/quebec_en.png" class="product-card-quebec" />
         </div>
         <div class="product-card-name">{{ product.name }}</div>
-        <div v-if="!product.sale && this.in_stock" class="product-card-price">{{product.price}}$</div>
+        <div v-if="!product.sale && this.in_stock" class="product-card-price">{{ formatPrice(product.price) }}</div>
         <div v-if="product.sale && this.in_stock" class="product-card-price product-card-price--sale">
-          <span>{{product.price}}$</span>
-          <s>{{product.orig_price}}$</s>
+          <span>{{ formatPrice(product.price) }}</span>
+          <s v-if="product.orig_price != null">{{ formatPrice(product.orig_price) }}</s>
         </div>
         <div v-if="product.stock_status !== 'in_stock'" class="product-card-price product-card-price--sold">
           <span>{{$t('product.sold')}}</span>
@@ -37,7 +37,8 @@
     setup() {
       const { locale } = useI18n()
       const router = useRouter()
-      return { locale, router }
+      const formatPrice = usePriceFormat()
+      return { locale, router, formatPrice }
     },
     data() {
       return {

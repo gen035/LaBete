@@ -15,7 +15,7 @@
         </div>
         <div class="row">
           <div class="col-12 text-center">
-            <CategoriesDropdown />
+            <CategoryPills />
           </div>
         </div>
         <template v-if="hasFetched">

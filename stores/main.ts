@@ -30,6 +30,7 @@ export const useMainStore = defineStore('main', {
   },
 
   getters: {
+    getCategories: (state) => state.categories,
     getCategory: (state) => (slug: string) =>
       state.categories.filter((c: any) => c.slug === slug),
   },

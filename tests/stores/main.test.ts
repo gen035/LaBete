@@ -13,6 +13,12 @@ describe('useMainStore', () => {
     store.setCategories(cats)
     expect(store.categories).toEqual(cats)
   })
+  it('getCategories exposes all categories', () => {
+    const store = useMainStore()
+    const cats = [{ slug: 'wine', name: 'Wine' }]
+    store.setCategories(cats)
+    expect(store.getCategories).toEqual(cats)
+  })
 
   it('setSettings updates state', () => {
     const store = useMainStore()

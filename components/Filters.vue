@@ -4,7 +4,7 @@
       <h3>Categories</h3>
       <NuxtLink
         v-for="(category, index) in getCategories"
-        :to="localePath({name: 'products-slug', params: { category: category.slug }})"
+        :to="localePath({name: 'products-category', params: { category: category.slug }})"
         :key="index"
       >
         {{ category.name }}
