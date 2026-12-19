@@ -15,7 +15,6 @@
 @import "bootstrap/scss/grid";
 @import "bootstrap/scss/forms/form-check";
 @import "bootstrap/scss/card";
-@import "bootstrap/scss/accordion";
 @import "bootstrap/scss/alert";
 @import "bootstrap/scss/progress";
 @import "bootstrap/scss/close";
@@ -38,14 +37,14 @@
 // Shared blocks first, so component partials below can refine them
 @import "modules/dialog";
 @import "modules/price";
-@import "modules/accordion";
+@import "modules/passed_events";
 @import "modules/block";
 @import "modules/blog_post";
 @import "modules/button";
 @import "modules/cart";
 @import "modules/category_pills";
-@import "modules/cookie_modal";
-@import "modules/cookie_preferences_modal";
+@import "modules/cookie_banner";
+@import "modules/cookie_preferences";
 @import "modules/lightbox";
 @import "modules/event";
 @import "modules/header";
@@ -73,7 +72,7 @@
 @import "specific/home";
 @import "specific/error";
 @import "specific/events";
-@import "specific/page";
+@import "specific/return";
 @import "specific/privacy_policy";
 @import "specific/product";
 @import "specific/products";
