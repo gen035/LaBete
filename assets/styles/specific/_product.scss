@@ -3,7 +3,7 @@
   @include media-breakpoint-up(sm) {
     padding-top: 50px;
   }
-  &-back {
+  &__back {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -20,7 +20,7 @@
       color: $gold;
     }
   }
-  &-slider{
+  &__gallery {
     position: relative;
 
     @include media-breakpoint-up(lg) {
@@ -29,7 +29,7 @@
       align-self: flex-start;
     }
 
-    .product-card-quebec {
+    .product__badge {
       position: absolute;
       top: 0;
       left: 20px;
@@ -81,7 +81,7 @@
       background-color: $gold;
     }
   }
-  &-title {
+  &__title {
     margin: 18px auto;
     line-height: 1.1;
     text-align: left;
@@ -90,7 +90,7 @@
       margin: 0 0 28px 0;
     }
   }
-  &-desc {
+  &__description {
     font-size: $text-base;
     line-height: 1.5;
     margin-bottom: 28px;
@@ -120,7 +120,7 @@
       }
     }
   }
-  &-buy {
+  &__buy {
     @include media-breakpoint-up(lg) {
       position: relative;
       margin-bottom: 43px;
@@ -135,7 +135,7 @@
       }
     }
   }
-  &-price {
+  &__price {
     font-size: $text-xl;
     &.price--sale {
       font-size: $text-lg;
