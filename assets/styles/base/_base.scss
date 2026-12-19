@@ -2,11 +2,6 @@ html,
 body {
   font-family: 'Assistant', sans-serif;
 }
-body {
-  &.is-modal-opened {
-    overflow: hidden;
-  }
-}
 .content {
   min-height: 70vh;
 }
