@@ -1,10 +1,10 @@
 <template>
     <button :disabled="disabled" :arial-label="aria" :class="['button', {'button--disabled' : disabled}, `button--${size}`]" v-on:click="click">
-    <p class="button-text">
+    <p class="button__text">
       {{text}}
     </p>
-    <div class="button-icon-container">
-      <p :class="['button-icon fas', icon]"></p>
+    <div class="button__icon-container">
+      <p :class="['button__icon fas', icon]"></p>
     </div>
   </button>
 </template>

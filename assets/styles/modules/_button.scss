@@ -19,7 +19,7 @@
     pointer-events: none;
   }
 }
-.button-icon-container {
+.button__icon-container {
   background: $gold;
   height: 102px;
   left: -250px;
@@ -29,13 +29,13 @@
   transition: $duration-slow;
   width: 200px;
 }
-.button-text {
+.button__text {
   color: $white;
   margin-top: 13px;
   transition: $duration-slow;
   transform: translateY(-3px);
 }
-.button-icon {
+.button__icon {
   color: $white;
   margin-top: 63px;
   position: absolute;
@@ -44,10 +44,10 @@
 
 .button {
   &:hover {
-    .button-icon-container {
+    .button__icon-container {
       left: -130px;
     }
-    .button-text {
+    .button__text {
       margin-left: 65px;
     }
   }
