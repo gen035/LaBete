@@ -1,49 +1,49 @@
-footer {
+.footer {
   margin-top: 48px;
   padding: 32px 0;
 }
-.footer-newsletter {
+.footer__newsletter {
   margin-bottom: 16px;
   text-align: center;
 
- .newsletter-wrapper {
+ .newsletter__wrapper {
    margin: 0 auto;
  }
 
   @include media-breakpoint-up(md) {
     text-align: left;
-    .newsletter-wrapper {
+    .newsletter__wrapper {
       margin: 0;
     }
   }
 }
-.footer-links {
+.footer__links {
   text-align: center;
   @include media-breakpoint-up(md) {
     text-align: right;
   }
 }
-.footer-links li {
+.footer__links li {
   color: $light-grey;
   display: inline-block;
   padding: 10px;
   transition: color .5s linear;
 }
-.footer-links li:hover {
+.footer__links li:hover {
   color: $gold;
 }
-.footer-text {
+.footer__text {
   color: $light-grey;
   text-align: center;
 }
-.footer-logo {
+.footer__logo {
   transition: transform $duration-base linear;
   width: 30px;
 }
-.footer-logo:hover {
+.footer__logo:hover {
   transform: rotate(10deg);
 }
-.footer-policy {
+.footer__policy {
   margin-top: 10px;
   a,
   span {

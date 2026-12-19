@@ -1,4 +1,4 @@
-.cookieModalWrapper {
+.cookie-banner {
   background-color: $medium-grey;
   position: fixed;
   left: 0;
@@ -12,23 +12,21 @@
     max-width: 500px;
   }
 
-  .cookieModal {
-    &-content {
-      color: $white;
-      line-height: 1.1;
-      a {
-        color: $gold;
-        text-decoration: underline;
-      }
+  &__content {
+    color: $white;
+    line-height: 1.1;
+    a {
+      color: $gold;
+      text-decoration: underline;
     }
-    &-buttons {
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      @include media-breakpoint-up(sm) {
-        flex-direction: row;
-        justify-content: center;
-      }
+  }
+  &__buttons {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    @include media-breakpoint-up(sm) {
+      flex-direction: row;
+      justify-content: center;
     }
   }
 }

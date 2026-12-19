@@ -1,12 +1,12 @@
 <template>
-  <footer>
+  <footer class="footer">
     <div class="container">
       <div class="row">
-        <div class="col-md-6 footer-newsletter">
+        <div class="col-md-6 footer__newsletter">
           <Newsletter />
         </div>
         <div class="col-md-6">
-          <ul class="footer-links">
+          <ul class="footer__links">
             <li v-if="facebook">
               <a
                 :href="facebook"
@@ -75,19 +75,19 @@
           </ul>
         </div>
       </div>
-      <div class="row footer-text">
+      <div class="row footer__text">
         <div class="col-md-12">
           <a href="" title="La Bete" data-track="" data-track-category="footer" data-track-action="click" data-track-label="Logo">
             <Media
-              classes="footer-logo"
+              classes="footer__logo"
               :image="mainStore.settings && mainStore.settings.footer_logo"
               :lazy="false"
             />
           </a>
-          <div class="footer-copyright">
+          <div class="footer__copyright">
             {{ mainStore.settings && mainStore.settings.footer_copyright && mainStore.settings.footer_copyright[0].text }} {{ date }}
           </div>
-          <div class="footer-policy">
+          <div class="footer__policy">
             <NuxtLink :to="localePath('privacy-policy')" exact>
               {{ $t('footer.policy.privacy') }}
             </NuxtLink>
