@@ -4,7 +4,7 @@
       <figure>
         <Media :image="data.image" placeholder="horizontal" />
       </figure>
-      <div class="glossary-card-body">
+      <div class="glossary-card__body">
         <div
           v-html="asHTML(data.title)"
         />
