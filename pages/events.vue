@@ -5,10 +5,10 @@
         <h1>{{ content.title?.[0]?.text }}</h1>
         <p
             v-html="asHTML(content.content)"
-            class="col-md-12 events-content"
+            class="col-md-12 events__content"
         />
         <h2 class="title-h1">{{ content.title_upcoming?.[0]?.text }}</h2>
-        <div v-if="upcomingEvents.length === 0" class="events-empty text-center">{{ $t('events.empty') }}</div>
+        <div v-if="upcomingEvents.length === 0" class="events__empty text-center">{{ $t('events.empty') }}</div>
         <template
             v-if="upcomingEvents.length > 0"
             v-for="(event, index) in upcomingEvents"
