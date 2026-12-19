@@ -1,13 +1,13 @@
 <template>
-  <nav v-if="categories.length > 0" class="categories-nav" :aria-label="$t('products.categories.text')">
-    <ul class="categories-pills">
+  <nav v-if="categories.length > 0" class="category-pills" :aria-label="$t('products.categories.text')">
+    <ul class="category-pills__list">
       <li>
-        <NuxtLink class="categories-pill" :to="localePath('products')" exact-active-class="active">
+        <NuxtLink class="category-pills__item" :to="localePath('products')" exact-active-class="active">
           {{ $t('products.categories.all') }}
         </NuxtLink>
       </li>
       <li v-for="category in categories" :key="category.id">
-        <NuxtLink class="categories-pill" :to="categoryPath(category)" active-class="active">
+        <NuxtLink class="category-pills__item" :to="categoryPath(category)" active-class="active">
           {{ $t(`products.categories.${category.slug}`) }}
         </NuxtLink>
       </li>
