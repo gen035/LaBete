@@ -3,7 +3,7 @@
     :class="['event', isOdd]"
     :data-event="eventSlug">
     <div
-      class="event-image"
+      class="event__image"
       :style="`background-image: url('${event.image.url}')`">
       <a
         v-if="event.event_link.url"
@@ -13,14 +13,14 @@
         target="_blank"
       />
     </div>
-    <div class="event-content d-flex align-items-center">
+    <div class="event__content d-flex align-items-center">
       <div>
-        <div class="event-name">{{ event.name[0].text }}</div>
-        <div v-if="event.city && event.city.length > 0" class="event-city">{{ event.city[0].text }}</div>
-        <div v-if="event.venue && event.venue.length > 0" class="event-venue">{{ event.venue[0].text }}</div>
-        <div class="event-desc" v-html="asHTML(event.description)"/>
-        <div class="event-links">
-          <div v-if="event.google_maps_link.url" class="event-link">
+        <div class="event__name">{{ event.name[0].text }}</div>
+        <div v-if="event.city && event.city.length > 0" class="event__city">{{ event.city[0].text }}</div>
+        <div v-if="event.venue && event.venue.length > 0" class="event__venue">{{ event.venue[0].text }}</div>
+        <div class="event__desc" v-html="asHTML(event.description)"/>
+        <div class="event__links">
+          <div v-if="event.google_maps_link.url" class="event__link">
             <a
               :href="event.google_maps_link.url"
               :title="event.name[0].text"
@@ -35,7 +35,7 @@
                {{ $t('event.map') }}
             </a>
           </div>
-          <div v-if="event.event_link.url" class="event-link">
+          <div v-if="event.event_link.url" class="event__link">
             <a
               :href="event.event_link.url"
               :title="`${event.name[0].text} Information`"

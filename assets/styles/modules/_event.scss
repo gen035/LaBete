@@ -12,7 +12,7 @@
 .event:hover {
   opacity: .8;
 }
-.event-content {
+.event__content {
   flex: 1 1 40%;
   width: 100%;
   @include media-breakpoint-up(lg) {
@@ -20,11 +20,11 @@
     width: auto;
   }
 }
-.event-content > div {
+.event__content > div {
   padding: 15px;
   width: 100%;
 }
-.event-image {
+.event__image {
   aspect-ratio: 1100 / 600;
   background-position: center;
   background-size: 100% auto;
@@ -33,25 +33,25 @@
     flex: 0 0 60%;
   }
 }
-.event-image a {
+.event__image a {
   display: block;
   height: 100%;
   width: 100%;
 }
-.event-name {
+.event__name {
   font-size: $text-md;
   margin-bottom: 5px;
 }
-.event-city {
+.event__city {
   color: $gold;
   font-size: $text-sm;
   margin-bottom: 14px;
 }
-.event-venue {
+.event__venue {
   font-weight: 600;
   margin-bottom: 12px;
 }
-.event-desc {
+.event__desc {
   strong {
     font-weight: 600;
     margin-bottom: 10px;
@@ -65,14 +65,14 @@
     font-size: $text-xl;
   }
 }
-.event-links {
+.event__links {
   display: flex;
   padding: 32px 0 0 0;
 }
-.event-links i {
+.event__links i {
   color: $gold;
 }
-.event-link {
+.event__link {
   width: 50%;
   a {
     color: inherit;
