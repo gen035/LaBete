@@ -7,7 +7,7 @@
   padding: 0;
   list-style: none;
 
-  @media (min-width: 576px) {
+  @include media-breakpoint-up(sm) {
     gap: 10px;
   }
 }
@@ -16,12 +16,12 @@
   display: inline-block;
   padding: 7px 14px;
   border: 1px solid $dark-grey;
-  border-radius: 50rem;
+  border-radius: $radius-pill;
   color: $dark-grey;
-  font-size: 14px;
+  font-size: $text-sm;
   font-weight: 600;
   line-height: 1.2;
-  transition: color $b-a--short, border-color $b-a--short, background-color $b-a--short;
+  transition: color $duration-base, border-color $duration-base, background-color $duration-base;
 
   &:hover,
   &:focus-visible {
@@ -35,7 +35,7 @@
     color: $white;
   }
 
-  @media (min-width: 576px) {
+  @include media-breakpoint-up(sm) {
     padding: 8px 20px;
     font-size: 15px;
   }

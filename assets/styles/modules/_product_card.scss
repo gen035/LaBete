@@ -14,7 +14,7 @@
     height: 100%;
   }
   &-image {
-    border-radius: 10px;
+    border-radius: $radius;
     max-height: 600px;
     max-width: 400px;
     overflow: hidden;
@@ -28,7 +28,7 @@
     }
 
     img {
-      transition: transform 250ms linear;
+      transition: transform $duration-base linear;
     }
 
   }
@@ -44,25 +44,25 @@
     font-weight: 600;
     &--sale {
       s {
-        color: red;
-        font-size: 12px;
+        color: $color-alert;
+        font-size: $text-xs;
       }
     }
     &--sold {
-      color: red;
+      color: $color-alert;
     }
   }
   &-sale {
     position: absolute;
     top: 25px;
     left: 25px;
-    background-color: red;
+    background-color: $color-alert;
     border-radius: 5px;
     color: $white;
     padding: 5px 10px;
     text-transform: uppercase;
-    z-index: 9;
-    font-size: 12px;
+    z-index: $z-badge;
+    font-size: $text-xs;
   }
   &:hover {
     cursor: pointer;

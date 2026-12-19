@@ -1,6 +1,6 @@
 .product {
   padding-top: 25px;
-  @media (min-width: 576px) {
+  @include media-breakpoint-up(sm) {
     padding-top: 50px;
   }
   &-back {
@@ -10,10 +10,10 @@
     // 44px-tall hit target (14px line + 15px padding each side); negative margins keep the label where it was.
     padding: 15px 12px;
     margin: -15px 0 1px -12px;
-    font-size: 14px;
+    font-size: $text-sm;
     font-weight: 600;
     text-transform: uppercase;
-    transition: color $b-a--short;
+    transition: color $duration-base;
 
     &:hover,
     &:focus-visible {
@@ -23,7 +23,7 @@
   &-slider{
     position: relative;
 
-    @media (min-width: 992px) {
+    @include media-breakpoint-up(lg) {
       position: sticky;
       top: 24px;
       align-self: flex-start;
@@ -37,7 +37,7 @@
     }
 
     img {
-      border-radius: 10px;
+      border-radius: $radius;
     }
 
     .carousel__slide img {
@@ -64,7 +64,7 @@
     .carousel__prev,
     .carousel__next {
       display: none;
-      @media (min-width: 992px) {
+      @include media-breakpoint-up(lg) {
         display: flex;
       }
     }
@@ -85,13 +85,13 @@
     margin: 18px auto;
     line-height: 1.1;
     text-align: left;
-    @media (min-width: 576px) {
-      font-size: 32px;
+    @include media-breakpoint-up(sm) {
+      font-size: $text-2xl;
       margin: 0 0 28px 0;
     }
   }
   &-desc {
-    font-size: 16px;
+    font-size: $text-base;
     line-height: 1.5;
     margin-bottom: 28px;
     position: relative;
@@ -109,11 +109,11 @@
       transform: translateX(-50%);
       background-color: $gold;
     }
-    @media (min-width: 576px) {
-      font-size: 18px;
+    @include media-breakpoint-up(sm) {
+      font-size: $text-md;
       margin-bottom: 28px;
     }
-    @media (min-width: 992px) {
+    @include media-breakpoint-up(lg) {
       margin-bottom: 0;
       &::after {
         content: none;
@@ -121,7 +121,7 @@
     }
   }
   &-buy {
-    @media (min-width: 992px) {
+    @include media-breakpoint-up(lg) {
       position: relative;
       margin-bottom: 43px;
       &::after {
@@ -137,23 +137,23 @@
   }
   &-price {
     font-weight: 600;
-    font-size: 24px;
+    font-size: $text-xl;
     &--sale {
-      font-size: 22px;
-      @media (min-width: 576px) {
-        font-size: 24px;
+      font-size: $text-lg;
+      @include media-breakpoint-up(sm) {
+        font-size: $text-xl;
       }
       s {
-        color: red;
-        font-size: 16px;
+        color: $color-alert;
+        font-size: $text-base;
         font-weight: 400;
-        @media (min-width: 576px) {
-          font-size: 18px;
+        @include media-breakpoint-up(sm) {
+          font-size: $text-md;
         }
       }
     }
     &--sold {
-      color: red;
+      color: $color-alert;
     }
   }
 }
