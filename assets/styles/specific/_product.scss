@@ -7,7 +7,9 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 16px;
+    // 44px-tall hit target (14px line + 15px padding each side); negative margins keep the label where it was.
+    padding: 15px 12px;
+    margin: -15px 0 1px -12px;
     font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
