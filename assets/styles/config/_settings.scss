@@ -1,11 +1,13 @@
 //
 //
 //  Settings
-//  -> Variables and General Settings
+//  -> Variables and design tokens shared by every partial
 //
+//  Loaded before Bootstrap's variables (see application.scss): a name that Bootstrap also
+//  defines (e.g. $font-size-base, $transition-base, $red, $primary) configures Bootstrap.
+//  Only use such names on purpose.
 //
 
-// Font variables (loaded via Google Fonts URL in application.scss)
 //
 // Colors
 //
@@ -18,12 +20,56 @@ $medium-grey: #494949;
 $dark-grey: #343434;
 $gold: #bb9842;
 $beige: rgb(244, 242, 239);
+$border-light: #cccccc;
+$color-alert: red; // sold / sale labels, cart count badge
+$color-error: #da1616;
+$facebook-blue: #1a75e4;
+$messenger-blue: #0084ff;
+$pulse-red: rgb(255, 82, 82);
+$overlay-bg: rgba($black, .8);
 
-// Z-Index
 //
-$z-index-10: 1000;
+// Typography (fonts are loaded in nuxt.config.ts)
+//
+
+$font-sans: 'Assistant', sans-serif;
+$font-serif: 'PT Serif', serif;
+
+$text-xs: 12px;
+$text-sm: 14px;
+$text-base: 16px;
+$text-md: 18px;
+$text-lg: 22px;
+$text-xl: 24px;
+$text-2xl: 32px;
+$text-3xl: 36px;
 
 //
-//  Animation
+// Shape
 //
+
+$radius: 10px;
+$radius-pill: 50rem;
+
+//
+// Motion: durations only; each rule keeps its own easing
+//
+
+$duration-fast: 125ms;
+$duration-base: 250ms;
+$duration-slow: 400ms;
+
+//
+// Stacking order, low to high
+//
+
+$z-raised: 1; // cart item overlay, mobile nav
+$z-badge: 9; // product card sale badge
+$z-newsletter: 998; // newsletter modal: above the page, below the cookie banner
+$z-cookie: 999; // cookie banner and cookie preferences
+$z-notification: 999;
+$z-page-loader: 1000;
+
+// Legacy names still used until the token lanes migrate them
+$z-index-10: $z-page-loader;
 $b-a--short: .25s;
