@@ -47,6 +47,12 @@
       --vc-nav-color-hover: #{$gold};
     }
 
+    // vue3-carousel server-renders wrap-around clones empty and fills them after mount; hiding them
+    // until then keeps the first photo in view before hydration (it is the LCP element).
+    .carousel__slide--clone:empty {
+      display: none;
+    }
+
     .carousel__prev,
     .carousel__next {
       display: none;

@@ -9,7 +9,9 @@
           <div class="col-md-6 col-lg-5 product-slider">
             <Carousel v-if="product && product.images && product.images.length > 0" :wrap-around="true" :autoplay="product.images.length > 1 ? 5000 : 0" :pause-autoplay-on-hover="true" :items-to-show="1">
               <Slide v-for="(image, index) in product.images" :key="index">
-                <v-lazy-image :src="withSwellImageWidth(image.file.url, 750)" :srcset="imageSrcset(image.file.url)" :sizes="IMAGE_SIZES" :alt="`${product.name} - ${index}`" src-placeholder="/product_placeholder.jpg"/>
+                <!-- First photo is the LCP element: server-render it and fetch it first instead of lazy-loading a placeholder. -->
+                <img v-if="index === 0" :src="withSwellImageWidth(image.file.url, 750)" :srcset="imageSrcset(image.file.url)" :sizes="IMAGE_SIZES" :alt="`${product.name} - ${index}`" fetchpriority="high"/>
+                <v-lazy-image v-else :src="withSwellImageWidth(image.file.url, 750)" :srcset="imageSrcset(image.file.url)" :sizes="IMAGE_SIZES" :alt="`${product.name} - ${index}`" src-placeholder="/product_placeholder.jpg"/>
               </Slide>
               <template v-if="product.images.length > 1" #addons>
                 <Navigation />
@@ -48,6 +50,7 @@
 <script setup>
 import { Carousel, Slide, Pagination, Navigation } from 'vue3-carousel'
 import { withSwellImageWidth } from '~/utils/swellImage'
+import { productDescription, productImageUrls, productJsonLd, productTitle } from '~/utils/productSeo'
 import VLazyImage from 'v-lazy-image'
 import 'vue3-carousel/dist/carousel.css'
 
@@ -100,12 +103,29 @@ const { data: product } = useAsyncData(`product-${route.params.slug}`, async (nu
   }
 })
 
+const requestUrl = useRequestURL()
+const pageUrl = `${requestUrl.origin}${route.path}`
+const seoTitle = computed(() => product.value ? productTitle(product.value) : undefined)
+const seoDescription = computed(() => product.value ? productDescription(product.value) : undefined)
+
 useHead(computed(() => ({
-  title: product.value ? `La Bête | ${product.value.meta_title || product.value.name}` : 'La Bête',
-  meta: [
-    { hid: 'description', name: 'description', content: product.value ? `${product.value.meta_description || product.value.description}` : '' }
-  ]
+  title: seoTitle.value ?? 'La Bête',
+  script: product.value
+    ? [{ key: 'product-jsonld', type: 'application/ld+json', innerHTML: productJsonLd(product.value, pageUrl) }]
+    : [],
 })))
+
+// useSeoMeta needs per-key getters: a single computed() for the whole object emits no tags under unhead 3.
+useSeoMeta({
+  description: () => seoDescription.value,
+  ogTitle: () => seoTitle.value,
+  ogDescription: () => seoDescription.value,
+  ogImage: () => product.value ? productImageUrls(product.value)[0] : undefined,
+  ogUrl: pageUrl,
+  ogType: 'website',
+  ogSiteName: 'La Bête',
+  twitterCard: 'summary_large_image',
+})
 
 const getProductRecommended = computed(() => productStore.getProductRecommended)
 </script>
