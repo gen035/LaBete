@@ -31,12 +31,12 @@
         position: absolute;
         top: 0;
         right: 0;
-        transition: color .25s linear;
+        transition: color $duration-base linear;
         height: 50px;
         width: 50px;
 
         i {
-          transition: transform 125ms linear;
+          transition: transform $duration-fast linear;
         }
         &:hover {
           i {
