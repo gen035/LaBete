@@ -1,5 +1,6 @@
 .blog-post {
-  &-tags {
+  &-tags,
+  &-item__tags {
     li {
       display: inline-block;
       margin: 0 5px;
@@ -46,11 +47,11 @@
     cursor: pointer;
     display: flex;
     transition: opacity $duration-fast linear;
-    &-date {
+    &__date {
       color: $gold;
     }
 
-    &-link {
+    &__link {
       color: $gold;
     }
 
