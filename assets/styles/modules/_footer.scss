@@ -6,13 +6,13 @@ footer {
   margin-bottom: 16px;
   text-align: center;
 
- .newsletter-wrapper {
+ .newsletter__wrapper {
    margin: 0 auto;
  }
 
   @include media-breakpoint-up(md) {
     text-align: left;
-    .newsletter-wrapper {
+    .newsletter__wrapper {
       margin: 0;
     }
   }
