@@ -1,16 +1,16 @@
 <template>
   <div class="blog-post-item col-md-8 offset-md-2 col-12 mb-3 mb-lg-5" @click="goTo">
     <div class="row">
-      <div class="blog-post-item-img col-lg-6 col-12">
+      <div class="blog-post-item__img col-lg-6 col-12">
         <Media :image="post.data.image" placeholder="horizontal" />
       </div>
-      <div class="blog-post-item-body align-content-center col-lg-6 col-12 py-2 py-lg-0">
+      <div class="blog-post-item__body align-content-center col-lg-6 col-12 py-2 py-lg-0">
         <div v-html="asHTML(post.data.title)" />
-        <time :datetime="post.first_publication_date" class="blog-post-item-date my-2 d-block">{{formattedDate}}</time>
+        <time :datetime="post.first_publication_date" class="blog-post-item__date my-2 d-block">{{formattedDate}}</time>
         <div>
           <p>{{createExcerpt}}</p>
-          <a class="blog-post-item-link my-2 d-block" :title="$t('blog.read')">{{$t('blog.read')}}</a>
-          <ul class="blog-post-tags" v-if="post.data.tags?.length > 0">
+          <a class="blog-post-item__link my-2 d-block" :title="$t('blog.read')">{{$t('blog.read')}}</a>
+          <ul class="blog-post-item__tags" v-if="post.data.tags?.length > 0">
             <li v-for="tag in post.data.tags">{{tag.tag}}</li>
           </ul>
         </div>

@@ -1,9 +1,9 @@
-.accordion {
+.passed-events {
   background: $white;
   margin: 30px auto 20px;
   width: 100%;
 
-  .link {
+  .passed-events__link {
     border-bottom: 1px solid $border-light;
     color: $dark-grey;
     cursor: pointer;
@@ -18,7 +18,7 @@
   }
   li {
     cursor: pointer;
-    &:last-child .link {
+    &:last-child .passed-events__link {
       border-bottom: 0;
     }
     i {
@@ -37,8 +37,8 @@
         right: 0;
       }
     }
-    &.open {
-      .link {
+    &.is-open {
+      .passed-events__link {
         color: $gold;
       }
       i {
@@ -50,13 +50,13 @@
           transform: rotate(180deg);
         }
       }
-      .submenu {
+      .passed-events__submenu {
         display: block;
       }
     }
   }
 }
-.submenu {
+.passed-events__submenu {
   background: $very-light-grey;
   display: none;
   font-size: $text-sm;

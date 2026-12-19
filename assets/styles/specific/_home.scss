@@ -1,5 +1,5 @@
 .home {
-  &-slider {
+  &__slider {
     background-color: $white;
     padding: 30px 0;
     @include media-breakpoint-up(md) {
@@ -12,7 +12,7 @@
       overflow: hidden;
     }
   }
-  &-text-box {
+  &__text-box {
     background: rgba($white, 0.23);
     border-radius: $radius;
     box-shadow: 0 4px 30px rgba($black, 0.1);
@@ -40,7 +40,7 @@
     }
   }
 
-  &-title {
+  &__title {
     font-family: $font-serif;
     margin: 0 0 24px 0;
     font-size: $text-xl;
@@ -61,7 +61,7 @@
     }
   }
 
-  &-subtitle {
+  &__subtitle {
     font-size: $text-sm;
     text-align: center;
     @include media-breakpoint-up(md) {
@@ -74,7 +74,7 @@
     }
   }
 
-  &-link {
+  &__link {
     padding: 18px;
     transition: transform $duration-base ease-in, opacity $duration-base ease-in;
     cursor: pointer;
@@ -109,14 +109,14 @@
     }
   }
 
-  &-image {
+  &__image {
     img {
       border-radius: $radius;
     }
   }
 
   .block {
-    &-text {
+    &__text {
       text-align: left;
       background-color: $very-light-grey;     
       @include media-breakpoint-up(sm) {
@@ -137,7 +137,7 @@
       }
     }
 
-    &-img {
+    &__img {
       background-size: cover;
       height: 320px;
       @include media-breakpoint-up(md) {
@@ -149,8 +149,8 @@
     }
   }
 
-  .block-small {
-    .block-text {
+  .block--small {
+    .block__text {
       background-color: $beige;
       @include media-breakpoint-up(sm) {
         font-size: $text-base;

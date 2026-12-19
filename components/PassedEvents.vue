@@ -1,13 +1,13 @@
 <template>
   <li
     v-if="events.length > 0"
-    :class="`menu`"
+    class="passed-events__item"
     @click="toggle"
   >
     <div
       role="button"
       :aria-label="`Expand - ${year}`"
-      class="link"
+      class="passed-events__link"
       data-track=""
       data-track-category="events-previous"
       data-track-action="click"
@@ -16,7 +16,7 @@
       {{ year }}
       <i class="fa fa-chevron-down"></i>
     </div>
-    <ul class="submenu">
+    <ul class="passed-events__submenu">
       <li
         v-for="(event, index) in events"
         :key="index"
@@ -42,7 +42,7 @@
     },
     methods: {
       toggle(e) {
-        e.currentTarget.classList.toggle('open')
+        e.currentTarget.classList.toggle('is-open')
       }
     }
   }

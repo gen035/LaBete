@@ -1,5 +1,5 @@
 <template>
-  <section class="content privacy_policy">
+  <section class="content privacy-policy">
       <section class="container">
         <div class="row">
             <div

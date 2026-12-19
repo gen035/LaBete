@@ -1,5 +1,5 @@
 <template>
-  <section class="content cookie_policy">
+  <section class="content cookie-policy">
       <section class="container">
         <div class="row">
             <div

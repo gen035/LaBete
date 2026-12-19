@@ -2,7 +2,7 @@
   <div class="blog">
     <div class="container-full">
       <div class="row justify-content-center mx-auto">
-        <div class="blog-header align-items-center justify-content-center mt-3 mb-5">
+        <div class="blog__header align-items-center justify-content-center mt-3 mb-5">
           <img src="~/assets/images/blog_header.jpg" />
           <h1>{{$t('blog.title')}}</h1>
         </div>
@@ -10,7 +10,7 @@
     </div>
     <div class="container">
       <div class="row">
-        <div v-if="posts?.length === 0" class="blog-empty">
+        <div v-if="posts?.length === 0" class="blog__empty">
           <h2 class="title-h1">{{$t('blog.empty.title')}}</h2>
           <p class="text-center">{{$t('blog.empty.content')}}</p>
         </div>

@@ -8,7 +8,7 @@
         />
       </div>
       <div class="row">
-        <div class="col-2 creations-img" v-for="(image, imageIndex) in images" :key="imageIndex" @click="index = imageIndex">
+        <div class="col-2 creations__img" v-for="(image, imageIndex) in images" :key="imageIndex" @click="index = imageIndex">
           <Media :image="image" />
         </div>
       </div>

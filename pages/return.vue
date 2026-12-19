@@ -1,5 +1,5 @@
 <template>
-  <section class="content page return">
+  <section class="content return">
       <section class="container">
         <div class="row">
             <div
