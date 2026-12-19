@@ -1,0 +1,42 @@
+.categories-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 576px) {
+    gap: 10px;
+  }
+}
+
+.categories-pill {
+  display: inline-block;
+  padding: 7px 14px;
+  border: 1px solid $dark-grey;
+  border-radius: 50rem;
+  color: $dark-grey;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: color $b-a--short, border-color $b-a--short, background-color $b-a--short;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $gold;
+    color: $gold;
+  }
+
+  &.active {
+    background-color: $dark-grey;
+    border-color: $dark-grey;
+    color: $white;
+  }
+
+  @media (min-width: 576px) {
+    padding: 8px 20px;
+    font-size: 15px;
+  }
+}

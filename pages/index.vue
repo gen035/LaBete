@@ -30,7 +30,7 @@
         :block="block"
         :index="index"
         size="small"
-        :imageType="index === 0 ? 'img' : 'background'"
+        imageType="background"
       />
     </template>
     <section
@@ -55,7 +55,7 @@
       <Block
         :block="block"
         :index="index"
-        :imageType="index === 0 ? 'img' : 'background'"
+        imageType="background"
       />
     </template>
     <!--<section class="container home-images p-5">
