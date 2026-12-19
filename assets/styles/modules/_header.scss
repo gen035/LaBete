@@ -1,14 +1,13 @@
-header {
-  &.header {
-    padding: 16px;
-    @include media-breakpoint-up(lg) {
-      height: 120px;
-    }
-    img {
-      width: 145px;
-    }
+.header {
+  padding: 16px;
+  @include media-breakpoint-up(lg) {
+    height: 120px;
   }
-  .header-logo-wrapper {
+  img {
+    width: 145px;
+  }
+
+  &__logo-wrapper {
     @include media-breakpoint-up(md) {
       text-align: center;
     }
@@ -16,7 +15,8 @@ header {
       text-align: left;
     }
   }
-  .header-nav-wrapper {
+
+  &__nav-wrapper {
     display: none;
     @include media-breakpoint-up(md) {
       display: block;
@@ -25,14 +25,15 @@ header {
     @include media-breakpoint-up(lg) {
       text-align: right;
     }
-    .header-nav {
-      display: inline;
-      margin-top: 24px;
-      @include media-breakpoint-up(xl) {
-        margin-top: 0;
-      }
+  }
+
+  &__nav {
+    display: inline;
+    margin-top: 24px;
+    @include media-breakpoint-up(xl) {
+      margin-top: 0;
     }
-    .header-nav li {
+    li {
       display: inline-block;
       margin: 0 10px;
       position: relative;
@@ -55,42 +56,42 @@ header {
         }
       }
     }
-    span {
-      cursor: pointer;
-      position: relative;
-      .fa {
-        font-size: $text-md;
-      }
-      span {
-        display: none;
-        background-color: $color-alert;
-        height: 5px;
-        width: 5px;
-        border-radius: 50%;
-        top: 0;
-        right: -10px;
-        position: absolute;
-        transform: scale(1);
-        &.hasProducts {
-          display: block;
-          animation: pulse-red 2s infinite;
-        }
-      }
+  }
+
+  &__cart {
+    cursor: pointer;
+    position: relative;
+    .fa {
+      font-size: $text-md;
     }
   }
-  .header-nav-mobile-trigger,
-  .header-nav-mobile-cart {
+
+  &__cart-badge {
+    display: none;
+    background-color: $color-alert;
+    height: 5px;
+    width: 5px;
+    border-radius: 50%;
+    top: 0;
+    right: -10px;
+    position: absolute;
+    transform: scale(1);
+    &--has-products {
+      display: block;
+      animation: pulse-red 2s infinite;
+    }
+  }
+
+  &__nav-mobile-trigger,
+  &__nav-mobile-cart {
     font-weight: bolder;
     cursor: pointer;
     text-align: right;
   }
-  .header-nav-mobile-trigger {
+
+  &__nav-mobile-trigger {
     span {
       text-transform: uppercase;
-    }
-  }
-  .header-nav-mobile-trigger {
-    span {
       i {
         color: $gold;
         margin-left: 10px;
@@ -98,24 +99,16 @@ header {
       }
     }
   }
-  .header-nav-mobile-cart {
+
+  &__nav-mobile-cart {
     text-align: center;
-    span {
-      display: none;
-      background-color: $color-alert;
-      height: 5px;
-      width: 5px;
-      border-radius: 50%;
+    .header__cart-badge {
       top: -5px;
       right: 15px;
-      position: absolute;
-      transform: scale(1);
-      &.hasProducts {
-        display: block;
-        animation: pulse-red 2s infinite;
-      }
     }
   }
+
+  // Never matches: `is-nav-opened` is set on <body>, outside the header.
   .is-nav-opened {
     span {
       i {
