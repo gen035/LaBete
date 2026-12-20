@@ -80,6 +80,9 @@ export default {
   video: {
     play: 'Lire la vidéo'
   },
+  artist: {
+    eyebrow: 'La créatrice'
+  },
   header: {
     cart: 'Cart'
   },

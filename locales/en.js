@@ -56,6 +56,9 @@ export default {
   video: {
     play: 'Play video'
   },
+  artist: {
+    eyebrow: 'The Creator'
+  },
   filters: {
     couleur: {
       blanc: "White",
