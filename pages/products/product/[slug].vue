@@ -68,6 +68,7 @@ defineI18nRoute({
 
 const route = useRoute()
 const router = useRouter()
+const { locale } = useI18n()
 const productsPath = useLocalePath()('products')
 
 // Return to wherever the visitor came from (category, filters, scroll position). On a direct
@@ -81,7 +82,7 @@ const formatPrice = usePriceFormat()
 const productApi = useProductApi()
 const productStore = useProductStore()
 
-const { data: product } = useAsyncData(`product-${route.params.slug}`, async (nuxtApp) => {
+const { data: product } = useAsyncData(() => `product-${locale.value}-${route.params.slug}`, async (nuxtApp) => {
   try {
     const p = await productApi.get(route.params.slug, {
       expand: ['cross_sells', 'up_sells']

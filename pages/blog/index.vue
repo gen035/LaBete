@@ -35,7 +35,7 @@ defineI18nRoute({
 const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 
-const { data } = useAsyncData('blog-index', async () => {
+const { data } = useAsyncData(() => `blog-index-${locale.value}`, async () => {
   try {
     const postDocs = await $prismic.client.getAllByType('blog_post', {
       lang: `${locale.value}-ca`,

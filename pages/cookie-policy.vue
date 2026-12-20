@@ -27,7 +27,7 @@ defineI18nRoute({
 const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 
-const { data: content } = useAsyncData('cookie-policy', async () => {
+const { data: content } = useAsyncData(() => `cookie-policy-${locale.value}`, async () => {
   try {
     const doc = await $prismic.client.getByUID('page', 'cookie_policy', {
       lang: `${locale.value}-ca`

@@ -29,6 +29,7 @@
 
 <script setup>
 import { asText, asHTML } from '@prismicio/client'
+import { montrealToday } from '~/utils/eventDates'
 
 defineI18nRoute({
   paths: {
@@ -40,7 +41,7 @@ defineI18nRoute({
 const { $prismic } = useNuxtApp()
 const { locale, tm, rt } = useI18n()
 
-const { data } = useAsyncData('events', async () => {
+const { data } = useAsyncData(() => `events-${locale.value}`, async () => {
   try {
     const contentDocs = await $prismic.client.getAllByType('eventpage', { lang: `${locale.value}-ca` })
     const content = contentDocs.length > 0 ? contentDocs[0].data : null
@@ -68,38 +69,27 @@ const { data } = useAsyncData('events', async () => {
 const content = computed(() => data.value?.content ?? null)
 const seo = computed(() => data.value?.seo ?? null)
 
-const upcomingEvents = ref([])
-const passed = ref([])
+// Computed (not watched) so the server renders the same lists the browser hydrates. Dates are Prismic
+// calendar days ("YYYY-MM-DD") compared with today's date in Montreal, identical on server and client.
+const today = montrealToday()
+const events = computed(() => data.value?.events ?? [])
 
-watch(data, (val) => {
-  if (!val) return
-  const today = new Date().setHours(0, 0, 0, 0)
-  const allEvents = val.events || []
+const upcomingEvents = computed(() => events.value.filter(event =>
+  event.show_permanently === true || (event.end_date && event.end_date >= today)))
 
+// Past years from the locale file, with Prismic events that have ended added to their year, most recent first.
+const passed = computed(() => {
   const passedList = tm('passed_events').map(item => ({
     year: rt(item.year),
     events: Array.isArray(item.events) ? item.events.map(e => ({ name: rt(e.name) })) : [],
   }))
-
-  allEvents.forEach((event) => {
-    const endDate = new Date(event.end_date).setHours(23, 59, 59, 999)
-    if (today > endDate) {
-      const eventYear = new Date(event.end_date).getFullYear()
-      passedList.forEach((list, index) => {
-        if (parseInt(list.year) === eventYear) {
-          passedList[index].events.unshift({ name: event.name[0].text })
-        }
-      })
-    }
-  })
-
-  upcomingEvents.value = allEvents.filter(event => {
-    const eventEndDate = new Date(event.end_date + 'T23:59:59.999')
-    return today <= eventEndDate || event.show_permanently === true
-  })
-
-  passed.value = passedList
-}, { immediate: true })
+  for (const event of events.value) {
+    if (!event.end_date || event.end_date >= today) continue
+    const year = passedList.find(item => Number(item.year) === Number(event.end_date.slice(0, 4)))
+    year?.events.unshift({ name: event.name[0].text })
+  }
+  return passedList
+})
 
 useHead(computed(() => ({
   title: seo.value?.title ? asText(seo.value.title) : 'La Bête',

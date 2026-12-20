@@ -100,7 +100,7 @@ const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 const productApi = useProductApi()
 
-const { data: pageData } = useAsyncData(`home-${locale.value}`, async () => {
+const { data: pageData } = useAsyncData(() => `home-${locale.value}`, async () => {
   try {
     const lang = `${locale.value}-ca`
 
@@ -155,7 +155,7 @@ const { data: pageData } = useAsyncData(`home-${locale.value}`, async () => {
   }
 })
 
-const { data: productsResults } = useAsyncData('home-products', async () => {
+const { data: productsResults } = useAsyncData(() => `home-products-${locale.value}`, async () => {
   const res = await productApi.list({ limit: 4, sort: 'date_created desc', categories: 'featured' })
   return res?.results ?? []
 })

@@ -35,7 +35,7 @@ const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 const route = useRoute()
 
-const { data: content } = useAsyncData(`blog-post-${route.params.slug}`, async () => {
+const { data: content } = useAsyncData(() => `blog-post-${locale.value}-${route.params.slug}`, async () => {
   const doc = await $prismic.client.getByUID('blog_post', route.params.slug, {
     lang: `${locale.value}-ca`
   }).catch(() => null)
