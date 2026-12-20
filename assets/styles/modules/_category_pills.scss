@@ -11,32 +11,3 @@
     gap: 10px;
   }
 }
-
-.category-pills__item {
-  display: inline-block;
-  padding: 7px 14px;
-  border: 1px solid $dark-grey;
-  border-radius: $radius-pill;
-  color: $dark-grey;
-  font-size: $text-sm;
-  font-weight: 600;
-  line-height: 1.2;
-  transition: color $duration-base, border-color $duration-base, background-color $duration-base;
-
-  &:hover,
-  &:focus-visible {
-    border-color: $gold;
-    color: $gold;
-  }
-
-  &.active {
-    background-color: $dark-grey;
-    border-color: $dark-grey;
-    color: $white;
-  }
-
-  @include media-breakpoint-up(sm) {
-    padding: 8px 20px;
-    font-size: 15px;
-  }
-}
