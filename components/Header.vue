@@ -1,10 +1,10 @@
 <template>
   <div>
     <div class="top-bar">
-      <div class="top-bar-shipping">
+      <div class="top-bar__shipping">
         {{$t('top.shipping')}}
       </div>
-      <ul class="top-bar-list d-none d-md-inline-block d-lg-inline-block">
+      <ul class="top-bar__list d-none d-md-inline-block d-lg-inline-block">
         <li>
           <NuxtLink
             :to="localePath('contact')"
@@ -23,17 +23,17 @@
     </div>
     <header class="header container">
       <div class="row align-items-center">
-        <div class="col-6 col-md-12 col-lg-3 header-logo-wrapper">
+        <div class="col-6 col-md-12 col-lg-3 header__logo-wrapper">
           <a href="/" title="La Bete" data-track="" data-track-category="nav" data-track-action="click" data-track-label="Logo">
             <Media
-              classes="header-logo"
+              classes="header__logo"
               :image="mainStore.settings && mainStore.settings.header_logo"
               :lazy="false"
             />
           </a>
         </div>
-        <div class="col-lg-9 col-md-12 header-nav-wrapper">
-          <ul role="menubar" class="header-nav">
+        <div class="col-lg-9 col-md-12 header__nav-wrapper">
+          <ul role="menubar" class="header__nav">
             <li
               role="menuitem"
               v-for="(link, index) in nav"
@@ -48,17 +48,17 @@
               </NuxtLink>
             </li>
           </ul>
-          <span :aria-label="$t('header.cart')" @click="cartStore.setCartOpened(true)" style="cursor:pointer">
+          <span class="header__cart" :aria-label="$t('header.cart')" @click="cartStore.setCartOpened(true)" style="cursor:pointer">
             <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-            <span :class="cartStore.getCartProductsCount > 0 ? 'hasProducts' : ''"></span>
+            <span :class="['header__cart-badge', { 'header__cart-badge--has-products': cartStore.getCartProductsCount > 0 }]"></span>
           </span>
         </div>
-        <div class="col-4 header-nav-mobile-trigger d-md-none" @click="toggleMobileNav">
+        <div class="col-4 header__nav-mobile-trigger d-md-none" @click="toggleMobileNav">
           <span>Menu<i class="fa fa-chevron-down"></i></span>
         </div>
-        <div :aria-label="$t('header.cart')" class="col-2 header-nav-mobile-cart d-md-none" @click="cartStore.setCartOpened(true)" style="cursor:pointer">
+        <div :aria-label="$t('header.cart')" class="col-2 header__nav-mobile-cart d-md-none" @click="cartStore.setCartOpened(true)" style="cursor:pointer">
           <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-          <span :class="cartStore.getCartProductsCount > 0 ? 'hasProducts' : ''"></span>
+          <span :class="['header__cart-badge', { 'header__cart-badge--has-products': cartStore.getCartProductsCount > 0 }]"></span>
         </div>
       </div>
     </header>

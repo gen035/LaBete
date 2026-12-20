@@ -1,27 +1,27 @@
 .top-bar {
   background-color: $dark-grey;
-  font-family: 'Source Sans Pro', sans-serif;
+  font-family: $font-sans;
   padding: 8px;
   text-align: center;
-  @media (min-width: 768px) {
+  @include media-breakpoint-up(md) {
     display: flex;
     justify-content: space-between;
     align-items: center;
     text-align: left;
   }
 }
-.top-bar-shipping {
+.top-bar__shipping {
   color: $white;
   font-size: 11px;
   text-transform: uppercase;
 }
-.top-bar-list {
+.top-bar__list {
   text-align: center;
-  @media (min-width: 768px) {
+  @include media-breakpoint-up(md) {
     text-align: right;
   }
 }
-.top-bar-list li {
+.top-bar__list li {
   color: $white;
   display: inline-block;
   font-size: 11px;
@@ -33,6 +33,6 @@
     text-decoration: none;
   }
 }
-.top-bar-list i {
+.top-bar__list i {
   margin-right: 5px;
 }

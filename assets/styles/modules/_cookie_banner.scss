@@ -1,0 +1,32 @@
+.cookie-banner {
+  background-color: $medium-grey;
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  padding: 20px;
+  width: 100%;
+  z-index: $z-cookie;
+  @include media-breakpoint-up(sm) {
+    border-top-right-radius: $radius;
+    width: 80%;
+    max-width: 500px;
+  }
+
+  &__content {
+    color: $white;
+    line-height: 1.1;
+    a {
+      color: $gold;
+      text-decoration: underline;
+    }
+  }
+  &__buttons {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    @include media-breakpoint-up(sm) {
+      flex-direction: row;
+      justify-content: center;
+    }
+  }
+}

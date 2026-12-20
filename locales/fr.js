@@ -74,7 +74,14 @@ export default {
   },
   event: {
     map: 'Voir sur la carte',
-    info: 'Information'
+    info: 'Information',
+    ongoing: 'En cours'
+  },
+  video: {
+    play: 'Lire la vidéo'
+  },
+  artist: {
+    eyebrow: 'La créatrice'
   },
   header: {
     cart: 'Cart'

@@ -1,54 +1,52 @@
-#newsletter {
-  .newsletter {
-    &-title {
-      color: $light-grey;
-      margin: 10px 0;
+.newsletter {
+  &__title {
+    color: $light-grey;
+    margin: 10px 0;
+  }
+
+  &__wrapper {
+    border-bottom: 1px solid $gold;
+    position: relative;
+    width: 300px;
+
+    input[type="text"] {
+      -webkit-appearance: none;
+      background-color: $white;
+      border: 0;
+      color: $dark-grey;
+      height: 50px;
+      padding: 5px 50px 5px 5px;
+      width: 100%;
     }
 
-    &-wrapper {
-      border-bottom: 1px solid $gold;
-      position: relative;
-      width: 300px;
+    button[type="submit"] {
+      -webkit-appearance: none;
+      background-color: $white;
+      border: 0;
+      color: $gold;
+      cursor: pointer;
+      display: block;
+      margin: 0;
+      position: absolute;
+      top: 0;
+      right: 0;
+      transition: color $duration-base linear;
+      height: 50px;
+      width: 50px;
 
-      input[type="text"] {
-        -webkit-appearance: none;
-        background-color: $white;
-        border: 0;
-        color: $dark-grey;
-        height: 50px;
-        padding: 5px 50px 5px 5px;
-        width: 100%;
+      i {
+        transition: transform $duration-fast linear;
+      }
+      &:hover {
+        i {
+          transform: translateX(5px);
+        }
       }
 
-      button[type="submit"] {
-        -webkit-appearance: none;
-        background-color: $white;
-        border: 0;
-        color: $gold;
-        cursor: pointer;
-        display: block;
-        margin: 0;
-        position: absolute;
-        top: 0;
-        right: 0;
-        transition: color .25s linear;
-        height: 50px;
-        width: 50px;
-
-        i {
-          transition: transform 125ms linear;
-        }
-        &:hover {
-          i {
-            transform: translateX(5px);
-          }
-        }
-
-        &.isDisabled {
-          color: $light-grey;
-          pointer-events: none;
-          cursor: not-allowed;
-        }
+      &.is-disabled {
+        color: $light-grey;
+        pointer-events: none;
+        cursor: not-allowed;
       }
     }
   }

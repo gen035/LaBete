@@ -2,7 +2,7 @@
   h2 {
     text-transform: capitalize;
   }
-  .product-description {
+  .products__description {
     padding-bottom: 50px;
 
     p {
@@ -13,10 +13,10 @@
       }
     }
   }
-  .noProducts {
+  .no-products {
     h3 {
       text-transform: uppercase;
-      font-size: 12px;
+      font-size: $text-xs;
     }
     i {
       font-size: 28px;

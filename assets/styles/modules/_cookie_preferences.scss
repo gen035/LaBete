@@ -1,0 +1,39 @@
+.cookie-preferences {
+  z-index: $z-cookie;
+  .cookie-preferences__panel {
+    background-color: $medium-grey;
+    border-radius: $radius;
+    position: fixed;
+    padding: 20px;
+    width: 80%;
+    max-width: 600px;
+    @include media-breakpoint-up(sm) {
+      width: 80%;
+      max-width: 500px;
+    }
+    button {
+      margin: 20px auto;
+      display: block;
+    }
+  }
+  .cookie-preferences__header {
+    color: $white;
+    line-height: 1.1;
+    h1 {
+      margin: 0 auto 24px auto;
+    }
+  }
+  .cookie-preferences__item {
+    color: $white;
+    margin: 10px auto;
+    display: flex;
+    justify-content: space-between;
+    h3 {
+      font-weight: bold;
+      font-size: 20px;
+    }
+    p {
+      font-size: $text-xs;
+    }
+  }
+}

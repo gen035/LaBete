@@ -50,7 +50,14 @@ export default {
   },
   event: {
     map: 'See on a map',
-    info: 'More information'
+    info: 'More information',
+    ongoing: 'Ongoing'
+  },
+  video: {
+    play: 'Play video'
+  },
+  artist: {
+    eyebrow: 'The Creator'
   },
   filters: {
     couleur: {

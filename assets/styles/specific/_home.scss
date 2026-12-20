@@ -1,51 +1,67 @@
 .home {
-  &-slider {
+  &__slider {
     background-color: $white;
     padding: 30px 0;
-    @media (min-width: 768px) {
+    @include media-breakpoint-up(md) {
       background-color: $very-light-grey;
       padding: 30px 0;
     }
 
+    // Stacked (mobile): every slide is a 3:2 frame (portraits cropped to the centre, as on desktop).
+    // Side by side with the text box: fixed height.
+    .carousel {
+      @include media-breakpoint-up(md) {
+        --vc-trk-height: 500px;
+      }
+    }
+
     .carousel__slide {
-      border-radius: 10px;
+      border-radius: $radius;
       overflow: hidden;
+
+      img {
+        @include media-breakpoint-down(md) {
+          width: 100%;
+          aspect-ratio: 3 / 2;
+          object-fit: cover;
+        }
+      }
     }
   }
-  &-text-box {
-    background: rgba(255, 255, 255, 0.23);
-    border-radius: 10px;
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  &__text-box {
+    background: rgba($white, 0.23);
+    border-radius: $radius;
+    box-shadow: 0 4px 30px rgba($black, 0.1);
     backdrop-filter: blur(5.5px);
     -webkit-backdrop-filter: blur(5.5px);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba($white, 0.06);
     bottom: 25px;
     color: $medium-grey;
     display: none;
-    font-family: 'PT Serif', serif;
+    font-family: $font-serif;
     font-size: 63px;
     left: -55px;
     padding: 10px;
     position: absolute;
     text-align: center;
     width: calc(110% - 30px);
-    @media (min-width: 768px) {
+    @include media-breakpoint-up(md) {
       display: block;
       bottom: 70px;
       padding: 12px;
     }
 
-    @media (min-width: 992px) {
+    @include media-breakpoint-up(lg) {
       padding: 24px;
     }
   }
 
-  &-title {
-    font-family: 'PT Serif', serif;
+  &__title {
+    font-family: $font-serif;
     margin: 0 0 24px 0;
-    font-size: 24px;
+    font-size: $text-xl;
 
-    @media (min-width: 992px) {
+    @include media-breakpoint-up(lg) {
       font-size: 40px;
     }
     
@@ -54,40 +70,40 @@
     }
 
     &--mobile {
-      font-family: 'PT Serif', serif;
-      font-size: 24px;
+      font-family: $font-serif;
+      font-size: $text-xl;
       margin: 0 0 12px 0;
       text-align: center;
     }
   }
 
-  &-subtitle {
-    font-size: 14px;
+  &__subtitle {
+    font-size: $text-sm;
     text-align: center;
-    @media (min-width: 768px) {
-      font-size: 18px;
+    @include media-breakpoint-up(md) {
+      font-size: $text-md;
     }
     &--mobile {
-      font-size: 18px;
+      font-size: $text-md;
       margin: 24px 0 10px 0;
       text-align: center;
     }
   }
 
-  &-link {
+  &__link {
     padding: 18px;
-    transition: transform 250ms ease-in, opacity 250ms ease-in;
+    transition: transform $duration-base ease-in, opacity $duration-base ease-in;
     cursor: pointer;
     position: relative;
 
     h2 {
-      background: rgba(0, 0, 0, 0.23);
+      background: rgba($black, 0.23);
       border-radius: 16px;
-      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 4px 30px rgba($black, 0.1);
       backdrop-filter: blur(5.5px);
       -webkit-backdrop-filter: blur(5.5px);
       color: $white;
-      font-size: 18px;
+      font-size: $text-md;
       padding: 16px;
       text-align: center;
       position: absolute;
@@ -98,8 +114,8 @@
 
     img {
       border-radius: 0;
-      @media (min-width: 768px) {
-        border-radius: 10px;
+      @include media-breakpoint-up(md) {
+        border-radius: $radius;
       }
     }
 
@@ -109,22 +125,18 @@
     }
   }
 
-  &-image {
+  &__image {
     img {
-      border-radius: 10px;
+      border-radius: $radius;
     }
   }
 
-  &-bottom {
-    padding: 48px 0 0 0;
-  }
-  
   .block {
-    &-text {
+    &__text {
       text-align: left;
       background-color: $very-light-grey;     
-      @media (min-width: 576px) {
-        font-size: 24px;
+      @include media-breakpoint-up(sm) {
+        font-size: $text-xl;
         padding: 24px;
       }
       h2 {
@@ -141,30 +153,30 @@
       }
     }
 
-    &-img {
+    &__img {
       background-size: cover;
       height: 320px;
-      @media (min-width: 768px) {
+      @include media-breakpoint-up(md) {
         height: 420px;
       }
-      @media (min-width: 1140px) {
+      @include media-breakpoint-up(xl) {
         height: 580px;
       }
     }
   }
 
-  .block-small {
-    .block-text {
+  .block--small {
+    .block__text {
       background-color: $beige;
-      @media (min-width: 576px) {
-        font-size: 16px;
+      @include media-breakpoint-up(sm) {
+        font-size: $text-base;
       }
 
       p {
         margin-bottom: 10px;
         display: none;
 
-        @media (min-width: 992px) {
+        @include media-breakpoint-up(lg) {
           display: block;
         }
 

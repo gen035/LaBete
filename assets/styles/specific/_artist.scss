@@ -1,23 +1,102 @@
 .artist {
-  padding-top: 32px;
+  padding: 32px 0 64px;
 
-  h1 {
-    margin-bottom: 14px;
+  @include media-breakpoint-up(md) {
+    padding-top: 56px;
   }
-  h2 {
-    font-size: 24px;
-    margin: 10px auto;
-    font-weight: 600;
-  }
-  p {
-    margin: 16px 4px;
-    &.block-img {
-      text-align: center;
+
+  // Portrait (at most its natural 400px) beside the text from md; stacked on phones.
+  &__layout {
+    display: grid;
+    gap: 32px;
+
+    @include media-breakpoint-up(md) {
+      grid-template-columns: min(400px, 40%) minmax(0, 1fr);
+      gap: 48px;
+    }
+
+    @include media-breakpoint-up(lg) {
+      gap: 72px;
     }
   }
-  img {
-    margin: 16px auto;
-    max-width: 100%;
-    border-radius: 10px;
+
+  &__media {
+    display: block;
+
+    // The text is about as tall as the portrait; keep the portrait in view while it scrolls.
+    @include media-breakpoint-up(lg) {
+      position: sticky;
+      top: 32px;
+      align-self: start;
+    }
+  }
+
+  &__portrait {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: $radius;
+  }
+
+  &__eyebrow {
+    margin: 0 0 8px;
+    color: $gold;
+    font-size: $text-xs;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: $text-2xl;
+    text-align: left;
+
+    @include media-breakpoint-up(lg) {
+      font-size: $text-3xl;
+    }
+  }
+
+  &__tagline {
+    margin: 8px 0 0;
+    color: $medium-grey;
+    font-family: $font-serif;
+    font-size: $text-md;
+    line-height: 1.4;
+
+    @include media-breakpoint-up(lg) {
+      font-size: $text-lg;
+    }
+
+    &::after {
+      content: '';
+      display: block;
+      width: 48px;
+      height: 3px;
+      margin-top: 24px;
+      background-color: $gold;
+    }
+  }
+
+  &__text {
+    margin-top: 24px;
+    color: $dark-grey;
+    line-height: 1.75;
+
+    p {
+      margin: 0 0 18px;
+    }
+
+    // Opening paragraph as a lead.
+    > p:first-child {
+      font-size: $text-md;
+    }
+
+    .block-img img {
+      display: block;
+      max-width: 100%;
+      margin: 8px auto;
+      border-radius: $radius;
+    }
   }
 }

@@ -1,45 +1,35 @@
 <template>
-  <section class="container events">
-    <div v-if="content" class="row">
-      <div class="offset-md-2 col-md-8">
-        <h1>{{ content.title?.[0]?.text }}</h1>
-        <p
-            v-html="asHTML(content.content)"
-            class="col-md-12 events-content"
-        />
-        <h2 class="title-h1">{{ content.title_upcoming?.[0]?.text }}</h2>
-        <div v-if="upcomingEvents.length === 0" class="events-empty text-center">{{ $t('events.empty') }}</div>
-        <template
-            v-if="upcomingEvents.length > 0"
-            v-for="(event, index) in upcomingEvents"
-          >
+  <div class="events">
+    <section class="container">
+      <div v-if="content" class="row">
+        <div class="col-lg-10 offset-lg-1">
+          <h1>{{ content.title?.[0]?.text }}</h1>
+          <div
+              v-html="asHTML(content.content)"
+              class="events__content"
+          />
+          <h2 class="events__heading">{{ content.title_upcoming?.[0]?.text }}</h2>
+          <div v-if="upcomingEvents.length === 0" class="events__empty">{{ $t('events.empty') }}</div>
           <Event
+            v-for="(event, index) in upcomingEvents"
+            :key="index"
             :event="event"
             :index="index"
           />
-        </template>
+        </div>
       </div>
-    </div>
-    <div v-if="content" class="row">
-      <div class="offset-md-3 col-md-6">
-        <h2 class="title-h1">{{ content.title_passed?.[0]?.text }}</h2>
-        <ul class="accordion">
-          <template
-            v-for="(item, index) in passed"
-            :key="index">
-            <PassedEvents
-              :year="item.year"
-              :events="item.events"
-            />
-          </template>
-        </ul>
-      </div>
-    </div>
-  </section>
+    </section>
+    <PassedEvents
+      v-if="content"
+      :title="content.title_passed?.[0]?.text"
+      :years="passed"
+    />
+  </div>
 </template>
 
 <script setup>
 import { asText, asHTML } from '@prismicio/client'
+import { montrealToday } from '~/utils/eventDates'
 
 defineI18nRoute({
   paths: {
@@ -51,7 +41,7 @@ defineI18nRoute({
 const { $prismic } = useNuxtApp()
 const { locale, tm, rt } = useI18n()
 
-const { data } = useAsyncData('events', async () => {
+const { data } = useAsyncData(`events-${locale.value}`, async () => {
   try {
     const contentDocs = await $prismic.client.getAllByType('eventpage', { lang: `${locale.value}-ca` })
     const content = contentDocs.length > 0 ? contentDocs[0].data : null
@@ -79,41 +69,27 @@ const { data } = useAsyncData('events', async () => {
 const content = computed(() => data.value?.content ?? null)
 const seo = computed(() => data.value?.seo ?? null)
 
-const upcomingEvents = ref([])
-const passed = ref([])
+// Computed (not watched) so the server renders the same lists the browser hydrates. Dates are Prismic
+// calendar days ("YYYY-MM-DD") compared with today's date in Montreal, identical on server and client.
+const today = montrealToday()
+const events = computed(() => data.value?.events ?? [])
 
-watch(data, (val) => {
-  if (!val) return
-  const today = new Date().setHours(0, 0, 0, 0)
-  const allEvents = val.events || []
+const upcomingEvents = computed(() => events.value.filter(event =>
+  event.show_permanently === true || (event.end_date && event.end_date >= today)))
 
+// Past years from the locale file, with Prismic events that have ended added to their year, most recent first.
+const passed = computed(() => {
   const passedList = tm('passed_events').map(item => ({
     year: rt(item.year),
     events: Array.isArray(item.events) ? item.events.map(e => ({ name: rt(e.name) })) : [],
   }))
-
-  allEvents.forEach((event) => {
-    const endDate = new Date(event.end_date).setHours(23, 59, 59, 999)
-    if (today > endDate) {
-      const eventYear = new Date(event.end_date).getFullYear()
-      passedList.forEach((list, index) => {
-        if (parseInt(list.year) === eventYear) {
-          passedList[index].events.unshift({
-            name: event.name[0].text,
-            city: event.city && event.city.length > 0 && event.city[0].text
-          })
-        }
-      })
-    }
-  })
-
-  upcomingEvents.value = allEvents.filter(event => {
-    const eventEndDate = new Date(event.end_date + 'T23:59:59.999')
-    return today <= eventEndDate || event.show_permanently === true
-  })
-
-  passed.value = passedList
-}, { immediate: true })
+  for (const event of events.value) {
+    if (!event.end_date || event.end_date >= today) continue
+    const year = passedList.find(item => Number(item.year) === Number(event.end_date.slice(0, 4)))
+    year?.events.unshift({ name: event.name[0].text })
+  }
+  return passedList
+})
 
 useHead(computed(() => ({
   title: seo.value?.title ? asText(seo.value.title) : 'La Bête',

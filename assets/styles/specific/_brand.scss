@@ -6,8 +6,8 @@
       display: flex;
     }
 
-    &-img {
-      border-radius: 10px;
+    &__img {
+      border-radius: $radius;
     }
   }
 }

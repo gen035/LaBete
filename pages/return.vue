@@ -1,5 +1,5 @@
 <template>
-  <section class="content page return">
+  <section class="content return">
       <section class="container">
         <div class="row">
             <div
@@ -27,7 +27,7 @@ defineI18nRoute({
 const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 
-const { data: content } = useAsyncData('return-policy', async () => {
+const { data: content } = useAsyncData(`return-policy-${locale.value}`, async () => {
   try {
     const doc = await $prismic.client.getByUID('page', 'return_policy', {
       lang: `${locale.value}-ca`

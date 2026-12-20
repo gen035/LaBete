@@ -8,13 +8,13 @@
         <Media :image="content.data.image" placeholder="horizontal"/>
         <div class="d-flex my-3">
           <time :datetime="content.first_publication_date">{{formattedDate}}</time>
-          <ul class="blog-post-tags" v-if="content.data.tags?.length > 0">
+          <ul class="blog-post__tags" v-if="content.data.tags?.length > 0">
             <li v-for="tag in content.data.tags">{{tag.tag}}</li>
           </ul>
         </div>
         <div
           v-html="asHTML(content.data.content)"
-          class="blog-post-body"
+          class="blog-post__body"
         />
       </div>
     </div>
@@ -35,7 +35,7 @@ const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 const route = useRoute()
 
-const { data: content } = useAsyncData(`blog-post-${route.params.slug}`, async () => {
+const { data: content } = useAsyncData(`blog-post-${locale.value}-${route.params.slug}`, async () => {
   const doc = await $prismic.client.getByUID('blog_post', route.params.slug, {
     lang: `${locale.value}-ca`
   }).catch(() => null)

@@ -1,45 +1,38 @@
-.contact-item {
+.contact__item {
   margin-bottom: 16px;
   padding: 5px 10px;
-  @media (min-width: 768px) {
+  @include media-breakpoint-up(md) {
     border-left: 1px solid $gold;
   }
 }
-.contact-item h2 {
+.contact__item h2 {
   font-weight: bold;
   margin-bottom: 5px;
 }
-.contact-item a {
+.contact__item a {
   display: block;
   height: 100%;
   width: 100%;
 }
-.contact-img-1 {
-  border-radius: 10px;
+.contact__img-1 {
+  border-radius: $radius;
   display: none;
-  @media (min-width: 768px) {
+  @include media-breakpoint-up(md) {
     display: block;
   }
 }
-.contact-img-2 {
+.contact__img-2 {
   display: block;
-  border-radius: 10px;
-  @media (min-width: 768px) {
+  border-radius: $radius;
+  @include media-breakpoint-up(md) {
     display: none;
   }
 }
-.contact-item .fa-facebook-messenger {
-  color: #0084ff;
+.contact__item .fa-facebook-messenger {
+  color: $messenger-blue;
   padding-left: 5px;
 }
-.contact-item .fa-facebook {
-  color: #1a75e4;
+.contact__item .fa-facebook {
+  color: $facebook-blue;
   padding-left: 5px;
-}
-.contact-downloads {
-  margin-top: 32px;
-  padding-top: 32px;
-}
-.page-contact footer {
-  margin-top: 32px;
 }

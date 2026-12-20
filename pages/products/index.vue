@@ -10,7 +10,7 @@
         <div class="row" v-if="pageData?.content?.content">
           <div
             v-html="asHTML(pageData?.content?.content)"
-            class="col-md-8 offset-md-2 col-xl-6 offset-xl-3 text-center product-description"
+            class="col-md-8 offset-md-2 col-xl-6 offset-xl-3 text-center products__description"
           />
         </div>
         <div class="row">
@@ -53,7 +53,7 @@ const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 const productApi = useProductApi()
 
-const { data: pageData } = useAsyncData('products-index', async () => {
+const { data: pageData } = useAsyncData(`products-index-${locale.value}`, async () => {
   try {
     const lang = `${locale.value}-ca`
 
