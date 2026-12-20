@@ -25,6 +25,9 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/png', href: '/favicon-32x32.png',   sizes: '32x32' },
         { rel: 'icon', type: 'image/png', href: '/favicon-16x16.png',   sizes: '16x16' },
         { rel: 'icon', type: 'image/png', href: '/favicon-128.png',     sizes: '128x128' },
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=PT+Serif&family=Assistant:wght@400;600;700&display=swap' },
         { rel: 'stylesheet', href: '/font-awesome/css/all.min.css' },
       ],
       script: [
@@ -45,7 +48,6 @@ export default defineNuxtConfig({
   plugins: [
     '~/plugins/01.swell.ts',
     '~/plugins/02.init.server.ts',
-    '~/plugins/bootstrap.client.ts',
   ],
 
   prismic: {

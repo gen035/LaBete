@@ -1,31 +1,37 @@
 <template>
   <section class="content artist">
-      <section class="container" v-if="content">
-        <div class="row">
-          <div
-            v-html="asHTML(content.title)"
-            class="col-md-12"
-          />
-          <div
-            v-html="asHTML(content.subtitle)"
-            class="col-md-12 text-center m-0"
-          />
-        </div>
-        <div class="row">
-            <div class="col-md-6 col-lg-4 offset-lg-1 text-center">
-              <Media
-                v-if="content.image"
-                :image="content.image"
-                :class="{ 'd-none d-md-block': hasMobileImage }"
+    <div v-if="content" class="container">
+      <div class="row">
+        <div class="col-lg-10 offset-lg-1">
+          <div class="artist__layout">
+            <picture v-if="content.image?.url" class="artist__media">
+              <!-- Phones get the landscape photo when there is one; one file is downloaded either way. -->
+              <source
+                v-if="content.mobile_image?.url"
+                media="(max-width: 767.98px)"
+                :srcset="content.mobile_image.url"
+                :width="content.mobile_image.dimensions?.width"
+                :height="content.mobile_image.dimensions?.height"
               />
-              <Media v-if="content.mobile_image" :image="content.mobile_image" class="d-md-none" />
+              <img
+                class="artist__portrait"
+                :src="content.image.url"
+                :alt="content.image.alt || name"
+                :width="content.image.dimensions?.width"
+                :height="content.image.dimensions?.height"
+                fetchpriority="high"
+              />
+            </picture>
+            <div class="artist__body">
+              <p class="artist__eyebrow">{{ $t('artist.eyebrow') }}</p>
+              <h1 class="artist__name">{{ name }}</h1>
+              <p v-if="tagline" class="artist__tagline">{{ tagline }}</p>
+              <div class="artist__text" v-html="asHTML(content.content)" />
             </div>
-            <div
-              v-html="asHTML(content.content)"
-              class="col-md-6 col-lg-6"
-            />
+          </div>
         </div>
-      </section>
+      </div>
+    </div>
   </section>
 </template>
 
@@ -42,7 +48,7 @@ defineI18nRoute({
 const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 
-const { data: content } = useAsyncData('artist', async () => {
+const { data: content } = useAsyncData(`artist-${locale.value}`, async () => {
   try {
     const docs = await $prismic.client.getAllByType('about', { lang: `${locale.value}-ca` })
     if (!docs.length) return null
@@ -58,7 +64,8 @@ const { data: content } = useAsyncData('artist', async () => {
   }
 })
 
-const hasMobileImage = computed(() => content.value?.mobile_image ?? false)
+const name = computed(() => asText(content.value?.title ?? []))
+const tagline = computed(() => asText(content.value?.subtitle ?? []))
 
 useHead(computed(() => ({
   title: content.value?._seo?.title ? asText(content.value._seo.title) : 'La Bête',

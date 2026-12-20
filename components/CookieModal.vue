@@ -4,12 +4,12 @@
       <div
           role="dialog"
           :aria-label="$t('cookie.text')"
-          class="cookieModalWrapper"
+          class="cookie-banner"
           v-if="mainStore.cookieModalOpened && !labeteCookieSeen"
       >
-        <div class="cookieModal">
-          <div class="cookieModal-content" v-html="$t('cookie.text')" />
-          <div class="cookieModal-buttons">
+        <div class="cookie-banner__panel">
+          <div class="cookie-banner__content" v-html="$t('cookie.text')" />
+          <div class="cookie-banner__buttons">
             <CustomButton
                 @click="accept"
                 :aria-label="$t('cookie.accept')"

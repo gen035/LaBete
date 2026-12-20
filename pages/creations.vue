@@ -8,7 +8,7 @@
         />
       </div>
       <div class="row">
-        <div class="col-2 creations-img" v-for="(image, imageIndex) in images" :key="imageIndex" @click="index = imageIndex">
+        <div class="col-2 creations__img" v-for="(image, imageIndex) in images" :key="imageIndex" @click="index = imageIndex">
           <Media :image="image" />
         </div>
       </div>
@@ -39,7 +39,7 @@ const { locale } = useI18n()
 
 const index = ref(null)
 
-const { data: content } = useAsyncData('creations', async () => {
+const { data: content } = useAsyncData(`creations-${locale.value}`, async () => {
   try {
     const docs = await $prismic.client.getAllByType('creations', { lang: `${locale.value}-ca` })
     if (!docs.length) return null

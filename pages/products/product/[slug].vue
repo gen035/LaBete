@@ -1,12 +1,12 @@
 <template>
   <section class="content product">
       <section class="container-lg">
-        <a :href="productsPath" class="product-back" @click.prevent="goBack">
+        <a :href="productsPath" class="product__back" @click.prevent="goBack">
           <i class="fas fa-arrow-left" aria-hidden="true" />
           {{ $t('product.back') }}
         </a>
         <div class="row">
-          <div class="col-md-6 col-lg-5 product-slider">
+          <div class="col-md-6 col-lg-5 product__gallery">
             <Carousel v-if="product && product.images && product.images.length > 0" :wrap-around="true" :items-to-show="1" :style="{ '--gallery-ratio': galleryRatio }">
               <Slide v-for="(image, index) in product.images" :key="index">
                 <!-- First photo is the LCP element: server-render it and fetch it first instead of lazy-loading a placeholder. -->
@@ -18,20 +18,20 @@
                 <Pagination />
               </template>
             </Carousel>
-            <img v-if="$i18n.locale === 'fr'" src="~/assets/images/quebec_fr.png" class="product-card-quebec" />
-            <img v-if="$i18n.locale === 'en'" src="~/assets/images/quebec_en.png" class="product-card-quebec" />
+            <img v-if="$i18n.locale === 'fr'" src="~/assets/images/quebec_fr.png" class="product__badge" />
+            <img v-if="$i18n.locale === 'en'" src="~/assets/images/quebec_en.png" class="product__badge" />
           </div>
-          <div class="col-md-6 offset-lg-1 product-detail d-lg-flex flex-lg-column">
-            <div v-if="product && product.stock_level <= 0" class="mb-2 product-price product-price--sold">
+          <div class="col-md-6 offset-lg-1 product__detail d-lg-flex flex-lg-column">
+            <div v-if="product && product.stock_level <= 0" class="mb-2 product__price price price--sold">
               <span>{{$t('product.sold')}}</span>
             </div>
-            <h1 class="product-title">{{product?.name}}</h1>
-            <div class="product-desc order-lg-2" v-html="product?.description" />
-            <div v-if="product && product.stock_level > 0" class="product-buy order-lg-1">
-              <div v-if="!product.sale" class="product-price">{{ formatPrice(product.price) }}</div>
-              <div v-else class="product-price product-price--sale">
+            <h1 class="product__title">{{product?.name}}</h1>
+            <div class="product__description order-lg-2" v-html="product?.description" />
+            <div v-if="product && product.stock_level > 0" class="product__buy order-lg-1">
+              <div v-if="!product.sale" class="product__price price">{{ formatPrice(product.price) }}</div>
+              <div v-else class="product__price price price--sale">
                 <span>{{ formatPrice(product.price) }}</span>
-                <s v-if="product.orig_price != null">{{ formatPrice(product.orig_price) }}</s>
+                <s v-if="product.orig_price != null" class="price__original">{{ formatPrice(product.orig_price) }}</s>
               </div>
               <AddToCart v-if="product.preview_only !== true" :product="product" />
             </div>
@@ -68,6 +68,7 @@ defineI18nRoute({
 
 const route = useRoute()
 const router = useRouter()
+const { locale } = useI18n()
 const productsPath = useLocalePath()('products')
 
 // Return to wherever the visitor came from (category, filters, scroll position). On a direct
@@ -81,7 +82,7 @@ const formatPrice = usePriceFormat()
 const productApi = useProductApi()
 const productStore = useProductStore()
 
-const { data: product } = useAsyncData(`product-${route.params.slug}`, async (nuxtApp) => {
+const { data: product } = useAsyncData(`product-${locale.value}-${route.params.slug}`, async (nuxtApp) => {
   try {
     const p = await productApi.get(route.params.slug, {
       expand: ['cross_sells', 'up_sells']

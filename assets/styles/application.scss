@@ -1,9 +1,27 @@
-@import "bootstrap/scss/bootstrap.scss";
-@import url('https://fonts.googleapis.com/css2?family=PT+Serif&family=Assistant:wght@200;300;400;600;700;800&display=swap');
+@import "bootstrap/scss/functions";
 //
-// Configs
+// Configs: loaded before Bootstrap's variables so project values can configure Bootstrap
 //
 @import "config/settings";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/containers";
+@import "bootstrap/scss/grid";
+@import "bootstrap/scss/forms/form-check";
+@import "bootstrap/scss/card";
+@import "bootstrap/scss/alert";
+@import "bootstrap/scss/progress";
+@import "bootstrap/scss/close";
+@import "bootstrap/scss/offcanvas";
+@import "bootstrap/scss/transitions";
+@import "bootstrap/scss/helpers";
+@import "bootstrap/scss/utilities/api";
 
 //
 // Base
@@ -16,33 +34,31 @@
 //
 // Modules
 //
-@import "modules/accordion";
+// Shared blocks first, so component partials below can refine them
+@import "modules/dialog";
+@import "modules/price";
+@import "modules/pill";
+@import "modules/passed_events";
 @import "modules/block";
 @import "modules/blog_post";
 @import "modules/button";
 @import "modules/cart";
 @import "modules/category_pills";
-@import "modules/cookie_modal";
-@import "modules/cookie_preferences_modal";
+@import "modules/cookie_banner";
+@import "modules/cookie_preferences";
 @import "modules/lightbox";
 @import "modules/event";
-@import "modules/filters";
+@import "modules/video_card";
 @import "modules/header";
-@import "modules/hero";
 @import "modules/newsletter";
 @import "modules/newsletter_modal";
 @import "modules/notification";
-@import "modules/media";
 @import "modules/message_modal";
-@import "modules/pages";
 @import "modules/progress";
 @import "modules/promotion";
 @import "modules/mobile_nav";
-@import "modules/modal";
 @import "modules/footer";
-@import "modules/visuals";
 @import "modules/top_bar";
-@import "modules/slider";
 @import "modules/product_card";
 @import "modules/page_loader";
 //
@@ -58,8 +74,7 @@
 @import "specific/home";
 @import "specific/error";
 @import "specific/events";
-@import "specific/stores";
-@import "specific/page";
+@import "specific/return";
 @import "specific/privacy_policy";
 @import "specific/product";
 @import "specific/products";

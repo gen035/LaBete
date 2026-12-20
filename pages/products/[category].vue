@@ -9,7 +9,7 @@
       <div class="row" v-if="categoryDesc">
         <div
           v-html="categoryDesc"
-          class="col-md-8 offset-md-2 text-center product-description"
+          class="col-md-8 offset-md-2 text-center products__description"
         />
       </div>
       <div class="row">
@@ -59,7 +59,7 @@ const category = computed(() => (mainStore.categories || []).find(c => c.slug ==
 const categoryTitle = computed(() => category.value?.name ?? '')
 const categoryDesc = computed(() => category.value?.description ?? '')
 
-const { data: pageData } = useAsyncData(`products-category-${categorySlug.value}`, async () => {
+const { data: pageData } = useAsyncData(`products-category-${locale.value}-${categorySlug.value}`, async () => {
   try {
     const lang = `${locale.value}-ca`
 

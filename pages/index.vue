@@ -1,15 +1,15 @@
 <template>
   <div class="home">
-    <section class="home-slider container-fluid">
+    <section class="home__slider container-fluid">
       <div class="container">
         <div class="row">
           <div class="col-md-8 col-sm-12">
             <Slider v-if="pageData?.slider" :data="pageData.slider" />
           </div>
           <div class="col-md-4 d-none d-md-block position-relative">
-            <div class="home-text-box">
-              <h1 class="home-title">{{ pageData?.content?.hero_title?.[0]?.text }}</h1>
-              <p class="home-subtitle">{{ pageData?.content?.hero_subtitle?.[0]?.text }}</p>
+            <div class="home__text-box">
+              <h1 class="home__title">{{ pageData?.content?.hero_title?.[0]?.text }}</h1>
+              <p class="home__subtitle">{{ pageData?.content?.hero_subtitle?.[0]?.text }}</p>
               <a class="button-simple" :href="pageData?.hero_button?.url?.url" v-if="pageData?.hero_button">{{pageData?.hero_button?.text}}</a>
             </div>
           </div>
@@ -19,8 +19,8 @@
     <section class="container d-md-none">
       <div class="row">
         <div class="col-12 text-center pb-4">
-          <h1 class="home-title--mobile">{{ pageData?.content?.hero_title?.[0]?.text }}</h1>
-          <p class="home-subtitle--mobile">{{ pageData?.content?.hero_subtitle?.[0]?.text }}</p>
+          <h1 class="home__title--mobile">{{ pageData?.content?.hero_title?.[0]?.text }}</h1>
+          <p class="home__subtitle--mobile">{{ pageData?.content?.hero_subtitle?.[0]?.text }}</p>
           <a class="d-inline-block button-simple" :href="pageData?.hero_button?.url?.url" v-if="pageData?.hero_button">{{pageData?.hero_button?.text}}</a>
         </div>
       </div>
@@ -41,7 +41,7 @@
         <div class="row align-items-center justify-content-center">
           <div
             v-for="(card, index) in pageData?.cards"
-            class="col-6 col-md-4 home-link"
+            class="col-6 col-md-4 home__link"
             :key="index"
           >
             <Card
@@ -58,17 +58,17 @@
         imageType="background"
       />
     </template>
-    <!--<section class="container home-images p-5">
+    <!--<section class="container home__images p-5">
       <div class="row align-items-center">
-        <div class="col-md-6 home-image text-center p-4">
+        <div class="col-md-6 home__image text-center p-4">
           <Media :image="pageData?.content?.image_1" />
         </div>
-        <div class="col-md-6 home-image text-center p-4">
+        <div class="col-md-6 home__image text-center p-4">
           <Media :image="pageData?.content?.image_2" />
         </div>
       </div>
       <div class="row">
-        <div class="col-md-12 home-image text-center p-4">
+        <div class="col-md-12 home__image text-center p-4">
           <Media :image="pageData?.content?.image_3" />
         </div>
       </div>
@@ -155,7 +155,7 @@ const { data: pageData } = useAsyncData(`home-${locale.value}`, async () => {
   }
 })
 
-const { data: productsResults } = useAsyncData('home-products', async () => {
+const { data: productsResults } = useAsyncData(`home-products-${locale.value}`, async () => {
   const res = await productApi.list({ limit: 4, sort: 'date_created desc', categories: 'featured' })
   return res?.results ?? []
 })

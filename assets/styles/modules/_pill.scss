@@ -1,0 +1,34 @@
+// Rounded link or toggle: product category filter, event years.
+.pill {
+  display: inline-block;
+  padding: 7px 14px;
+  border: 1px solid $dark-grey;
+  border-radius: $radius-pill;
+  background-color: transparent;
+  color: $dark-grey;
+  font-size: $text-sm;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: color $duration-base, border-color $duration-base, background-color $duration-base;
+
+  &--light {
+    border-color: $border-subtle;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: $gold;
+    color: $gold;
+  }
+
+  &.is-active {
+    background-color: $dark-grey;
+    border-color: $dark-grey;
+    color: $white;
+  }
+
+  @include media-breakpoint-up(sm) {
+    padding: 8px 20px;
+    font-size: 15px;
+  }
+}

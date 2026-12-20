@@ -1,13 +1,13 @@
 .error {
   p {
-    font-size: 22px;
+    font-size: $text-lg;
   }
   a {
-    font-size: 18px;
+    font-size: $text-md;
     color: $gold;
   }
 }
-.error-img {
+.error__image {
   display: block;
   margin: 20px auto;
   max-width: 350px;

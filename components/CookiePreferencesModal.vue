@@ -3,16 +3,16 @@
     <div>
       <div
           role="dialog"
-          class="cookiePreferencesModalWrapper"
+          class="dialog cookie-preferences"
           v-if="mainStore.cookiePreferencesModalOpened"
       >
-        <div class="cookiePreferencesModal">
-          <div class="cookiePreferencesModal-content">
+        <div class="dialog__panel cookie-preferences__panel">
+          <div class="cookie-preferences__header">
             <h1>{{ $t('cookie.params') }}</h1>
           </div>
 
-          <div class="cookiePreferencesModal-cookie">
-            <div class="cookiePreferencesModal--text">
+          <div class="cookie-preferences__item">
+            <div class="cookie-preferences__text">
               <h3>{{ $t('cookie.list.essential') }}</h3>
               <p>{{ $t('cookie.list.essential_description') }}</p>
             </div>
@@ -21,8 +21,8 @@
             </div>
           </div>
 
-          <div class="cookiePreferencesModal-cookie">
-            <div class="cookiePreferencesModal--text">
+          <div class="cookie-preferences__item">
+            <div class="cookie-preferences__text">
               <h3>{{ $t('cookie.list.performance') }}</h3>
               <p>{{ $t('cookie.list.performance_description') }}</p>
             </div>
@@ -37,8 +37,8 @@
             </div>
           </div>
 
-          <div class="cookiePreferencesModal-cookie">
-            <div class="cookiePreferencesModal--text">
+          <div class="cookie-preferences__item">
+            <div class="cookie-preferences__text">
               <h3>{{ $t('cookie.list.personalisation') }}</h3>
               <p>{{ $t('cookie.list.personalisation_description') }}</p>
             </div>

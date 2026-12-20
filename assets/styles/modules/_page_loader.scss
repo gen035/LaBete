@@ -1,8 +1,8 @@
 .page-loader {
   position: fixed;
   inset: 0;
-  z-index: $z-index-10;
-  background: rgba(244, 242, 239, 0.92);
+  z-index: $z-page-loader;
+  background: rgba($beige, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -29,7 +29,7 @@
 
 .page-loader-enter-active,
 .page-loader-leave-active {
-  transition: opacity 0.2s ease;
+  transition: opacity $duration-base ease;
 }
 
 .page-loader-enter-from,

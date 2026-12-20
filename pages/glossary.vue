@@ -34,7 +34,7 @@ defineI18nRoute({
 const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 
-const { data } = useAsyncData('glossary', async () => {
+const { data } = useAsyncData(`glossary-${locale.value}`, async () => {
   try {
     const pageDoc = await $prismic.client.getByUID('page', 'glossary', { lang: `${locale.value}-ca` }).catch(() => null)
     const content = pageDoc ? pageDoc.data : null

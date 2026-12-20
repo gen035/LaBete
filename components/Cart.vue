@@ -9,21 +9,21 @@
         style="visibility: visible"
       >
         <div class="offcanvas-body px-3 py-2 container">
-          <h2 class="cart-title title-h2">{{ $t('cart.title') }}</h2>
-          <div v-if="cartStore.getCartProducts?.length > 0" class="cart-items">
+          <h2 class="cart__title title-h2">{{ $t('cart.title') }}</h2>
+          <div v-if="cartStore.getCartProducts?.length > 0" class="cart__items">
             <div v-for="(item, index) in cartStore.getCartProducts" :key="index">
               <div
                 v-if="item?.product"
                 role="button"
                 :aria-label="item?.product?.name"
-                class="card overflow-hidden cart-item"
+                class="card overflow-hidden cart__item"
                 @click="goTo(item)"
               >
                 <div
                   role="button"
                   :aria-label="$t('cart.delete')"
                   v-if="item.product.stock_level <= 0"
-                  class="cart-unavailable"
+                  class="cart__unavailable"
                   @click="removeItem(item)"
                 >
                   <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
@@ -32,27 +32,27 @@
                 </div>
                 <div class="row g-0">
                   <div
-                    class="col-4 cart-image"
+                    class="col-4 cart__image"
                     :style="{ backgroundImage: `url(${item.product.images[0].file.url})` }"
                   />
                   <div class="col-8">
                     <div class="card-body d-flex flex-column justify-content-between">
                       <h5 class="card-title">{{ item.product.name && item.product.name.substring(0, 20) + '...' }}</h5>
                       <div v-if="!item.discount_each" class="card-text row">
-                        <div class="col-12 cart-item-price">{{ formatPrice(item.price) }}</div>
+                        <div class="col-12 cart__item-price price">{{ formatPrice(item.price) }}</div>
                       </div>
                       <div v-if="item.discount_each" class="card-text row">
-                        <div class="col-6 cart-item-price">
+                        <div class="col-6 cart__item-price price">
                           {{ formatPrice(item.price - item.discount_each) }}
-                          <s class="col-8">{{ formatPrice(item.price) }}</s>
+                          <s class="col-8 price__original">{{ formatPrice(item.price) }}</s>
                         </div>
                       </div>
                       <div class="card-text row">
-                        <div class="col-6 cart-item-qty">{{ $t('cart.qty') }} {{ item.quantity }}</div>
+                        <div class="col-6 cart__item-qty">{{ $t('cart.qty') }} {{ item.quantity }}</div>
                         <div
                           role="button"
                           :aria-label="$t('cart.delete')"
-                          class="col-6 cart-item-delete"
+                          class="col-6 cart__item-delete"
                           @click.stop="removeItem(item)"
                         >{{ $t('cart.delete') }}</div>
                       </div>
@@ -62,9 +62,9 @@
               </div>
             </div>
           </div>
-          <div v-else class="cart-empty text-center mt-5">{{ $t('cart.empty') }}</div>
+          <div v-else class="cart__empty text-center mt-5">{{ $t('cart.empty') }}</div>
         </div>
-        <div class="cart-footer container">
+        <div class="cart__footer container">
           <div v-if="cartStore.getCart?.discount_total" class="row">
             <div class="col-6">{{ $t('cart.promo') }}</div>
             <div class="col-6 text-right">-{{ formatPrice(cartStore.getCart?.discount_total || 0) }}</div>
@@ -75,7 +75,7 @@
           </div>
           <div class="row">
             <div class="col-6">{{ $t('cart.shipping') }}</div>
-            <div class="col-6 text-right cart-shipping">{{ $t('cart.shipping_amount') }}</div>
+            <div class="col-6 text-right cart__shipping">{{ $t('cart.shipping_amount') }}</div>
           </div>
           <div class="row">
             <div class="col-12 text-center">

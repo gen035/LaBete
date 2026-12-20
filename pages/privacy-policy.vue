@@ -1,5 +1,5 @@
 <template>
-  <section class="content privacy_policy">
+  <section class="content privacy-policy">
       <section class="container">
         <div class="row">
             <div
@@ -27,7 +27,7 @@ defineI18nRoute({
 const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 
-const { data: content } = useAsyncData('privacy-policy', async () => {
+const { data: content } = useAsyncData(`privacy-policy-${locale.value}`, async () => {
   try {
     const doc = await $prismic.client.getByUID('page', 'privacy_policy', {
       lang: `${locale.value}-ca`

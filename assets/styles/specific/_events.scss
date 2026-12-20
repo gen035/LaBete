@@ -1,9 +1,39 @@
 .events {
-  &-content {
-    margin-bottom: 22px;
+  &__content {
+    max-width: 720px;
+    margin: 0 auto 8px;
     text-align: center;
     p {
       margin: 12px auto;
     }
+  }
+
+  // Same heading treatment as the previous-events section (title, then a hairline).
+  &__heading {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin: 48px 0 32px;
+    font-family: $font-serif;
+    font-size: $text-2xl;
+
+    @include media-breakpoint-up(md) {
+      margin: 64px 0 40px;
+      font-size: $text-3xl;
+    }
+
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background-color: $border-subtle;
+    }
+  }
+
+  &__empty {
+    padding: 24px 0;
+    border-top: 1px solid $border-subtle;
+    border-bottom: 1px solid $border-subtle;
+    color: $medium-grey;
   }
 }

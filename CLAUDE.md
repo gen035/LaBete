@@ -17,7 +17,7 @@ La Bête: bilingual (fr-CA default, en-CA) server-rendered storefront for handma
 | Preview build | `yarn preview` |
 | Tests (watch) | `yarn test` |
 | Tests (single run) | `yarn vitest run` / `yarn vitest run tests/stores/cart.test.ts` |
-| SCSS lint | `yarn lint:sass` |
+| SCSS lint (naming, colours, breakpoints, transitions) | `yarn lint:sass` |
 | Regenerate `.nuxt` types | `yarn postinstall` (`nuxt prepare`) |
 
 No ESLint or typecheck script is defined.
@@ -30,9 +30,13 @@ No ESLint or typecheck script is defined.
 - `composables/` – `useProductApi` (Swell product source switch), `usePriceFormat` (locale-aware CAD formatting).
 - `utils/` – `productSeo.ts` (meta/JSON-LD), `swellImage.ts` (`withSwellImageWidth`), `productConstants.js` (localized category slug maps).
 - `server/api/products/` + `server/utils/swellBackend.ts` – preview-only Swell Backend API proxy.
-- `plugins/` – `01.swell.ts` (init swell-js, re-init on locale switch, provides `$swell`), `02.init.server.ts` (loads Swell categories + Prismic `settings`/`newslettermodal`/`message_modal` into the main store), `bootstrap.client.ts` (Bootstrap JS bundle).
+- `plugins/` – `01.swell.ts` (init swell-js, re-init on locale switch, provides `$swell`), `02.init.server.ts` (loads Swell categories + Prismic `settings`/`newslettermodal`/`message_modal` into the main store). No Bootstrap JS is loaded: the cart drawer, modals, mobile menu and previous-events year filter are handled by the components themselves, so `data-bs-*` attributes do nothing.
 - `locales/fr.js`, `locales/en.js` – UI strings; keep keys in sync in both files.
-- `assets/styles/` – SCSS: `application.scss` imports Bootstrap, then `config/`, `base/`, `modules/`, `specific/` partials. Colours/variables in `config/_settings.scss` (brand gold `$gold: #bb9842`).
+- `assets/styles/` – SCSS entry `application.scss`, in this order:
+  - Bootstrap `functions`, then `config/_settings.scss`, then only the Bootstrap partials the templates use (grid, utilities, reboot, type, form-check, card, alert, progress, close, offcanvas, transitions, helpers). Using a new Bootstrap component means adding its partial there first.
+  - `config/_settings.scss` holds every shared value: colours (brand gold `$gold: #bb9842`, `$color-alert`, `$overlay-bg`, …), fonts (`$font-sans`, `$font-serif`), font sizes (`$text-xs` … `$text-3xl`), `$radius`/`$radius-pill`, durations (`$duration-fast|base|slow`), z-index layers (`$z-*`), and the Bootstrap configuration (`$primary: $gold`, `$border-radius: $radius`, `$headings-font-family: $font-serif`). Because it loads before Bootstrap's variables, any name Bootstrap also defines (`$font-size-base`, `$transition-base`, `$red`, …) reconfigures Bootstrap: avoid those names unless that is the intent.
+  - `base/`, then `modules/` (shared blocks `_dialog.scss`, `_price.scss` and `_pill.scss` first, then one partial per component), then `specific/` (one partial per page).
+  - Fonts (Assistant 400/600/700, PT Serif) load from Google Fonts via `<link>` tags in `nuxt.config.ts`, not a CSS `@import`.
 - `public/` – static assets served at `/` (favicons, Font Awesome, `ga.js`, placeholders).
 - Legacy / ignore: `static/`, `dist/`, `middleware/*.js` (Nuxt 2 signatures, not used), `modules/` (empty), `.output/`, `yarn-error.log`.
 
@@ -48,7 +52,8 @@ No ESLint or typecheck script is defined.
 
 - Repository endpoint `labete`; client via `useNuxtApp().$prismic.client`.
 - Language codes are lowercase `${locale}-ca` (`fr-ca`, `en-ca`); linked documents are re-fetched with `getByID(id, { lang: '*' })`.
-- Page data pattern: `useAsyncData(key, async () => { try { … } catch { console.error(…); return null } })`, then `useHead(computed(…))` from the linked `seo` document using `asText`.
+- Page data pattern: ``useAsyncData(`page-${locale.value}`, async () => { try { … } catch { console.error(…); return null } })``, then `useHead(computed(…))` from the linked `seo` document using `asText`. The key must include the locale (and any route param the handler reads): with a fixed key, switching language reuses the other language's cached data. Use a plain string, not a getter: a language switch always remounts the page, and a getter key makes the outgoing page refetch too (double requests, old-language content shown under the new URL).
+- Derive render data from `useAsyncData` results with `computed`, not `watch`: watchers don't run during SSR, so the server would render empty state and hydration would mismatch.
 - Custom types in use: `home`, `products`, `about`, `blog_post`, `brandpage`, `contact`, `creations`, `eventpage`, `events`, `glossarycard`, `videos_page`, `page` (by UID), `settings`, `newslettermodal`, `message_modal`.
 
 ## Testing
@@ -57,6 +62,7 @@ No ESLint or typecheck script is defined.
 - Stores: `setActivePinia(createPinia())` in `beforeEach`, mock `$swell` via a stubbed `useNuxtApp`.
 - Components: render with `createSSRApp` + `renderToString`, stubbing child components (`AddToCart`, `ClientOnly`) and `$t`/`$i18n`.
 - Tests live in `tests/{components,composables,server,stores,utils}` mirroring the source tree.
+- Known failure: `tests/components/ProductCard.test.ts` doesn't load because plain Vite can't resolve the `~/assets/images/quebec_fr.png` import in `ProductCard.vue`; the other test files pass.
 
 ## Conventions
 
@@ -64,7 +70,11 @@ No ESLint or typecheck script is defined.
 - New logic in TypeScript and `<script setup>` where practical; match the file's existing style when editing.
 - User-facing text goes through `$t()` with entries in both locale files; Prismic-authored copy stays in Prismic.
 - Format prices with `usePriceFormat()`, never by string concatenation.
-- SCSS: add partials under `assets/styles/modules` or `specific` and import them in `application.scss`; Sass `@import` deprecation warnings from Bootstrap are silenced intentionally in `nuxt.config.ts`.
+- SCSS (enforced by `yarn lint:sass`):
+  - BEM class names: one block per component or page, `block__element--modifier` in kebab-case, `is-*` for state set from JS (e.g. `is-nav-opened` on `<body>`). The partial is named after its block (`.product-card` → `modules/_product_card.scss`); page partials go in `specific/`. Add new partials to `application.scss`.
+  - Shared helper classes used across components keep their names: `content`, `title-h1`, `title-h2`, `button-simple`. Use the shared blocks instead of new copies: `.dialog` (`__panel`, `__panel--split`, `__close`, `__image`, `__content`) for modals, `.price` (`--sale`, `--sold`, `__original`) for prices, `.pill` (`--light`, `is-active`) for rounded filter links/toggles.
+  - Use tokens from `config/_settings.scss`, never literals: colours only in `config/` (no hex or named colours elsewhere), breakpoints with `@include media-breakpoint-up(sm|md|lg|xl)` (no raw `min-width`/`max-width`), durations with `$duration-*`, stacking with `$z-*`. Transition the properties that change, never `transition: all`.
+  - Sass `@import` deprecation warnings from Bootstrap are silenced intentionally in `nuxt.config.ts`.
 - Google Analytics scripts load only when `VERCEL_ENV` is `production`.
 
 ## Git workflow

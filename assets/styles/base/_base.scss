@@ -1,11 +1,6 @@
 html,
 body {
-  font-family: 'Assistant', sans-serif;
-}
-body {
-  &.is-modal-opened {
-    overflow: hidden;
-  }
+  font-family: $font-sans;
 }
 .content {
   min-height: 70vh;
