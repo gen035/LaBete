@@ -39,7 +39,7 @@ defineI18nRoute({
 const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 
-const { data: content } = useAsyncData(() => `contact-${locale.value}`, async () => {
+const { data: content } = useAsyncData(`contact-${locale.value}`, async () => {
   try {
     const docs = await $prismic.client.getAllByType('contact', { lang: `${locale.value}-ca` })
     if (!docs.length) return null

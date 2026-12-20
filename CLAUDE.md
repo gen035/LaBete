@@ -52,7 +52,7 @@ No ESLint or typecheck script is defined.
 
 - Repository endpoint `labete`; client via `useNuxtApp().$prismic.client`.
 - Language codes are lowercase `${locale}-ca` (`fr-ca`, `en-ca`); linked documents are re-fetched with `getByID(id, { lang: '*' })`.
-- Page data pattern: ``useAsyncData(() => `page-${locale.value}`, async () => { try { … } catch { console.error(…); return null } })``, then `useHead(computed(…))` from the linked `seo` document using `asText`. The key must include the locale (and any route param) as a getter: with a fixed key, switching language reuses the other language's cached data.
+- Page data pattern: ``useAsyncData(`page-${locale.value}`, async () => { try { … } catch { console.error(…); return null } })``, then `useHead(computed(…))` from the linked `seo` document using `asText`. The key must include the locale (and any route param the handler reads): with a fixed key, switching language reuses the other language's cached data. Use a plain string, not a getter: a language switch always remounts the page, and a getter key makes the outgoing page refetch too (double requests, old-language content shown under the new URL).
 - Derive render data from `useAsyncData` results with `computed`, not `watch`: watchers don't run during SSR, so the server would render empty state and hydration would mismatch.
 - Custom types in use: `home`, `products`, `about`, `blog_post`, `brandpage`, `contact`, `creations`, `eventpage`, `events`, `glossarycard`, `videos_page`, `page` (by UID), `settings`, `newslettermodal`, `message_modal`.
 

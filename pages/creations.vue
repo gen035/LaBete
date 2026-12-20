@@ -39,7 +39,7 @@ const { locale } = useI18n()
 
 const index = ref(null)
 
-const { data: content } = useAsyncData(() => `creations-${locale.value}`, async () => {
+const { data: content } = useAsyncData(`creations-${locale.value}`, async () => {
   try {
     const docs = await $prismic.client.getAllByType('creations', { lang: `${locale.value}-ca` })
     if (!docs.length) return null

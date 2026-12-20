@@ -9,8 +9,9 @@ module.exports = {
       { ignore: ['consecutive-duplicates-with-different-values'] },
     ],
     'scss/at-rule-no-unknown': true,
-    // BEM: kebab-case block, optional __element and --modifier (no camelCase or snake_case)
-    'selector-class-pattern': [
+    // BEM: kebab-case block, optional __element and --modifier (no camelCase or snake_case).
+    // The stylelint-scss version resolves `&__element` / `&--modifier`; core stylelint 17 dropped that option.
+    'scss/selector-class-pattern': [
       '^[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$',
       {
         resolveNestedSelectors: true,

@@ -59,7 +59,7 @@ const category = computed(() => (mainStore.categories || []).find(c => c.slug ==
 const categoryTitle = computed(() => category.value?.name ?? '')
 const categoryDesc = computed(() => category.value?.description ?? '')
 
-const { data: pageData } = useAsyncData(() => `products-category-${locale.value}-${categorySlug.value}`, async () => {
+const { data: pageData } = useAsyncData(`products-category-${locale.value}-${categorySlug.value}`, async () => {
   try {
     const lang = `${locale.value}-ca`
 

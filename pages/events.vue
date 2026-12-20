@@ -41,7 +41,7 @@ defineI18nRoute({
 const { $prismic } = useNuxtApp()
 const { locale, tm, rt } = useI18n()
 
-const { data } = useAsyncData(() => `events-${locale.value}`, async () => {
+const { data } = useAsyncData(`events-${locale.value}`, async () => {
   try {
     const contentDocs = await $prismic.client.getAllByType('eventpage', { lang: `${locale.value}-ca` })
     const content = contentDocs.length > 0 ? contentDocs[0].data : null

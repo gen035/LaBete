@@ -53,7 +53,7 @@ const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 const productApi = useProductApi()
 
-const { data: pageData } = useAsyncData(() => `products-index-${locale.value}`, async () => {
+const { data: pageData } = useAsyncData(`products-index-${locale.value}`, async () => {
   try {
     const lang = `${locale.value}-ca`
 
