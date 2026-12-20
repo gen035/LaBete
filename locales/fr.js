@@ -77,6 +77,9 @@ export default {
     info: 'Information',
     ongoing: 'En cours'
   },
+  video: {
+    play: 'Lire la vidéo'
+  },
   header: {
     cart: 'Cart'
   },

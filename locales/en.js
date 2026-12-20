@@ -53,6 +53,9 @@ export default {
     info: 'More information',
     ongoing: 'Ongoing'
   },
+  video: {
+    play: 'Play video'
+  },
   filters: {
     couleur: {
       blanc: "White",
