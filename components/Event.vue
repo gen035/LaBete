@@ -1,62 +1,68 @@
 <template>
-  <div
-    :class="['event', isOdd]"
+  <article
+    :class="['event', { 'event--reverse': index % 2 === 1 }]"
     :data-event="eventSlug">
-    <div
-      class="event__image"
-      :style="`background-image: url('${event.image.url}')`">
-      <a
-        v-if="event.event_link.url"
-        :href="event.event_link.url"
-        :title="event.name[0].text"
-        :alt="event.name[0].text"
-        target="_blank"
+    <component
+      :is="event.event_link.url ? 'a' : 'div'"
+      class="event__media"
+      v-bind="event.event_link.url ? { href: event.event_link.url, title: name, target: '_blank', rel: 'noopener' } : {}"
+    >
+      <img
+        v-if="event.image?.url"
+        class="event__image"
+        :src="event.image.url"
+        :alt="event.image.alt || name"
+        width="1100"
+        height="660"
+        loading="lazy"
       />
-    </div>
-    <div class="event__content d-flex align-items-center">
-      <div>
-        <div class="event__name">{{ event.name[0].text }}</div>
-        <div v-if="event.city && event.city.length > 0" class="event__city">{{ event.city[0].text }}</div>
-        <div v-if="event.venue && event.venue.length > 0" class="event__venue">{{ event.venue[0].text }}</div>
-        <div class="event__desc" v-html="asHTML(event.description)"/>
-        <div class="event__links">
-          <div v-if="event.google_maps_link.url" class="event__link">
-            <a
-              :href="event.google_maps_link.url"
-              :title="event.name[0].text"
-              :alt="event.name[0].text"
-              target="_blank"
-              data-track=""
-              data-track-category="events"
-              data-track-action="click"
-              :data-track-label="`${event.name[0].text}`"
-            >
-              <i class="fas fa-map-marker-alt"></i>
-               {{ $t('event.map') }}
-            </a>
-          </div>
-          <div v-if="event.event_link.url" class="event__link">
-            <a
-              :href="event.event_link.url"
-              :title="`${event.name[0].text} Information`"
-              :alt="`${event.name[0].text} Information`"
-              target="_blank"
-              data-track=""
-              data-track-category="events"
-              data-track-action="click"
-              :data-track-label="`${event.name[0].text} Information`"
-            >
-              <i class="fas fa-info"></i>
-                {{ $t('event.info') }}
-            </a>
-          </div>
-        </div>
+    </component>
+    <div class="event__body">
+      <div v-if="isOngoing || city" class="event__meta">
+        <span v-if="isOngoing" class="event__badge">{{ $t('event.ongoing') }}</span>
+        <span v-if="city" class="event__city">{{ city }}</span>
+      </div>
+      <h3 class="event__name">{{ name }}</h3>
+      <p v-if="venue" class="event__venue">{{ venue }}</p>
+      <div class="event__desc" v-html="asHTML(event.description)"/>
+      <div v-if="event.google_maps_link.url || event.event_link.url" class="event__links">
+        <a
+          v-if="event.google_maps_link.url"
+          class="pill"
+          :href="event.google_maps_link.url"
+          :title="name"
+          target="_blank"
+          rel="noopener"
+          data-track=""
+          data-track-category="events"
+          data-track-action="click"
+          :data-track-label="name"
+        >
+          <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+          {{ $t('event.map') }}
+        </a>
+        <a
+          v-if="event.event_link.url"
+          class="pill"
+          :href="event.event_link.url"
+          :title="`${name} Information`"
+          target="_blank"
+          rel="noopener"
+          data-track=""
+          data-track-category="events"
+          data-track-action="click"
+          :data-track-label="`${name} Information`"
+        >
+          <i class="fas fa-info" aria-hidden="true"></i>
+          {{ $t('event.info') }}
+        </a>
       </div>
     </div>
-  </div>
+  </article>
 </template>
 <script>
   import { asHTML } from '@prismicio/client'
+  import { isEventOngoing } from '~/utils/eventDates'
   export default {
     props: {
       event: {
@@ -73,25 +79,26 @@
     setup() {
       return { asHTML }
     },
-    data() {
-      return {
-        today: new Date()
-      }
-    },
     computed: {
-      eventSlug() {
+      name() {
         return this.event.name[0].text
+      },
+      city() {
+        return this.event.city?.[0]?.text
+      },
+      venue() {
+        return this.event.venue?.[0]?.text
+      },
+      isOngoing() {
+        return isEventOngoing(this.event.start_date, this.event.end_date)
+      },
+      eventSlug() {
+        return this.name
           .normalize('NFD')
           .replace(/[\u0300-\u036f]/g, '')
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/^-|-$/g, '');
-      },
-      isOdd() {
-        if (this.index % 2 === 1) {
-          return 'flex-row-reverse';
-        }
-        return '';
       }
     }
   }

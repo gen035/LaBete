@@ -2,23 +2,20 @@
   <div class="events">
     <section class="container">
       <div v-if="content" class="row">
-        <div class="offset-md-2 col-md-8">
+        <div class="col-lg-10 offset-lg-1">
           <h1>{{ content.title?.[0]?.text }}</h1>
-          <p
+          <div
               v-html="asHTML(content.content)"
-              class="col-md-12 events__content"
+              class="events__content"
           />
-          <h2 class="title-h1">{{ content.title_upcoming?.[0]?.text }}</h2>
-          <div v-if="upcomingEvents.length === 0" class="events__empty text-center">{{ $t('events.empty') }}</div>
-          <template
-              v-if="upcomingEvents.length > 0"
-              v-for="(event, index) in upcomingEvents"
-            >
-            <Event
-              :event="event"
-              :index="index"
-            />
-          </template>
+          <h2 class="events__heading">{{ content.title_upcoming?.[0]?.text }}</h2>
+          <div v-if="upcomingEvents.length === 0" class="events__empty">{{ $t('events.empty') }}</div>
+          <Event
+            v-for="(event, index) in upcomingEvents"
+            :key="index"
+            :event="event"
+            :index="index"
+          />
         </div>
       </div>
     </section>

@@ -50,7 +50,8 @@ export default {
   },
   event: {
     map: 'See on a map',
-    info: 'More information'
+    info: 'More information',
+    ongoing: 'Ongoing'
   },
   filters: {
     couleur: {

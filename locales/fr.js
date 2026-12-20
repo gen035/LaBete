@@ -74,7 +74,8 @@ export default {
   },
   event: {
     map: 'Voir sur la carte',
-    info: 'Information'
+    info: 'Information',
+    ongoing: 'En cours'
   },
   header: {
     cart: 'Cart'
