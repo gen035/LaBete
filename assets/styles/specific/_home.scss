@@ -7,9 +7,25 @@
       padding: 30px 0;
     }
 
+    // Stacked (mobile): every slide is a 3:2 frame (portraits cropped to the centre, as on desktop).
+    // Side by side with the text box: fixed height.
+    .carousel {
+      @include media-breakpoint-up(md) {
+        --vc-trk-height: 500px;
+      }
+    }
+
     .carousel__slide {
       border-radius: $radius;
       overflow: hidden;
+
+      img {
+        @include media-breakpoint-down(md) {
+          width: 100%;
+          aspect-ratio: 3 / 2;
+          object-fit: cover;
+        }
+      }
     }
   }
   &__text-box {
