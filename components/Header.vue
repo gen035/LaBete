@@ -21,9 +21,10 @@
         </li>
       </ul>
     </div>
-    <header class="header container">
+    <MobileBar class="d-md-none" />
+    <header class="header container d-none d-md-block">
       <div class="row align-items-center">
-        <div class="col-6 col-md-12 col-lg-3 header__logo-wrapper">
+        <div class="col-md-12 col-lg-3 header__logo-wrapper">
           <a href="/" title="La Bete" data-track="" data-track-category="nav" data-track-action="click" data-track-label="Logo">
             <Media
               classes="header__logo"
@@ -50,15 +51,8 @@
           </ul>
           <span class="header__cart" :aria-label="$t('header.cart')" @click="cartStore.setCartOpened(true)" style="cursor:pointer">
             <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-            <span :class="['header__cart-badge', { 'header__cart-badge--has-products': cartStore.getCartProductsCount > 0 }]"></span>
+            <span :class="['cart-badge', 'header__cart-badge', { 'cart-badge--has-products': cartStore.getCartProductsCount > 0 }]"></span>
           </span>
-        </div>
-        <div class="col-4 header__nav-mobile-trigger d-md-none" @click="toggleMobileNav">
-          <span>Menu<i class="fa fa-chevron-down"></i></span>
-        </div>
-        <div :aria-label="$t('header.cart')" class="col-2 header__nav-mobile-cart d-md-none" @click="cartStore.setCartOpened(true)" style="cursor:pointer">
-          <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-          <span :class="['header__cart-badge', { 'header__cart-badge--has-products': cartStore.getCartProductsCount > 0 }]"></span>
         </div>
       </div>
     </header>
@@ -90,10 +84,6 @@
       },
     },
     methods: {
-      toggleMobileNav() {
-        const { body } = document;
-        body.classList.toggle('is-nav-opened');
-      },
       openModal() {
         this.mainStore.setMessageOpened(true);
       }
