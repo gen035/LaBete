@@ -160,7 +160,7 @@ const { data: pageData } = useAsyncData(`home-${locale.value}`, async () => {
     }
     return result
   } catch (err) {
-    console.error('[home] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
+    console.error('[home] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return null
   }
 })

@@ -113,7 +113,7 @@ const { data: content } = useAsyncData(`contact-${locale.value}`, async () => {
     }
     return doc
   } catch (err) {
-    console.error('[contact] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
+    console.error('[contact] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return null
   }
 })

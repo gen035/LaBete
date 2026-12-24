@@ -44,7 +44,7 @@ const { data: content } = useAsyncData(`videos-${locale.value}`, async () => {
     }
     return doc
   } catch (err) {
-    console.error('[videos] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
+    console.error('[videos] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return null
   }
 })

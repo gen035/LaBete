@@ -52,7 +52,7 @@ const { data: content } = useAsyncData(`creations-${locale.value}`, async () => 
     }
     return doc
   } catch (err) {
-    console.error('[creations] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
+    console.error('[creations] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return null
   }
 })

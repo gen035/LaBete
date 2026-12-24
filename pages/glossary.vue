@@ -51,7 +51,7 @@ const { data } = useAsyncData(`glossary-${locale.value}`, async () => {
 
     return { content, glossaryCards, seo }
   } catch (err) {
-    console.error('[glossary] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
+    console.error('[glossary] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return { content: null, glossaryCards: [], seo: null }
   }
 })

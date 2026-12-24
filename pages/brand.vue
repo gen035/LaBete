@@ -56,7 +56,7 @@ const { data } = useAsyncData(`brand-${locale.value}`, async () => {
 
     return { content: doc, blocks, seo }
   } catch (err) {
-    console.error('[brand] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
+    console.error('[brand] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return null
   }
 })

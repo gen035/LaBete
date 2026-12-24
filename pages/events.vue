@@ -62,7 +62,7 @@ const { data } = useAsyncData(`events-${locale.value}`, async () => {
 
     return { content, events, seo }
   } catch (err) {
-    console.error('[events] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
+    console.error('[events] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return { content: null, events: [], seo: null }
   }
 })

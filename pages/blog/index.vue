@@ -49,7 +49,7 @@ const { data } = useAsyncData(`blog-index-${locale.value}`, async () => {
 
     return { posts: postDocs, seo }
   } catch (err) {
-    console.error('[blog] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
+    console.error('[blog] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return { posts: [], seo: null }
   }
 })

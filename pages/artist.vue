@@ -61,7 +61,7 @@ const { data: content } = useAsyncData(`artist-${locale.value}`, async () => {
     }
     return doc
   } catch (err) {
-    console.error('[artist] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
+    console.error('[artist] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return null
   }
 })
