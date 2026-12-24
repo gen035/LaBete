@@ -27,13 +27,13 @@
     <header class="header container d-none d-md-block">
       <div class="row align-items-center">
         <div class="col-md-12 col-lg-3 header__logo-wrapper">
-          <a href="/" title="La Bete" data-track="" data-track-category="nav" data-track-action="click" data-track-label="Logo">
+          <NuxtLink :to="localePath('index')" title="La Bete" data-track="" data-track-category="nav" data-track-action="click" data-track-label="Logo">
             <Media
               classes="header__logo"
               :image="mainStore.settings && mainStore.settings.header_logo"
               :lazy="false"
             />
-          </a>
+          </NuxtLink>
         </div>
         <div class="col-lg-9 col-md-12 header__nav-wrapper">
           <ul role="menubar" class="header__nav">
@@ -51,10 +51,10 @@
               </NuxtLink>
             </li>
           </ul>
-          <span class="header__cart" :aria-label="$t('header.cart')" @click="cartStore.setCartOpened(true)" style="cursor:pointer">
+          <button type="button" class="header__cart" :aria-label="$t('header.cart')" @click="openCart">
             <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
             <span :class="['cart-badge', 'header__cart-badge', { 'cart-badge--has-products': cartStore.getCartProductsCount > 0 }]"></span>
-          </span>
+          </button>
         </div>
       </div>
     </header>
@@ -62,6 +62,8 @@
   </div>
 </template>
 <script>
+  import { focusClicked } from '~/utils/focus'
+
   export default {
     setup() {
       const { locale } = useI18n()
@@ -88,6 +90,11 @@
     methods: {
       openModal() {
         this.mainStore.setMessageOpened(true);
+      },
+      openCart(event) {
+        // The drawer returns focus to the button, which WebKit does not focus on click.
+        focusClicked(event)
+        this.cartStore.setCartOpened(true)
       }
     }
   }

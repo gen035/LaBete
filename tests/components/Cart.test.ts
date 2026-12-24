@@ -1,29 +1,34 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, ref, useId, watch, type App } from 'vue'
-import { createMemoryHistory, createRouter, useRoute, useRouter } from 'vue-router'
+import { createMemoryHistory, createRouter, RouterLink, useRoute } from 'vue-router'
 import Cart from '~/components/Cart.vue'
 import { useCartStore } from '~/stores/cart'
 import { useMainStore } from '~/stores/main'
 
 const apps: App[] = []
 let now: number
-const item = {
-  id: 'line-1',
+const line = (id: string, stock = 3, name = 'Bijou de test') => ({
+  id,
   quantity: 1,
   price: 45,
-  product: { name: 'Bijou de test', slug: 'bague', stock_level: 3, images: [{ file: { url: '/x.jpg' } }] },
-}
+  product: { name, slug: 'bague', stock_level: stock, images: [{ file: { url: '/x.jpg' } }] },
+})
+let items: ReturnType<typeof line>[]
+const removeItem = vi.fn()
 
 beforeEach(() => {
   now = 1e12
   vi.spyOn(Date, 'now').mockImplementation(() => now)
   setActivePinia(createPinia())
-  const globals = { computed, ref, watch, onMounted, onBeforeUnmount, useId, useRoute, useRouter, useMainStore }
+  items = [line('line-1')]
+  removeItem.mockReset().mockImplementation(async (id: string) => ({ items: items = items.filter(item => item.id !== id) }))
+  const globals = { computed, ref, watch, nextTick, onMounted, onBeforeUnmount, useId, useRoute, useMainStore }
   for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value)
-  vi.stubGlobal('useI18n', () => ({ locale: ref('fr') }))
+  vi.stubGlobal('useI18n', () => ({ t: (key: string) => key }))
+  vi.stubGlobal('useLocalePath', () => (to: { params: { slug: string } }) => `/produits/produit/${to.params.slug}`)
   vi.stubGlobal('usePriceFormat', () => String)
-  vi.stubGlobal('useNuxtApp', () => ({ $swell: { cart: { get: async () => ({ items: [item] }) } } }))
+  vi.stubGlobal('useNuxtApp', () => ({ $swell: { cart: { get: async () => ({ items }), removeItem } } }))
 })
 
 afterEach(() => {
@@ -45,6 +50,7 @@ async function mountCart(path = '/contact') {
   app.config.globalProperties.$t = (key: string) => key
   app.component('ClientOnly', (_props, { slots }) => slots.default?.())
   app.component('CustomButton', () => h('button'))
+  app.component('NuxtLink', RouterLink)
   const root = document.body.appendChild(document.createElement('div'))
   app.mount(root)
   apps.push(app)
@@ -125,7 +131,7 @@ describe('Cart drawer', () => {
     const { root, router, cart, open } = await mountCart(path)
     await open()
 
-    root.querySelector<HTMLElement>('.cart__item')!.click()
+    root.querySelector<HTMLElement>('.cart__item-link')!.click()
     await vi.waitFor(() => expect(cart.getCartOpened).toBe(false))
 
     expect(router.currentRoute.value.path).toBe('/produits/produit/bague')
@@ -171,5 +177,133 @@ describe('Cart drawer', () => {
     await open()
     await escape()
     expect(focus).toHaveBeenLastCalledWith({ focusVisible: true, preventScroll: true })
+  })
+
+  it('falls back to the desktop header cart button', async () => {
+    const { open, escape } = await mountCart()
+    const header = document.body.appendChild(document.createElement('button'))
+    header.className = 'header__cart'
+    await open()
+
+    await escape()
+
+    expect(document.activeElement).toBe(header)
+  })
+
+  it('links a product under its full name', async () => {
+    items = [line('line-1', 3, 'Boucles d’oreilles en cuir perforé')]
+    const { root, open } = await mountCart()
+    await open()
+
+    const link = root.querySelector('.cart__item a')!
+
+    expect(link.getAttribute('href')).toBe('/produits/produit/bague')
+    expect(link.getAttribute('aria-label')).toBe('Boucles d’oreilles en cuir perforé')
+    expect(root.querySelector('button.cart__item-delete')!.getAttribute('aria-label'))
+      .toBe('cart.delete Boucles d’oreilles en cuir perforé')
+  })
+
+  it('leaves a modified click on the open product to the browser', async () => {
+    const { root, cart, open } = await mountCart('/produits/produit/bague')
+    await open()
+    // happy-dom would follow the link itself
+    root.addEventListener('click', event => event.preventDefault())
+
+    root.querySelector('.cart__item-link')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }))
+
+    expect(cart.getCartOpened).toBe(true)
+  })
+
+  it('offers only removal for an unavailable product', async () => {
+    items = [line('line-1', 0)]
+    const { root, open } = await mountCart()
+    await open()
+
+    const controls = root.querySelectorAll('.cart__item a, .cart__item button, .cart__item [tabindex]')
+
+    expect(controls).toHaveLength(1)
+    expect(controls[0].getAttribute('aria-label')).toBe('cart.delete Bijou de test')
+    controls[0].dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(removeItem).toHaveBeenCalledWith('line-1')
+  })
+})
+
+describe('Cart drawer focus after a removal', () => {
+  const controlOf = (root: Element, index: number) =>
+    root.querySelectorAll<HTMLButtonElement>('.cart__items button')[index]
+  const settle = () => new Promise(resolve => setTimeout(resolve))
+
+  async function openWithThree() {
+    // The middle product is unavailable: its control is the overlay.
+    items = [line('a', 3, 'A'), line('b', 0, 'B'), line('c', 3, 'C')]
+    const mounted = await mountCart()
+    await settle()
+    await mounted.open()
+    return mounted
+  }
+
+  const remove = async (root: Element, index: number) => {
+    const control = controlOf(root, index)
+    control.focus()
+    control.click()
+    await settle()
+  }
+
+  it.each([
+    ['first', 0, 'cart.delete B'],
+    ['middle', 1, 'cart.delete C'],
+    ['last', 2, 'cart.delete B'],
+  ])('moves to a neighbour after removing the %s product', async (_position, index, label) => {
+    const { root } = await openWithThree()
+
+    await remove(root, index)
+
+    expect(document.activeElement?.getAttribute('aria-label')).toBe(label)
+  })
+
+  it('moves to the drawer after removing the only product', async () => {
+    const { root, open } = await mountCart()
+    await settle()
+    await open()
+
+    await remove(root, 0)
+
+    expect(document.activeElement?.id).toBe('sidebar-cart')
+  })
+
+  it('stays on the control when the removal fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    removeItem.mockRejectedValue(new Error('offline'))
+    const { root } = await openWithThree()
+
+    await remove(root, 0)
+
+    expect(document.activeElement).toBe(controlOf(root, 0))
+    expect(controlOf(root, 0).getAttribute('aria-label')).toBe('cart.delete A')
+  })
+
+  it('leaves focus where the user moved it meanwhile', async () => {
+    const { root } = await openWithThree()
+    const close = root.querySelector<HTMLButtonElement>('.cart__close')!
+
+    controlOf(root, 0).focus()
+    controlOf(root, 0).click()
+    close.focus()
+    await settle()
+
+    expect(document.activeElement).toBe(close)
+  })
+
+  it('does not take focus back into a drawer closed meanwhile', async () => {
+    const opener = document.body.appendChild(document.createElement('button'))
+    opener.focus()
+    const { root, escape } = await openWithThree()
+
+    controlOf(root, 0).focus()
+    controlOf(root, 0).click()
+    await escape()
+    await settle()
+
+    expect(document.activeElement).toBe(opener)
   })
 })

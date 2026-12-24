@@ -55,7 +55,21 @@
       font-weight: bold;
       font-size: $text-sm;
     }
+    // Laid out as a block, not centred as a button.
     .cart__item-delete {
+      // Above the link stretched over the card. The text under an unavailable overlay stays under it.
+      &:is(button) {
+        position: relative;
+        z-index: $z-raised;
+      }
+      display: flex;
+      flex-direction: column;
+      padding-top: 0;
+      padding-bottom: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
       cursor: pointer;
       font-size: $text-xs;
       text-transform: uppercase;
@@ -63,6 +77,23 @@
       text-align: right;
       &:hover {
         color: $gold;
+      }
+      &:focus-visible {
+        outline: 2px solid $gold-dark;
+        outline-offset: 2px;
+      }
+    }
+  }
+  &__item-link {
+    &:hover {
+      color: inherit;
+    }
+    // The ring goes around the card, which is what the link covers.
+    &:focus-visible {
+      outline: none;
+      &::after {
+        outline: 2px solid $gold-dark;
+        outline-offset: -4px;
       }
     }
   }
@@ -79,24 +110,35 @@
     position: absolute;
     height: 100%;
     width: 100%;
+    padding: 0;
+    border: 0;
     background: rgba($white, 0.9);
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
     z-index: $z-raised;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    // Inside the card, which clips its overflow.
+    &:focus-visible {
+      outline: 2px solid $gold-dark;
+      outline-offset: -4px;
+    }
     i {
       color: $color-error;
       margin: 0 0 5px 0;
     }
-    h3 {
-      text-transform: uppercase;
-      font-weight: 500;
-    }
-    p {
-      font-size: $text-xs;
-      font-weight: 600;
-    }
+  }
+  &__unavailable-title {
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  &__unavailable-action {
+    font-size: $text-xs;
+    font-weight: 600;
+    line-height: 1.5;
   }
 }
