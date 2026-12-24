@@ -111,24 +111,7 @@
 }
 
 .footer__social {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
   margin-bottom: 20px;
-}
-
-// Refines .pill.
-.footer__social-link {
-  padding: 12px 16px;
-  border-color: rgba($gold, .5);
-  background-color: $white;
-  font-size: $text-sm;
-  font-weight: 400;
-
-  &:hover,
-  &:focus-visible {
-    color: $gold-dark;
-  }
 }
 
 .footer__shipping {

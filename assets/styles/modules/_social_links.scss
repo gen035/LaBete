@@ -1,0 +1,19 @@
+.social-links__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// Refines .pill.
+.social-links__link {
+  padding: 12px 16px;
+  border-color: rgba($gold, .5);
+  background-color: $white;
+  font-size: $text-sm;
+  font-weight: 400;
+
+  &:hover,
+  &:focus-visible {
+    color: $gold-dark;
+  }
+}

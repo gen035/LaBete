@@ -34,25 +34,9 @@
       </nav>
 
       <div class="footer__follow">
-        <template v-if="socialLinks.length">
+        <SocialLinks category="footer" class="footer__social">
           <h2 class="footer__heading">{{ $t('footer.follow') }}</h2>
-          <ul class="footer__social">
-            <li v-for="link in socialLinks" :key="link.label">
-              <a
-                :href="link.url"
-                class="pill footer__social-link"
-                target="_blank"
-                rel="noopener"
-                data-track=""
-                data-track-category="footer"
-                data-track-action="click"
-                :data-track-label="link.trackLabel"
-              >
-                {{ link.label }}
-              </a>
-            </li>
-          </ul>
-        </template>
+        </SocialLinks>
         <p class="footer__shipping">
           <i class="fa-solid fa-truck footer__shipping-icon" aria-hidden="true"></i>
           {{ $t('footer.shipping') }}
@@ -103,14 +87,4 @@ const labels = computed<Record<string, string>>(() => ({
   ...Object.fromEntries((tm('nav.links') as { name: string, text: string }[]).map(link => [rt(link.name), rt(link.text)])),
   contact: t('top.contact.text'),
 }))
-
-const socialLinks = computed(() => {
-  const settings = mainStore.settings
-  return [
-    { label: 'Instagram', trackLabel: 'Instagram', url: settings?.instagram_link?.url },
-    { label: 'Facebook', trackLabel: 'Facebook', url: settings?.facebook_link?.url },
-    { label: 'Messenger', trackLabel: 'Facebook Messenger', url: settings?.facebook_messenger_link?.url },
-    { label: 'LinkedIn', trackLabel: 'LinkedIn', url: settings?.linkedin_link?.url },
-  ].filter(link => link.url)
-})
 </script>

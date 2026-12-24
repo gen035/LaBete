@@ -83,7 +83,12 @@ export default {
     }
   },
   header: {
-    cart: 'Cart'
+    cart: 'Cart',
+    menu: 'Menu',
+    close: 'Close',
+    nav: 'Main navigation',
+    language: 'Language',
+    shop: 'Buy My Jewelry'
   },
   home: {
     links: {
@@ -102,14 +107,14 @@ export default {
         path: ''
       },
       {
-        name: 'creations',
-        text: 'Photos',
-        path: 'our-creations'
-      },
-      {
         name: 'products',
         text: 'Buy',
         path: 'products'
+      },
+      {
+        name: 'creations',
+        text: 'Photos',
+        path: 'our-creations'
       },
       {
         name: 'brand',

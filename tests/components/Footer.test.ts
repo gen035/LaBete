@@ -2,6 +2,7 @@ import { computed, createApp, h, useId } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { describe, expect, it, vi } from 'vitest'
 import Footer from '~/components/Footer.vue'
+import SocialLinks from '~/components/SocialLinks.vue'
 import en from '~/locales/en.js'
 import fr from '~/locales/fr.js'
 
@@ -27,6 +28,7 @@ function footerApp(locale: 'fr' | 'en', storeSettings: object | null = settings,
   const app = createApp(Footer)
   app.config.globalProperties.$t = translate
   app.component('NuxtLink', (props: { to: string }, { slots }) => h('a', { href: props.to }, slots.default?.()))
+  app.component('SocialLinks', SocialLinks)
   app.component('Newsletter', () => h('form'))
   app.component('Media', () => h('img'))
   return app

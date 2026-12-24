@@ -84,7 +84,12 @@ export default {
     eyebrow: 'La créatrice'
   },
   header: {
-    cart: 'Cart'
+    cart: 'Panier',
+    menu: 'Menu',
+    close: 'Fermer',
+    nav: 'Navigation principale',
+    language: 'Langue',
+    shop: 'Acheter mon bijou'
   },
   home: {
     links: {
@@ -103,14 +108,14 @@ export default {
         path: ''
       },
       {
-        name: 'creations',
-        text: 'Photos',
-        path: 'nos-creations'
-      },
-      {
         name: 'products',
         text: 'Boutique',
         path: 'produits'
+      },
+      {
+        name: 'creations',
+        text: 'Photos',
+        path: 'nos-creations'
       },
       {
         name: 'brand',
