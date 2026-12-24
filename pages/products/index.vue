@@ -31,7 +31,7 @@
               {{ $t('products.progress', { current: productsResults.length, count: count }) }}
             </div>
           </div>
-          <div v-if="products && (products.page < products.page_count)" class="row">
+          <div v-if="products && (Number(products.page) < Number(products.page_count))" class="row">
             <CustomButton :text="$t('products.more')" @click="fetchProducts" icon="fa-plus" size="large" />
           </div>
         </template>
@@ -39,8 +39,10 @@
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText, asHTML } from '@prismicio/client'
+import type { ProductsDocument, SeoDocument } from '~/types/prismic'
+import type { Product, ProductListResponse } from '~/types/swell'
 
 defineI18nRoute({
   paths: {
@@ -57,18 +59,17 @@ const { data: pageData } = useAsyncData(`products-index-${locale.value}`, async 
   try {
     const lang = `${locale.value}-ca`
 
-    const response = await $prismic.client.getAllByType('products', { lang })
-    let content = null
-    response.forEach(result => { content = result.data })
+    const response = await $prismic.client.getAllByType<ProductsDocument>('products', { lang })
+    const content = response.at(-1)?.data
 
     if (!content) return null
 
-    const seoDoc = content.seo?.id ? await $prismic.client.getByID(content.seo.id, { lang: '*' }).catch(() => null) : null
+    const seoDoc = content.seo?.id ? await $prismic.client.getByID<SeoDocument>(content.seo.id, { lang: '*' }).catch(() => null) : null
     const seo = seoDoc?.data ?? null
 
     return { content, seo }
   } catch (err) {
-    console.error('[products-index] Failed to fetch Prismic data:', err?.message || String(err))
+    console.error('[products-index] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return null
   }
 })
@@ -81,12 +82,12 @@ useHead(computed(() => ({
 })))
 
 const count = ref(0)
-const products = ref(null)
-const productsResults = ref([])
+const products = ref<ProductListResponse | null>(null)
+const productsResults = ref<Product[]>([])
 const progress = ref(0)
 const hasFetched = ref(false)
 
-const setProgress = (amount, total) => {
+const setProgress = (amount: number, total: number) => {
   progress.value = (amount / total) * 100
 }
 
@@ -94,7 +95,7 @@ const fetchProducts = async () => {
   products.value = await productApi.list({
     limit: 24,
     sort: 'date_created desc',
-    page: products.value && products.value.page + 1 || 1
+    page: products.value && Number(products.value.page) + 1 || 1
   })
 
   if (products.value && products.value.results && products.value.results.length > 0) {
@@ -107,7 +108,7 @@ const fetchProducts = async () => {
     ]
     productsResults.value = uniqueProducts
   }
-  count.value = products.value.count
+  count.value = Number(products.value.count)
   setProgress(productsResults.value.length, count.value)
   hasFetched.value = true
 }
