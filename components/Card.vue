@@ -24,12 +24,14 @@ const props = defineProps<{
   card: CardData
 }>()
 
+const { locale } = useI18n()
 const mainStore = useMainStore()
 
 const computedHref = computed(() => {
   if (props.card.open_modal) return 'javascript:void(0);' // Avoid page navigation when modal is true
   const url = props.card.link?.url || '#'
-  return `/${url.split('/').pop()}`
+  const prefix = locale.value === 'en' ? '/en' : ''
+  return `${prefix}/${url.split('/').pop()}`
 })
 
 const goTo = () => {
