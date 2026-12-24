@@ -3,7 +3,6 @@ import { setActivePinia, createPinia } from 'pinia'
 import { useCartStore } from '~/stores/cart'
 
 const swell = {
-  settings: { get: vi.fn() },
   cart: { addItem: vi.fn() },
 }
 
@@ -48,13 +47,11 @@ describe('useCartStore', () => {
 
     await store.addCartItem({ product_id: 'draft-1', preview_only: true })
 
-    expect(swell.settings.get).not.toHaveBeenCalled()
     expect(swell.cart.addItem).not.toHaveBeenCalled()
     expect(store.notification).toMatchObject({ show: true, text: 'cart.unavailable' })
   })
 
   it('omits preview-only metadata from the Swell cart payload', async () => {
-    swell.settings.get.mockReturnValue(false)
     swell.cart.addItem.mockResolvedValue({ items: [], item_quantity: 1 })
     const store = useCartStore()
 
