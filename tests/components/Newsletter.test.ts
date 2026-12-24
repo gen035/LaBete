@@ -37,6 +37,22 @@ describe('Newsletter signup form', () => {
     ])
   })
 
+  it('keeps the values Cyberimpact needs to file the signup', async () => {
+    const html = await renderForms('fr')
+    const form = html.querySelector('form')!
+    const field = (name: string) => form.querySelector<HTMLInputElement>(`[name="${name}"]`)!
+
+    expect(form.getAttribute('action')).toBe('https://app.cyberimpact.com/optin')
+    expect(form.getAttribute('method')).toBe('post')
+    expect(form.getAttribute('target')).toBe('_blank')
+    expect(field('ci_groups').value).toBe('6')
+    expect(field('ci_account').value).toBe('910db7f6-7751-4942-41d3-c59a8ef52f8f')
+    expect(['ci_sent_url', 'ci_error_url', 'ci_confirm_url'].map(name => field(name).value)).toEqual(['', '', ''])
+    // Spam trap: humans never see it, so it must stay empty and hidden.
+    expect(field('ci_verification').value).toBe('')
+    expect(field('ci_verification').style.display).toBe('none')
+  })
+
   it('gives each instance its own labelled email field', async () => {
     const forms = await renderForms('fr', 2)
     const ids = [...forms.querySelectorAll('[name="ci_email"]')].map(input => input.id)

@@ -3,7 +3,7 @@
     <form action="https://app.cyberimpact.com/optin" method="post" accept-charset="utf-8" target="_blank">
       <div class="newsletter__wrapper">
         <label :for="emailId" class="visually-hidden">{{ $t('newsletter.placeholder') }}</label>
-        <input :id="emailId" type="email" name="ci_email" class="newsletter__input" :placeholder="$t('newsletter.placeholder')" maxlength="255" required />
+        <input :id="emailId" type="email" name="ci_email" autocomplete="email" class="newsletter__input" :placeholder="$t('newsletter.placeholder')" maxlength="255" required />
         <button type="submit" class="newsletter__submit">{{ $t('newsletter.submit') }}</button>
       </div>
       <input type="text" name="ci_verification" style="display: none;" />
