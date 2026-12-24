@@ -42,9 +42,9 @@ const { data: content } = useAsyncData(`blog-post-${locale.value}-${route.params
   return doc || null
 })
 
-// A missing post fails the render, which answers 500
+// The template cannot render without a post: a missing one answers 500, one still loading renders when it arrives
 const post = computed(() => {
-  if (!content.value) throw new Error(`Blog post not found: ${route.params.slug}`)
+  if (!content.value) throw new Error(`Blog post not loaded: ${route.params.slug}`)
   return content.value
 })
 
