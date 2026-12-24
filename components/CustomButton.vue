@@ -1,5 +1,5 @@
 <template>
-    <button :disabled="disabled" :arial-label="aria" :class="['button', {'button--disabled' : disabled}, `button--${size}`]" v-on:click="openUrl">
+    <button :disabled="disabled" :class="['button', {'button--disabled' : disabled}, `button--${size}`]" v-on:click="openUrl">
     <p class="button__text">
       {{text}}
     </p>
@@ -11,7 +11,6 @@
 <script setup lang="ts">
 // No `click` emit: a parent's listener falls through to the button and gets the native event.
 const props = withDefaults(defineProps<{
-  aria?: string
   text?: string
   url?: string
   target?: string

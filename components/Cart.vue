@@ -97,7 +97,6 @@
           <div class="row">
             <div class="col-12 text-center">
               <CustomButton
-                :aria="$t('cart.checkout')"
                 :url="cartStore.getCart?.checkout_url"
                 :disabled="isCheckoutDisabled"
                 target="_self"
