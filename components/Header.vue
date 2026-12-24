@@ -21,7 +21,9 @@
         </li>
       </ul>
     </div>
-    <MobileBar class="d-md-none" />
+    <header class="d-md-none">
+      <MobileBar />
+    </header>
     <header class="header container d-none d-md-block">
       <div class="row align-items-center">
         <div class="col-md-12 col-lg-3 header__logo-wrapper">
