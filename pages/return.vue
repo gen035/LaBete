@@ -14,8 +14,9 @@
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText, asHTML } from '@prismicio/client'
+import type { PageData, SeoData, SeoDocument } from '~/types/prismic'
 
 defineI18nRoute({
   paths: {
@@ -33,9 +34,9 @@ const { data: content } = useAsyncData(`return-policy-${locale.value}`, async ()
       lang: `${locale.value}-ca`
     })
     if (!doc) return null
-    const contentData = doc.data
+    const contentData: PageData & { _seo?: SeoData | null } = doc.data
     if (contentData.seo && contentData.seo.id) {
-      const seoDoc = await $prismic.client.getByID(contentData.seo.id).catch(() => null)
+      const seoDoc = await $prismic.client.getByID<SeoDocument>(contentData.seo.id).catch(() => null)
       contentData._seo = seoDoc ? seoDoc.data : null
     }
     return contentData

@@ -6,9 +6,9 @@
   </Transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
 const isLoading = ref(false)
-let hideTimer = null
+let hideTimer: ReturnType<typeof setTimeout> | undefined
 
 const router = useRouter()
 

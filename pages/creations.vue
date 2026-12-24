@@ -24,8 +24,9 @@
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText, asHTML } from '@prismicio/client'
+import type { CreationsData, SeoData, SeoDocument } from '~/types/prismic'
 
 defineI18nRoute({
   paths: {
@@ -37,20 +38,21 @@ defineI18nRoute({
 const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 
-const index = ref(null)
+const index = ref<number | null>(null)
 
 const { data: content } = useAsyncData(`creations-${locale.value}`, async () => {
   try {
     const docs = await $prismic.client.getAllByType('creations', { lang: `${locale.value}-ca` })
-    if (!docs.length) return null
-    const doc = docs[0].data
+    const [first] = docs
+    if (!first) return null
+    const doc: CreationsData & { _seo?: SeoData | null } = first.data
     if (doc.seo?.id) {
-      const seoDoc = await $prismic.client.getByID(doc.seo.id, { lang: '*' }).catch(() => null)
+      const seoDoc = await $prismic.client.getByID<SeoDocument>(doc.seo.id, { lang: '*' }).catch(() => null)
       doc._seo = seoDoc?.data ?? null
     }
     return doc
   } catch (err) {
-    console.error('[creations] Failed to fetch Prismic data:', err?.message || String(err))
+    console.error('[creations] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
     return null
   }
 })

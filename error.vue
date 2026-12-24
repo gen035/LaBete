@@ -3,7 +3,7 @@
     <div class="row">
       <div class="col-md-12 text-center">
         <h1>{{ $t('error.title') }}</h1>
-        <p v-if="error.statusCode === 404">
+        <p v-if="error?.statusCode === 404">
           {{ $t('error.notFound.text') }}
         </p>
         <button class="button-simple" @click="goHome">{{ $t('error.home') }}</button>
@@ -16,8 +16,10 @@
   </div>
 </template>
 
-<script setup>
-defineProps(['error'])
+<script setup lang="ts">
+import type { NuxtError } from '#app'
+
+defineProps<{ error?: NuxtError }>()
 
 const mainStore = useMainStore()
 

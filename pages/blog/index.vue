@@ -22,8 +22,9 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText } from '@prismicio/client'
+import type { SeoDocument } from '~/types/prismic'
 
 defineI18nRoute({
   paths: {
@@ -43,12 +44,12 @@ const { data } = useAsyncData(`blog-index-${locale.value}`, async () => {
     })
 
     const seoId = locale.value === 'en' ? 'Z0E07xMAACQA3yRe' : 'Z0E1IBMAACIA3ySl'
-    const seoDoc = await $prismic.client.getByID(seoId).catch(() => null)
+    const seoDoc = await $prismic.client.getByID<SeoDocument>(seoId).catch(() => null)
     const seo = seoDoc?.data ?? null
 
     return { posts: postDocs, seo }
   } catch (err) {
-    console.error('[blog] Failed to fetch Prismic data:', err?.message || String(err))
+    console.error('[blog] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
     return { posts: [], seo: null }
   }
 })

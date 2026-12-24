@@ -1,7 +1,7 @@
 <template>
   <section class="content brand">
       <section class="container">
-        <div v-if="content?.title?.length > 0" class="row">
+        <div v-if="content?.title?.length" class="row">
           <div
             v-html="asHTML(content.title)"
             class="col-md-12"
@@ -20,8 +20,9 @@
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText, asHTML } from '@prismicio/client'
+import type { HomePageBlockData, HomePageBlockDocument, SeoDocument } from '~/types/prismic'
 
 defineI18nRoute({
   paths: {
@@ -36,25 +37,26 @@ const { locale } = useI18n()
 const { data } = useAsyncData(`brand-${locale.value}`, async () => {
   try {
     const docs = await $prismic.client.getAllByType('brandpage', { lang: `${locale.value}-ca` })
-    if (!docs.length) return null
-    const doc = docs[0].data
+    const [first] = docs
+    if (!first) return null
+    const doc = first.data
 
     let seo = null
     if (doc.seo?.id) {
-      const seoDoc = await $prismic.client.getByID(doc.seo.id, { lang: '*' }).catch(() => null)
+      const seoDoc = await $prismic.client.getByID<SeoDocument>(doc.seo.id, { lang: '*' }).catch(() => null)
       seo = seoDoc?.data ?? null
     }
 
-    const blocks = []
+    const blocks: HomePageBlockData[] = []
     for (const block of (doc.blocks || [])) {
       if (!block.block?.id) continue
-      const item = await $prismic.client.getByID(block.block.id, { lang: '*' }).catch(() => null)
+      const item = await $prismic.client.getByID<HomePageBlockDocument>(block.block.id, { lang: '*' }).catch(() => null)
       if (item) blocks.push(item.data)
     }
 
     return { content: doc, blocks, seo }
   } catch (err) {
-    console.error('[brand] Failed to fetch Prismic data:', err?.message || String(err))
+    console.error('[brand] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
     return null
   }
 })

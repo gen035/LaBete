@@ -86,8 +86,16 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText } from '@prismicio/client'
+import type {
+  ButtonDocument,
+  CardDocument,
+  HomePageBlockDocument,
+  ResolvedHomePageBlockData,
+  SeoDocument,
+  SliderDocument,
+} from '~/types/prismic'
 
 defineI18nRoute({
   paths: {
@@ -105,37 +113,39 @@ const { data: pageData } = useAsyncData(`home-${locale.value}`, async () => {
     const lang = `${locale.value}-ca`
 
     const homeDocs = await $prismic.client.getAllByType('home', { lang })
-    if (homeDocs.length === 0) return null
-    const content = homeDocs[0].data
+    const [home] = homeDocs
+    if (!home) return null
+    const content = home.data
 
     const [hero_button_doc, seo_doc] = await Promise.all([
-      content.hero_button?.id ? $prismic.client.getByID(content.hero_button.id, { lang: '*' }).catch(() => null) : null,
-      content.seo?.id ? $prismic.client.getByID(content.seo.id, { lang: '*' }).catch(() => null) : null,
+      content.hero_button?.id ? $prismic.client.getByID<ButtonDocument>(content.hero_button.id, { lang: '*' }).catch(() => null) : null,
+      content.seo?.id ? $prismic.client.getByID<SeoDocument>(content.seo.id, { lang: '*' }).catch(() => null) : null,
     ])
 
     const cards = await Promise.all(
       (content.cards || []).map(({ card }) =>
-        card?.id ? $prismic.client.getByID(card.id, { lang: '*' }).then(d => d?.data ?? null).catch(() => null) : null
+        card?.id ? $prismic.client.getByID<CardDocument>(card.id, { lang: '*' }).then(d => d?.data ?? null).catch(() => null) : null
       )
     )
 
     const blocks = await Promise.all(
       (content.blocks || []).map(({ block }) =>
-        block?.id ? $prismic.client.getByID(block.id, { lang: '*' }).then(d => d?.data ?? null).catch(() => null) : null
+        block?.id ? $prismic.client.getByID<HomePageBlockDocument>(block.id, { lang: '*' }).then(d => d?.data ?? null).catch(() => null) : null
       )
     )
 
-    const sliderDoc = content.slider?.id ? await $prismic.client.getByID(content.slider.id, { lang: '*' }).catch(() => null) : null
+    const sliderDoc = content.slider?.id ? await $prismic.client.getByID<SliderDocument>(content.slider.id, { lang: '*' }).catch(() => null) : null
 
     const top_blocks = await Promise.all(
       (content.top_blocks || []).map(async ({ top_block }) => {
         if (!top_block?.id) return null
-        const item = await $prismic.client.getByID(top_block.id, { lang: '*' }).catch(() => null)
+        const item = await $prismic.client.getByID<HomePageBlockDocument>(top_block.id, { lang: '*' }).catch(() => null)
         if (!item) return null
+        const resolved: ResolvedHomePageBlockData = { ...item.data }
         if (item.data.button?.id) {
-          item.data.button = await $prismic.client.getByID(item.data.button.id, { lang: '*' }).catch(() => null)
+          resolved.button = await $prismic.client.getByID<ButtonDocument>(item.data.button.id, { lang: '*' }).catch(() => null)
         }
-        return item.data
+        return resolved
       })
     )
 
@@ -143,14 +153,14 @@ const { data: pageData } = useAsyncData(`home-${locale.value}`, async () => {
       content,
       hero_button: hero_button_doc?.data ?? null,
       seo: seo_doc?.data ?? null,
-      cards: cards.filter(Boolean),
-      blocks: blocks.filter(Boolean),
+      cards: cards.filter(card => card !== null),
+      blocks: blocks.filter(block => block !== null),
       slider: sliderDoc?.data ?? null,
-      top_blocks: top_blocks.filter(Boolean),
+      top_blocks: top_blocks.filter(block => block !== null),
     }
     return result
   } catch (err) {
-    console.error('[home] Failed to fetch Prismic data:', err?.message || String(err))
+    console.error('[home] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
     return null
   }
 })

@@ -21,8 +21,9 @@
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText, asHTML } from '@prismicio/client'
+import type { SeoDocument } from '~/types/prismic'
 
 defineI18nRoute({
   paths: {
@@ -44,13 +45,13 @@ const { data } = useAsyncData(`glossary-${locale.value}`, async () => {
 
     let seo = null
     if (content?.seo?.id) {
-      const seoDoc = await $prismic.client.getByID(content.seo.id, { lang: '*' }).catch(() => null)
+      const seoDoc = await $prismic.client.getByID<SeoDocument>(content.seo.id, { lang: '*' }).catch(() => null)
       seo = seoDoc?.data ?? null
     }
 
     return { content, glossaryCards, seo }
   } catch (err) {
-    console.error('[glossary] Failed to fetch Prismic data:', err?.message || String(err))
+    console.error('[glossary] Failed to fetch Prismic data:', (err as Error | undefined)?.message || String(err))
     return { content: null, glossaryCards: [], seo: null }
   }
 })
