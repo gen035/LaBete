@@ -5,8 +5,8 @@ import { createMemoryHistory, createRouter, RouterLink, useRoute } from 'vue-rou
 import MobileBar from '~/components/MobileBar.vue'
 import MobileNav from '~/components/MobileNav.vue'
 import SocialLinks from '~/components/SocialLinks.vue'
-import en from '~/locales/en.js'
-import fr from '~/locales/fr.js'
+import en from '~/locales/en'
+import fr from '~/locales/fr'
 import { useMainStore } from '~/stores/main'
 
 const settings = {
@@ -24,7 +24,7 @@ beforeEach(() => {
   now = 1e12
   vi.spyOn(Date, 'now').mockImplementation(() => now)
   setActivePinia(createPinia())
-  useMainStore().setSettings(settings)
+  useMainStore().$patch({ settings })
   cart = { getCartProductsCount: 0, setCartOpened: vi.fn() }
   for (const [name, value] of Object.entries({ computed, ref, watch, onMounted, onBeforeUnmount, useRoute, useMainStore })) {
     vi.stubGlobal(name, value)

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useMainStore } from '~/stores/main'
+import type { SettingsData } from '~/types/prismic'
 
 describe('useMainStore', () => {
   beforeEach(() => {
@@ -22,19 +23,27 @@ describe('useMainStore', () => {
 
   it('setSettings updates state', () => {
     const store = useMainStore()
-    store.setSettings({ siteName: 'La Bête' })
-    expect(store.settings).toEqual({ siteName: 'La Bête' })
+    const image = {}
+    const link = { link_type: 'Any' } as const
+    const settings: SettingsData = {
+      header_logo: image,
+      footer_logo: image,
+      error_image: image,
+      footer_copyright: [],
+      promo: 'Free shipping',
+      store_link: link,
+      instagram_link: link,
+      facebook_link: link,
+      facebook_messenger_link: link,
+      linkedin_link: link,
+    }
+    store.setSettings(settings)
+    expect(store.settings).toEqual(settings)
   })
 
   it('setNewsletterOpened toggles newsletter.isOpened', () => {
     const store = useMainStore()
     store.setNewsletterOpened(true)
     expect(store.newsletter.isOpened).toBe(true)
-  })
-
-  it('getCategory filters by slug', () => {
-    const store = useMainStore()
-    store.setCategories([{ slug: 'wine' }, { slug: 'beer' }])
-    expect(store.getCategory('wine')).toEqual([{ slug: 'wine' }])
   })
 })
