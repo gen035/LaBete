@@ -138,6 +138,7 @@
   gap: 12px;
   color: $medium-grey;
   font-size: $text-sm;
+  text-wrap: balance; // wraps at lg: never leave the amount alone on a line
 }
 
 .footer__shipping-icon {
