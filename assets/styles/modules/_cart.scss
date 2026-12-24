@@ -4,11 +4,42 @@
     background-size: cover;
     background-position: center center;
   }
+  // Outside the scrolling body, so the close button stays in view.
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+  }
   &__title {
-    margin: 24px 0;
+    margin: 0;
+  }
+  &__close {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $dark-grey;
+    font-size: $text-md;
+    font-weight: 600;
+    &:focus-visible {
+      outline: 2px solid $gold-dark;
+      outline-offset: 2px;
+    }
+  }
+  &__close-icon {
+    width: 20px;
+    font-size: $text-xl;
   }
   &__items {
-    margin-top: 36px;
+    margin-top: 16px; // with the header padding, 36px below the title
   }
   &__item {
     margin: 0 auto 20px auto;

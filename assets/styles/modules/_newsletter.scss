@@ -1,53 +1,40 @@
 .newsletter {
-  &__title {
-    color: $light-grey;
-    margin: 10px 0;
+  &__wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    @include media-breakpoint-up(md) {
+      flex-direction: row;
+    }
   }
 
-  &__wrapper {
-    border-bottom: 1px solid $gold;
-    position: relative;
-    width: 300px;
+  &__input,
+  &__submit {
+    border-radius: $radius-sm;
+    height: 56px;
+  }
 
-    input[type="text"] {
-      -webkit-appearance: none;
-      background-color: $white;
-      border: 0;
-      color: $dark-grey;
-      height: 50px;
-      padding: 5px 50px 5px 5px;
-      width: 100%;
-    }
+  &__input {
+    background-color: $white;
+    border: 1px solid rgba($gold, .5);
+    color: $dark-grey;
+    padding: 0 16px;
+    width: 100%;
+    min-width: 0;
+  }
 
-    button[type="submit"] {
-      -webkit-appearance: none;
-      background-color: $white;
-      border: 0;
+  &__submit {
+    background-color: $dark-grey;
+    border: 0;
+    color: $white;
+    flex-shrink: 0;
+    font-weight: 700;
+    padding: 0 24px;
+    transition: color $duration-base;
+
+    &:hover {
       color: $gold;
-      cursor: pointer;
-      display: block;
-      margin: 0;
-      position: absolute;
-      top: 0;
-      right: 0;
-      transition: color $duration-base linear;
-      height: 50px;
-      width: 50px;
-
-      i {
-        transition: transform $duration-fast linear;
-      }
-      &:hover {
-        i {
-          transform: translateX(5px);
-        }
-      }
-
-      &.is-disabled {
-        color: $light-grey;
-        pointer-events: none;
-        cursor: not-allowed;
-      }
     }
   }
 }

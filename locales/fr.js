@@ -84,7 +84,12 @@ export default {
     eyebrow: 'La créatrice'
   },
   header: {
-    cart: 'Cart'
+    cart: 'Panier',
+    menu: 'Menu',
+    close: 'Fermer',
+    nav: 'Navigation principale',
+    language: 'Langue',
+    shop: 'Acheter mon bijou'
   },
   home: {
     links: {
@@ -103,14 +108,14 @@ export default {
         path: ''
       },
       {
-        name: 'creations',
-        text: 'Photos',
-        path: 'nos-creations'
-      },
-      {
         name: 'products',
         text: 'Boutique',
         path: 'produits'
+      },
+      {
+        name: 'creations',
+        text: 'Photos',
+        path: 'nos-creations'
       },
       {
         name: 'brand',
@@ -145,9 +150,8 @@ export default {
     ]
   },
   newsletter: {
-    title: 'S\'abonner à l\'infolettre',
     placeholder: 'Courriel',
-    submit: 'S\'abonner à l\'infolettre',
+    submit: 'S’abonner à l’infolettre',
     close: 'Fermer'
   },
   passed_events: [
@@ -640,6 +644,15 @@ export default {
     }
   },
   footer: {
+    newsletter: {
+      title: 'Rester en contact avec La Bête',
+      text: 'Abonnez-vous à l’infolettre pour avoir accès à des promotions et nouveautés exclusives.'
+    },
+    tagline: 'Bijoux en cuir et en charbon d’érable, fabriqués à la main par Johanne Champigny.',
+    discover: 'Découvrir',
+    brand: 'La Bête',
+    follow: 'Suivez-nous',
+    shipping: 'Livraison gratuite au Canada au-delà de 200$',
     cookies: 'Paramétrer les cookies',
     policy: {
       privacy: 'Politique de confidentialité',

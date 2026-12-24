@@ -6,7 +6,7 @@
       <div class="dialog__content">
         <h1>{{ mainStore.newsletter.data?.title }}</h1>
         <p>{{ mainStore.newsletter.data?.description }}</p>
-        <Newsletter :isModal="true" />
+        <Newsletter />
       </div>
     </div>
   </div>

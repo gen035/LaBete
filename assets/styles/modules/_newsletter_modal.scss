@@ -1,6 +1,29 @@
 .newsletter-modal {
   z-index: $z-newsletter;
-  .newsletter__title {
-    display: none;
+
+  // The image and the stacked form need more height than the shared split panel on small screens.
+  .dialog__panel--split {
+    max-height: 500px;
+    @include media-breakpoint-up(md) {
+      max-height: 400px;
+    }
+  }
+
+  .dialog__content p {
+    margin: 16px auto;
+  }
+
+  .newsletter {
+    width: 100%;
+    max-width: 320px;
+    // A fixed width from md: otherwise the form shrinks to its content and the English submit label wraps.
+    @include media-breakpoint-up(md) {
+      width: 300px;
+    }
+  }
+
+  // Stacked at every width: the content column is too narrow for a single row.
+  .newsletter__wrapper {
+    flex-direction: column;
   }
 }

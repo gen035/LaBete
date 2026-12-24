@@ -1,0 +1,15 @@
+// Pulsing dot on a cart button; each context positions it.
+.cart-badge {
+  display: none;
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: $color-alert;
+  transform: scale(1);
+
+  &--has-products {
+    display: block;
+    animation: pulse-red 2s infinite;
+  }
+}

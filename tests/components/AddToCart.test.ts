@@ -1,7 +1,8 @@
-import { createSSRApp, defineComponent, h } from 'vue'
+import { createApp, createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { describe, expect, it, vi } from 'vitest'
 import AddToCart from '~/components/AddToCart.vue'
+import CustomButton from '~/components/CustomButton.vue'
 
 const addCartItem = vi.fn()
 
@@ -51,5 +52,23 @@ describe('AddToCart availability', () => {
 
     expect(html).toContain('data-test="add-to-cart"')
     expect(html).not.toContain('disabled')
+  })
+
+  // The real CustomButton: the click handler needs the native event from its button.
+  it('adds the product once on click and keeps focus on the button', () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ public: { swellPreview: false } }))
+    const app = createApp(AddToCart, { product: { id: 'published-1', stock_status: 'in_stock' } })
+    app.config.globalProperties.$t = (key: string) => key
+    app.component('CustomButton', CustomButton)
+    const root = document.body.appendChild(document.createElement('div'))
+    app.mount(root)
+    const button = root.querySelector('button')!
+
+    button.click()
+
+    expect(addCartItem).toHaveBeenCalledExactlyOnceWith({ product_id: 'published-1', quantity: 1, preview_only: false })
+    expect(document.activeElement).toBe(button)
+    app.unmount()
+    root.remove()
   })
 })

@@ -17,9 +17,7 @@
   }
 
   &__nav-wrapper {
-    display: none;
     @include media-breakpoint-up(md) {
-      display: block;
       text-align: center;
     }
     @include media-breakpoint-up(lg) {
@@ -67,53 +65,7 @@
   }
 
   &__cart-badge {
-    display: none;
-    background-color: $color-alert;
-    height: 5px;
-    width: 5px;
-    border-radius: 50%;
     top: 0;
     right: -10px;
-    position: absolute;
-    transform: scale(1);
-    &--has-products {
-      display: block;
-      animation: pulse-red 2s infinite;
-    }
-  }
-
-  &__nav-mobile-trigger,
-  &__nav-mobile-cart {
-    font-weight: bolder;
-    cursor: pointer;
-    text-align: right;
-  }
-
-  &__nav-mobile-trigger {
-    span {
-      text-transform: uppercase;
-      i {
-        color: $gold;
-        margin-left: 10px;
-        transition: transform $duration-base linear;
-      }
-    }
-  }
-
-  &__nav-mobile-cart {
-    text-align: center;
-    .header__cart-badge {
-      top: -5px;
-      right: 15px;
-    }
-  }
-
-  // Never matches: `is-nav-opened` is set on <body>, outside the header.
-  .is-nav-opened {
-    span {
-      i {
-        transform: rotate(180deg);
-      }
-    }
   }
 }

@@ -1,22 +1,154 @@
+// Full-screen modal <dialog>: these override the browser's dialog box.
 .mobile-nav {
-  background-color: $dark-grey;
-  bottom: -630px;
-  box-shadow: 0px -2px 10px -1px rgba($black, .75);
-  min-height: 155px;
-  padding: 0;
-  position: fixed;
-  transition: bottom $duration-fast linear;
   width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 80px; // the sticky bar
+  background-color: $beige;
+  color: $dark-grey;
+
+  // Holds focus on opening; its controls keep their own ring.
+  &:focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid $gold-dark;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[open] {
+      animation: fade-in $duration-base ease-out;
+    }
+  }
+}
+
+// The page behind the open menu does not scroll.
+html:has(.mobile-nav[open]) {
+  overflow: hidden;
+}
+
+.mobile-nav__bar {
+  position: sticky;
+  top: 0;
   z-index: $z-raised;
 }
-.is-nav-opened .mobile-nav {
-  bottom: 0;
+
+.mobile-nav__body {
+  padding: 8px 24px 32px;
 }
-.mobile-nav li {
-  border-bottom: 1px solid $medium-grey;
+
+.mobile-nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  border-bottom: 1px solid $border-subtle;
+  font-family: $font-serif;
+  font-size: $text-xl;
 }
-.mobile-nav li a {
+
+// Current page marker.
+.mobile-nav__link,
+.mobile-nav__contact {
+  &[aria-current='page'] .mobile-nav__label::after {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 12px;
+    border-radius: 50%;
+    background-color: $gold;
+    vertical-align: middle;
+    content: '';
+  }
+}
+
+.mobile-nav__chevron {
+  color: $gold;
+  font-size: $text-xs;
+}
+
+.mobile-nav__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  margin-top: 24px;
+  border-radius: $radius-sm;
+  background-color: $dark-grey;
   color: $white;
-  display: block;
-  padding: 20px 15px;
+  font-size: $text-md;
+  font-weight: 700;
+}
+
+.mobile-nav__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.mobile-nav__contact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: $text-md;
+  font-weight: 600;
+}
+
+.mobile-nav__contact-icon {
+  color: $gold;
+}
+
+.mobile-nav__language {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid rgba($gold, .5);
+  border-radius: $radius-pill;
+  background-color: $white;
+}
+
+.mobile-nav__language-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 48px;
+  font-size: $text-base;
+
+  &.is-active {
+    background-color: $dark-grey;
+    color: $white;
+    font-weight: 700;
+  }
+
+  // Inside the clipped pill.
+  &:focus-visible {
+    outline-offset: -4px;
+  }
+
+  // $gold-dark is too faint on the dark side.
+  &.is-active:focus-visible {
+    outline-color: $gold;
+  }
+}
+
+.mobile-nav__social {
+  margin-top: 24px;
+
+  // Refines the shared pill: tap targets of at least 44px.
+  .social-links__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
