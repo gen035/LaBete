@@ -33,7 +33,7 @@
         </ul>
       </nav>
 
-      <div>
+      <div class="footer__follow">
         <template v-if="socialLinks.length">
           <h2 class="footer__heading">{{ $t('footer.follow') }}</h2>
           <ul class="footer__social">

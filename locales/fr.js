@@ -146,7 +146,7 @@ export default {
   },
   newsletter: {
     placeholder: 'Courriel',
-    submit: 'S\'abonner à l\'infolettre',
+    submit: 'S’abonner à l’infolettre',
     close: 'Fermer'
   },
   passed_events: [

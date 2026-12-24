@@ -1,4 +1,4 @@
-import { computed, createSSRApp, h, useId } from 'vue'
+import { computed, createApp, h, useId } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { describe, expect, it, vi } from 'vitest'
 import Footer from '~/components/Footer.vue'
@@ -13,7 +13,7 @@ const settings = {
   linkedin_link: { url: 'https://linkedin.test' },
 }
 
-async function renderFooter(locale: 'fr' | 'en', storeSettings: object | null = settings) {
+function footerApp(locale: 'fr' | 'en', storeSettings: object | null = settings, setCookiePreferencesModal = vi.fn()) {
   const messages = { fr, en }[locale]
   const translate = (key: string) =>
     key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], messages)
@@ -22,15 +22,19 @@ async function renderFooter(locale: 'fr' | 'en', storeSettings: object | null = 
   vi.stubGlobal('useId', useId)
   vi.stubGlobal('useI18n', () => ({ t: translate, tm: translate, rt: (message: string) => message }))
   vi.stubGlobal('useLocalePath', () => (route: string) => `/${locale}/${route}`)
-  vi.stubGlobal('useMainStore', () => ({ settings: storeSettings, setCookiePreferencesModal: vi.fn() }))
+  vi.stubGlobal('useMainStore', () => ({ settings: storeSettings, setCookiePreferencesModal }))
 
-  const app = createSSRApp(Footer)
+  const app = createApp(Footer)
   app.config.globalProperties.$t = translate
   app.component('NuxtLink', (props: { to: string }, { slots }) => h('a', { href: props.to }, slots.default?.()))
   app.component('Newsletter', () => h('form'))
   app.component('Media', () => h('img'))
+  return app
+}
+
+async function renderFooter(locale: 'fr' | 'en', storeSettings?: object | null) {
   const container = document.createElement('div')
-  container.innerHTML = await renderToString(app)
+  container.innerHTML = await renderToString(footerApp(locale, storeSettings))
   return container
 }
 
@@ -58,6 +62,18 @@ describe('Footer', () => {
       ['Facebook', 'https://facebook.test'],
       ['LinkedIn', 'https://linkedin.test'],
     ])
+  })
+
+  it('opens the cookie preferences from the legal bar', () => {
+    const openPreferences = vi.fn()
+    const app = footerApp('fr', settings, openPreferences)
+    const container = document.createElement('div')
+    app.mount(container)
+
+    container.querySelector<HTMLButtonElement>('.footer__policy button')!.click()
+    app.unmount()
+
+    expect(openPreferences).toHaveBeenCalledExactlyOnceWith(true)
   })
 
   it('keeps page and legal links when the CMS settings are unavailable', async () => {

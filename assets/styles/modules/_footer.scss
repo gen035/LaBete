@@ -55,14 +55,14 @@
     padding-top: 48px;
     padding-bottom: 48px;
   }
+}
 
-  > :first-child,
-  > :last-child {
-    grid-column: 1 / -1;
+.footer__about,
+.footer__follow {
+  grid-column: 1 / -1;
 
-    @include media-breakpoint-up(md) {
-      grid-column: auto;
-    }
+  @include media-breakpoint-up(md) {
+    grid-column: auto;
   }
 }
 
@@ -172,15 +172,18 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px 24px;
+  align-items: baseline;
+  gap: 4px 24px;
 }
 
 .footer__legal-link {
-  padding: 0;
+  display: inline-block;
+  padding: 5px 0;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
+  line-height: 1.2;
   transition: color $duration-base;
 
   &:hover {
