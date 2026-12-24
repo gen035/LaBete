@@ -24,13 +24,13 @@ const CustomButtonStub = defineComponent({
   },
 })
 
-async function renderButton(isNonProduction = true) {
+async function renderButton(isNonProduction = true, stockStatus = 'in_stock') {
   vi.stubGlobal('useRuntimeConfig', () => ({ public: { swellPreview: isNonProduction } }))
 
   const app = createSSRApp(AddToCart, {
     product: {
       id: 'published-1',
-      stock_status: 'in_stock',
+      stock_status: stockStatus,
       preview_only: false,
     },
   })
@@ -52,6 +52,12 @@ describe('AddToCart availability', () => {
 
     expect(html).toContain('data-test="add-to-cart"')
     expect(html).not.toContain('disabled')
+  })
+
+  it('renders a disabled button for a sold-out product', async () => {
+    const html = await renderButton(false, 'out_of_stock')
+
+    expect(html).toContain('disabled')
   })
 
   // The real CustomButton: the click handler needs the native event from its button.
