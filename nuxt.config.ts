@@ -67,8 +67,8 @@ export default defineNuxtConfig({
       strictMessage: false,
     },
     locales: [
-      { name: 'English',  code: 'en', language: 'en-CA', file: 'en.js' },
-      { name: 'Francais', code: 'fr', language: 'fr-CA', file: 'fr.js' },
+      { name: 'English',  code: 'en', language: 'en-CA', file: 'en.ts' },
+      { name: 'Francais', code: 'fr', language: 'fr-CA', file: 'fr.ts' },
     ],
     langDir: 'locales/',
     defaultLocale: 'fr',

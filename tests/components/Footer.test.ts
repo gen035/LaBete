@@ -3,8 +3,8 @@ import { renderToString } from '@vue/server-renderer'
 import { describe, expect, it, vi } from 'vitest'
 import Footer from '~/components/Footer.vue'
 import SocialLinks from '~/components/SocialLinks.vue'
-import en from '~/locales/en.js'
-import fr from '~/locales/fr.js'
+import en from '~/locales/en'
+import fr from '~/locales/fr'
 
 const settings = {
   footer_copyright: [{ text: '© La Bête' }],
