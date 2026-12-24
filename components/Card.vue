@@ -27,11 +27,21 @@ const props = defineProps<{
 const { locale } = useI18n()
 const mainStore = useMainStore()
 
+// The page a link points at, without its language: '' for a home page
+const pageOf = (url: string) => {
+  try {
+    const segment = new URL(url, 'https://la-bete.com').pathname.split('/').filter(Boolean).pop()
+    return !segment || segment === 'en' ? '' : segment
+  } catch {
+    return '#' // Unparsable: same as no link
+  }
+}
+
 const computedHref = computed(() => {
   if (props.card.open_modal) return 'javascript:void(0);' // Avoid page navigation when modal is true
-  const url = props.card.link?.url || '#'
+  const url = props.card.link?.url
   const prefix = locale.value === 'en' ? '/en' : ''
-  return `${prefix}/${url.split('/').pop()}`
+  return `${prefix}/${url ? pageOf(url) : '#'}`
 })
 
 const goTo = () => {

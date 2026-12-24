@@ -41,6 +41,21 @@ describe('Card', () => {
     expect(mountCard('en', 'https://la-bete.com/en/products').getAttribute('href')).toBe('/en/products')
   })
 
+  it.each(['https://la-bete.com/en', 'https://la-bete.com/en/', '/en', 'https://la-bete.com'])(
+    'links an English card pointing at %s to the English home page',
+    (url) => {
+      expect(mountCard('en', url).getAttribute('href')).toBe('/en/')
+    },
+  )
+
+  it.each(['https://la-bete.com', 'https://la-bete.com/'])('links a French card pointing at %s to the home page', (url) => {
+    expect(mountCard('fr', url).getAttribute('href')).toBe('/')
+  })
+
+  it('renders a card whose link cannot be parsed', () => {
+    expect(mountCard('fr', 'http://').getAttribute('href')).toBe('/#')
+  })
+
   it('opens the message popup instead of navigating when the card asks for it', () => {
     const link = mountCard('en', 'https://la-bete.com/en/products', true)
     expect(link.getAttribute('href')).toBe('javascript:void(0);')
@@ -51,5 +66,6 @@ describe('Card', () => {
 
   it('still renders a card that has no link', () => {
     expect(mountCard('fr', undefined).getAttribute('href')).toBe('/#')
+    expect(mountCard('en', undefined).getAttribute('href')).toBe('/en/#')
   })
 })
