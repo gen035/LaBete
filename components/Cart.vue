@@ -26,7 +26,8 @@
                   v-if="isUnavailable(item)"
                   type="button"
                   class="cart__unavailable"
-                  :aria-label="deleteLabel(item)"
+                  :aria-label="`${$t('cart.unavailable')}, ${deleteLabel(item)}`"
+                  @keydown.enter="ignoreRepeat"
                   @click="removeItem(item, $event)"
                 >
                   <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
@@ -68,6 +69,7 @@
                           type="button"
                           class="col-6 cart__item-delete"
                           :aria-label="deleteLabel(item)"
+                          @keydown.enter="ignoreRepeat"
                           @click="removeItem(item, $event)"
                         >{{ $t('cart.delete') }}</button>
                       </div>
@@ -133,6 +135,12 @@ function onProductClick(event: MouseEvent, path: string) {
   // The link prevents default for the clicks it handles itself (not with a modifier key).
   // The page already open changes no route, so the watcher below would not close the cart.
   if (event.defaultPrevented && path === route.path) close()
+}
+
+// Focus moves to the next delete control after a removal, where a held Enter would go on
+// removing: one press removes one product.
+function ignoreRepeat(event: KeyboardEvent) {
+  if (event.repeat) event.preventDefault()
 }
 
 // After a removal the focused control is gone: move to the delete control now in its

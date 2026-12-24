@@ -222,9 +222,22 @@ describe('Cart drawer', () => {
     const controls = root.querySelectorAll('.cart__item a, .cart__item button, .cart__item [tabindex]')
 
     expect(controls).toHaveLength(1)
-    expect(controls[0].getAttribute('aria-label')).toBe('cart.delete Bijou de test')
+    expect(controls[0].getAttribute('aria-label')).toBe('cart.unavailable, cart.delete Bijou de test')
     controls[0].dispatchEvent(new MouseEvent('click', { bubbles: true }))
     expect(removeItem).toHaveBeenCalledWith('line-1')
+  })
+
+  it.each([['an available', 3], ['an unavailable', 0]])('ignores a repeated Enter on the delete control of %s product', async (_kind, stock) => {
+    items = [line('line-1', stock)]
+    const { root, open } = await mountCart()
+    await open()
+    const control = root.querySelector('.cart__item button')!
+    // A keydown that is not prevented activates the button.
+    const press = (repeat: boolean) =>
+      control.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat, bubbles: true, cancelable: true }))
+
+    expect(press(false)).toBe(true)
+    expect(press(true)).toBe(false)
   })
 })
 
@@ -250,9 +263,9 @@ describe('Cart drawer focus after a removal', () => {
   }
 
   it.each([
-    ['first', 0, 'cart.delete B'],
+    ['first', 0, 'cart.unavailable, cart.delete B'],
     ['middle', 1, 'cart.delete C'],
-    ['last', 2, 'cart.delete B'],
+    ['last', 2, 'cart.unavailable, cart.delete B'],
   ])('moves to a neighbour after removing the %s product', async (_position, index, label) => {
     const { root } = await openWithThree()
 
