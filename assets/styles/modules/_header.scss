@@ -59,6 +59,17 @@
   &__cart {
     cursor: pointer;
     position: relative;
+    // The box reaches 2px past the icon, where the badge sits, without making the line taller.
+    margin: -2px 0;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    &:focus-visible {
+      outline: 2px solid $gold-dark;
+      outline-offset: 4px;
+    }
     .fa {
       font-size: $text-md;
     }

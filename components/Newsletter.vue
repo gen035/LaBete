@@ -1,6 +1,6 @@
 <template>
   <div class="newsletter">
-    <form action="https://app.cyberimpact.com/optin" method="post" accept-charset="utf-8" target="_blank">
+    <form action="https://app.cyberimpact.com/optin" method="post" accept-charset="utf-8" target="_blank" @submit="recordSignup">
       <div class="newsletter__wrapper">
         <label :for="emailId" class="visually-hidden">{{ $t('newsletter.placeholder') }}</label>
         <input :id="emailId" type="email" name="ci_email" autocomplete="email" class="newsletter__input" :placeholder="$t('newsletter.placeholder')" maxlength="255" required />
@@ -20,4 +20,5 @@
 <script setup lang="ts">
 const { locale } = useI18n()
 const emailId = useId()
+const { recordSignup } = useNewsletterPrompt()
 </script>
