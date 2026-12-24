@@ -15,18 +15,11 @@
     </div>
   </div>
 </template>
-<script>
-  import { asHTML } from '@prismicio/client'
-  export default {
-    setup() {
-      return { asHTML }
-    },
-    props: {
-      data: {
-        type: Object,
-        required: true,
-        default: () => ({})
-      }
-    },
-  }
+<script setup lang="ts">
+import { asHTML } from '@prismicio/client'
+import type { GlossaryCardData } from '~/types/prismic'
+
+defineProps<{
+  data: GlossaryCardData
+}>()
 </script>

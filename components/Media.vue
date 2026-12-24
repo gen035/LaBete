@@ -1,69 +1,30 @@
 <template>
-  <v-lazy-image v-if="lazy && image?.url" :src="image.url" :src-placeholder="placeholder === 'horizontal' ? '/product_placeholder_horizontal.jpg' : '/product_placeholder.jpg'" :alt="alt" :title="alt" :class="returnClasses" :aria-hidden="ariaHidden"/>
+  <v-lazy-image v-if="lazy && image?.url" :src="image.url" :src-placeholder="placeholder === 'horizontal' ? '/product_placeholder_horizontal.jpg' : '/product_placeholder.jpg'" :alt="alt" :title="alt" :class="classes" :aria-hidden="ariaHidden"/>
   <img
     v-else-if="!lazy && image?.url"
-    :src="src"
+    :src="image.url"
     :alt="alt"
     :title="alt"
-    :class="returnClasses"
+    :class="classes"
     :aria-hidden="ariaHidden"
   />
 </template>
-<script>
-  import VLazyImage from "v-lazy-image";
-  export default {
-    props: {
-      altProp: {
-        type: String,
-        required: false
-      },
-      ariaHidden: {
-        type: Boolean,
-        required: false,
-        default: false
-      },
-      image: {
-        type: Object,
-        required: true,
-        default: () => ({})
-      },
-      classes: {
-        type: String,
-        required: false
-      },
-      lazy: {
-        type: Boolean,
-        required: false,
-        default: true
-      },
-      placeholder: {
-        type: String,
-        required: false,
-        default: "vertical"
-      }
-    },
-    computed: {
-      alt() {
-        if (this.image.alt) {
-          return this.image.alt;
-        }else if (this.altProp){
-          return this.altProp;
-          
-        } else {
-          return 'labete';
-        }
-      },
-      src() {
-        if (this.image.url) {
-          return this.image.url;
-        }
-      },
-      returnClasses() {
-        return this.classes;
-      }
-    },
-    components: {
-      VLazyImage
-    },
-  }
+<script setup lang="ts">
+import { computed } from 'vue'
+import VLazyImage from 'v-lazy-image'
+
+const props = withDefaults(defineProps<{
+  altProp?: string | null
+  ariaHidden?: boolean
+  image: { url?: string | null, alt?: string | null } | null | undefined
+  classes?: string
+  lazy?: boolean
+  placeholder?: string
+}>(), {
+  ariaHidden: false,
+  lazy: true,
+  placeholder: 'vertical',
+})
+
+const alt = computed(() => props.image?.alt || props.altProp || 'labete')
 </script>

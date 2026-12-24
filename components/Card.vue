@@ -2,7 +2,7 @@
   <a
     :href="computedHref"
     @click="goTo()"
-    :title="card.title[0].text"
+    :title="card.title[0]?.text"
   >
     <Media
       classes="d-none d-md-block d-lg-block"
@@ -12,41 +12,27 @@
       classes="d-block d-md-none d-lg-none"
       :image="card.image_mobile"
     />
-    <h2>{{ card.title[0].text }}</h2>
+    <h2>{{ card.title[0]?.text }}</h2>
   </a>
 </template>
-<script>
-  import { useMainStore } from '~/stores/main'
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { CardData } from '~/types/prismic'
+import { useMainStore } from '~/stores/main'
 
-  export default {
-    props: {
-      card: {
-        type: Object,
-        required: true,
-        default: () => ({})
-      }
-    },
-    setup() {
-      const { locale } = useI18n()
-      const mainStore = useMainStore()
-      return { locale, mainStore }
-    },
-    computed: {
-      computedHref() {
-        if (!this.card.open_modal) {
-          const url = this.card?.link?.url || '#';
-          const page = url.split('/').pop();
-          return `${this.locale.value === 'en' ? '/' + this.locale.value : ''}/${page}`;
-        }
-        return 'javascript:void(0);';  // Avoid page navigation when modal is true
-      }
-    },
-    methods: {
-      goTo() {
-        if (this.card.open_modal) {
-          this.mainStore.setMessageOpened(true);
-        }
-      }
-    },
-  }
+const props = defineProps<{
+  card: CardData
+}>()
+
+const mainStore = useMainStore()
+
+const computedHref = computed(() => {
+  if (props.card.open_modal) return 'javascript:void(0);' // Avoid page navigation when modal is true
+  const url = props.card.link?.url || '#'
+  return `/${url.split('/').pop()}`
+})
+
+const goTo = () => {
+  if (props.card.open_modal) mainStore.setMessageOpened(true)
+}
 </script>

@@ -18,45 +18,34 @@
     </div>
   </div>
 </template>
-<script>
-  import { asHTML } from '@prismicio/client'
-  export default {
-    props: {
-      post: {
-        type: Object,
-        required: true,
-        default: () => ({})
-      }
-    },
-    setup() {
-      const { locale } = useI18n()
-      const router = useRouter()
-      return { locale, router, asHTML }
-    },
-    methods: {
-      goTo() {
-        const pathPrefix = this.locale === 'en' ? '/en/blog/' : '/blogue/';
-        this.router.push(`${pathPrefix}${this.post.uid}`);
-      }
-    },
-    computed: {
-      createExcerpt() {
-        let words = "";
-        if (this.post && this.post.data && Array.isArray(this.post.data.content) && this.post.data.content[0] && this.post.data.content[0].text) {
-          words = this.post.data.content[0].text.split(' ').slice(0, 20).join(' ');
-        }
-        return `${words}...`; // Add ellipsis to indicate an excerpt
-      },
-      formattedDate() {
-        const dateObj = new Date(this.post.first_publication_date);
-        // Extract day, month, and year
-        const day = String(dateObj.getUTCDate()).padStart(2, '0');
-        const month = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
-        const year = dateObj.getUTCFullYear();
+<script setup lang="ts">
+import { computed } from 'vue'
+import { asHTML } from '@prismicio/client'
+import type { BlogPostDocument } from '~/types/prismic'
 
-        const formattedDate = `${day}-${month}-${year}`;
-        return formattedDate;
-      }
-    },
-  }
+const props = defineProps<{
+  post: BlogPostDocument
+}>()
+
+const { locale } = useI18n()
+const router = useRouter()
+
+const goTo = () => {
+  const pathPrefix = locale.value === 'en' ? '/en/blog/' : '/blogue/'
+  router.push(`${pathPrefix}${props.post.uid}`)
+}
+
+const createExcerpt = computed(() => {
+  const first = props.post.data.content[0]
+  const words = first && 'text' in first && first.text ? first.text.split(' ').slice(0, 20).join(' ') : ''
+  return `${words}...` // Add ellipsis to indicate an excerpt
+})
+
+const formattedDate = computed(() => {
+  const dateObj = new Date(props.post.first_publication_date)
+  const day = String(dateObj.getUTCDate()).padStart(2, '0')
+  const month = String(dateObj.getUTCMonth() + 1).padStart(2, '0')
+  const year = dateObj.getUTCFullYear()
+  return `${day}-${month}-${year}`
+})
 </script>

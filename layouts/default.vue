@@ -1,5 +1,5 @@
 <template>
-  <div :class="$route.name">
+  <div :class="typeof $route.name === 'string' ? $route.name : undefined">
     <Header />
     <Cart />
     <Notification />
@@ -13,6 +13,3 @@
     <Footer />
   </div>
 </template>
-<script>
-  export default {}
-</script>

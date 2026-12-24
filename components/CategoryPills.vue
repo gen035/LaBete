@@ -15,17 +15,14 @@
   </nav>
 </template>
 
-<script>
+<script setup lang="ts">
+import { computed } from 'vue'
 import { useMainStore } from '~/stores/main'
+import type { Category } from '~/types/swell'
 
-export default {
-  setup() {
-    const mainStore = useMainStore()
-    const localePath = useLocalePath()
-    // 'featured' is a merchandising flag in Swell, not a browsable category.
-    const categories = computed(() => (mainStore.getCategories || []).filter(category => category.slug !== 'featured'))
-    const categoryPath = category => localePath({ name: 'products-category', params: { category: category.slug } })
-    return { categories, categoryPath, localePath }
-  }
-}
+const mainStore = useMainStore()
+const localePath = useLocalePath()
+// 'featured' is a merchandising flag in Swell, not a browsable category.
+const categories = computed(() => (mainStore.getCategories || []).filter(category => category.slug !== 'featured'))
+const categoryPath = (category: Category) => localePath({ name: 'products-category', params: { category: category.slug } })
 </script>
