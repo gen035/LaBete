@@ -639,6 +639,15 @@ export default {
     }
   },
   footer: {
+    newsletter: {
+      title: 'Stay in touch with La Bête',
+      text: 'Subscribe to our newsletter for exclusive promotions and new arrivals.'
+    },
+    tagline: 'Leather and maple charcoal jewellery, handmade by Johanne Champigny.',
+    discover: 'Discover',
+    brand: 'La Bête',
+    follow: 'Follow us',
+    shipping: 'Free shipping in Canada from 200$',
     cookies: 'Set cookies',
     policy: {
       privacy: 'Privacy Policy',

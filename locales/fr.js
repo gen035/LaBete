@@ -640,6 +640,15 @@ export default {
     }
   },
   footer: {
+    newsletter: {
+      title: 'Rester en contact avec La Bête',
+      text: 'Abonnez-vous à l’infolettre pour avoir accès à des promotions et nouveautés exclusives.'
+    },
+    tagline: 'Bijoux en cuir et en charbon d’érable, fabriqués à la main par Johanne Champigny.',
+    discover: 'Découvrir',
+    brand: 'La Bête',
+    follow: 'Suivez-nous',
+    shipping: 'Livraison gratuite au Canada dès 200$',
     cookies: 'Paramétrer les cookies',
     policy: {
       privacy: 'Politique de confidentialité',
