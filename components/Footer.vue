@@ -3,6 +3,7 @@
     <div class="container">
       <div class="row">
         <div class="col-md-6 footer__newsletter">
+          <div class="mb-2">{{ $t('footer.newsletter.title') }}</div>
           <Newsletter />
         </div>
         <div class="col-md-6">
