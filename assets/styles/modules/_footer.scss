@@ -1,64 +1,189 @@
 .footer {
   margin-top: 48px;
-  padding: 32px 0;
+  border-top: 3px solid $gold;
+  background-color: $beige;
+  color: $dark-grey;
+
+  :focus-visible {
+    outline: 2px solid $gold-dark;
+    outline-offset: 2px;
+  }
 }
+
 .footer__newsletter {
-  margin-bottom: 16px;
-  text-align: center;
+  display: grid;
+  gap: 24px;
+  padding-top: 40px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid $border-subtle;
 
- .newsletter__wrapper {
-   margin: 0 auto;
- }
-
-  @include media-breakpoint-up(md) {
-    text-align: left;
-    .newsletter__wrapper {
-      margin: 0;
-    }
+  @include media-breakpoint-up(lg) {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 32px;
+    padding-top: 56px;
   }
 }
-.footer__links {
-  text-align: center;
+
+.footer__title {
+  margin-bottom: 8px;
+  font-family: $font-serif; // the reset makes headings inherit the body font
+  font-size: $text-xl;
+  line-height: 1.25;
+
   @include media-breakpoint-up(md) {
-    text-align: right;
+    font-size: $text-2xl;
   }
 }
-.footer__links li {
-  color: $light-grey;
-  display: inline-block;
-  padding: 10px;
-  transition: color .5s linear;
+
+.footer__intro {
+  color: $medium-grey;
+  font-size: $text-base;
 }
-.footer__links li:hover {
-  color: $gold;
-}
-.footer__text {
-  color: $light-grey;
-  text-align: center;
-}
-.footer__logo {
-  transition: transform $duration-base linear;
-  width: 30px;
-}
-.footer__logo:hover {
-  transform: rotate(10deg);
-}
-.footer__policy {
-  margin-top: 10px;
-  a,
-  span {
-    display: block;
-    padding: 5px 0px;
-    position: relative;
-    cursor: pointer;
-    &:hover {
-      color: $gold;
-      text-decoration: none;
-    }
+
+// Mobile: brand, the two link columns side by side, then social.
+.footer__main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  padding-top: 40px;
+  padding-bottom: 40px;
+
+  @include media-breakpoint-up(lg) {
+    // The social column is wider so three pills share a row.
+    grid-template-columns: 1.5fr 1fr 1fr 1.15fr;
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  > :first-child,
+  > :last-child {
+    grid-column: 1 / -1;
 
     @include media-breakpoint-up(md) {
-      display: inline;
-      padding: 0px 5px;
+      grid-column: auto;
     }
+  }
+}
+
+.footer__logo-link {
+  display: inline-block;
+  margin-bottom: 24px;
+}
+
+.footer__logo {
+  display: block;
+  width: 144px;
+}
+
+.footer__tagline {
+  max-width: 300px;
+  color: $medium-grey;
+  font-size: $text-base;
+  line-height: 1.6;
+}
+
+.footer__heading {
+  margin-bottom: 12px;
+  color: $gold-dark;
+  font-family: $font-sans;
+  font-size: $text-sm;
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 20px;
+  text-transform: uppercase;
+}
+
+.footer__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.footer__link {
+  font-size: $text-base;
+  line-height: 24px;
+  transition: color $duration-base;
+
+  &:hover {
+    color: $gold-dark;
+  }
+}
+
+.footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+// Refines .pill.
+.footer__social-link {
+  padding: 12px 16px;
+  border-color: rgba($gold, .5);
+  background-color: $white;
+  font-size: $text-sm;
+  font-weight: 400;
+
+  &:hover,
+  &:focus-visible {
+    color: $gold-dark;
+  }
+}
+
+.footer__shipping {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: $medium-grey;
+  font-size: $text-sm;
+}
+
+.footer__shipping-icon {
+  color: $gold;
+}
+
+.footer__legal {
+  padding: 24px 0;
+  background-color: $dark-grey;
+  color: $white;
+  font-size: $text-sm;
+
+  :focus-visible {
+    outline-color: $gold;
+  }
+}
+
+.footer__legal-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+
+  @include media-breakpoint-up(lg) {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+.footer__policy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 24px;
+}
+
+.footer__legal-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  transition: color $duration-base;
+
+  &:hover {
+    color: $gold;
   }
 }

@@ -1,145 +1,116 @@
 <template>
   <footer class="footer">
-    <div class="container">
-      <div class="row">
-        <div class="col-md-6 footer__newsletter">
-          <div class="mb-2">{{ $t('footer.newsletter.title') }}</div>
-          <Newsletter />
-        </div>
-        <div class="col-md-6">
-          <ul class="footer__links">
-            <li v-if="facebook">
+    <div class="container footer__newsletter">
+      <div>
+        <h2 class="footer__title">{{ $t('footer.newsletter.title') }}</h2>
+        <p class="footer__intro">{{ $t('footer.newsletter.text') }}</p>
+      </div>
+      <Newsletter />
+    </div>
+
+    <div class="container footer__main">
+      <div class="footer__about">
+        <NuxtLink
+          v-if="logo?.url"
+          :to="localePath('index')"
+          class="footer__logo-link"
+          data-track=""
+          data-track-category="footer"
+          data-track-action="click"
+          data-track-label="Logo"
+        >
+          <Media classes="footer__logo" :image="logo" alt-prop="La Bête" :lazy="false" />
+        </NuxtLink>
+        <p class="footer__tagline">{{ $t('footer.tagline') }}</p>
+      </div>
+
+      <nav v-for="group in linkGroups" :key="group.title" :aria-labelledby="`${id}-${group.title}`">
+        <h2 :id="`${id}-${group.title}`" class="footer__heading">{{ $t(group.title) }}</h2>
+        <ul class="footer__links">
+          <li v-for="route in group.routes" :key="route">
+            <NuxtLink :to="localePath(route)" class="footer__link">{{ labels[route] }}</NuxtLink>
+          </li>
+        </ul>
+      </nav>
+
+      <div>
+        <template v-if="socialLinks.length">
+          <h2 class="footer__heading">{{ $t('footer.follow') }}</h2>
+          <ul class="footer__social">
+            <li v-for="link in socialLinks" :key="link.label">
               <a
-                :href="facebook"
-                title="Facebook"
+                :href="link.url"
+                class="pill footer__social-link"
                 target="_blank"
+                rel="noopener"
                 data-track=""
                 data-track-category="footer"
                 data-track-action="click"
-                data-track-label="Facebook"
+                :data-track-label="link.trackLabel"
               >
-                <i class="fab fa-facebook-f"></i>
-              </a>
-            </li>
-             <li v-if="facebookMessenger">
-              <a
-                :href="facebookMessenger"
-                title="Facebook Messenger"
-                target="_blank"
-                data-track=""
-                data-track-category="footer"
-                data-track-action="click"
-                data-track-label="Facebook Messenger"
-              >
-                <i class="fab fa-facebook-messenger"></i>
-              </a>
-            </li>
-            <li v-if="store">
-              <a
-                :href="store"
-                title="Etsy"
-                target="_blank"
-                data-track=""
-                data-track-category="footer"
-                data-track-action="click"
-                data-track-label="Shop"
-              >
-                <i class="fab fa-etsy"></i>
-              </a>
-            </li>
-            <li v-if="instagram">
-              <a
-                :href="instagram"
-                title="Instagram"
-                target="_blank"
-                data-track=""
-                data-track-category="footer"
-                data-track-action="click"
-                data-track-label="Instagram"
-              >
-                <i class="fab fa-instagram"></i>
-              </a>
-            </li>
-            <li v-if="linkedin">
-              <a
-                :href="linkedin"
-                title="LinkedIn"
-                target="_blank"
-                data-track=""
-                data-track-category="footer"
-                data-track-action="click"
-                data-track-label="LinkedIn"
-              >
-                <i class="fab fa-linkedin"></i>
+                {{ link.label }}
               </a>
             </li>
           </ul>
-        </div>
+        </template>
+        <p class="footer__shipping">
+          <i class="fa-solid fa-truck footer__shipping-icon" aria-hidden="true"></i>
+          {{ $t('footer.shipping') }}
+        </p>
       </div>
-      <div class="row footer__text">
-        <div class="col-md-12">
-          <a href="" title="La Bete" data-track="" data-track-category="footer" data-track-action="click" data-track-label="Logo">
-            <Media
-              classes="footer__logo"
-              :image="mainStore.settings && mainStore.settings.footer_logo"
-              :lazy="false"
-            />
-          </a>
-          <div class="footer__copyright">
-            {{ mainStore.settings && mainStore.settings.footer_copyright && mainStore.settings.footer_copyright[0].text }} {{ date }}
-          </div>
-          <div class="footer__policy">
-            <NuxtLink :to="localePath('privacy-policy')" exact>
-              {{ $t('footer.policy.privacy') }}
-            </NuxtLink>
-            <NuxtLink :to="localePath('cookie-policy')" exact>
-              {{ $t('footer.policy.cookie') }}
-            </NuxtLink>
-            <NuxtLink :to="localePath('return')" exact>
-              {{ $t('footer.policy.return') }}
-            </NuxtLink>
-            <span v-on:click="openPreferences">
+    </div>
+
+    <div class="footer__legal">
+      <div class="container footer__legal-inner">
+        <p>{{ mainStore.settings?.footer_copyright?.[0]?.text }} {{ year }}</p>
+        <ul class="footer__policy">
+          <li v-for="policy in policies" :key="policy.route">
+            <NuxtLink :to="localePath(policy.route)" class="footer__legal-link">{{ $t(policy.label) }}</NuxtLink>
+          </li>
+          <li>
+            <button type="button" class="footer__legal-link" @click="mainStore.setCookiePreferencesModal(true)">
               {{ $t('footer.cookies') }}
-            </span>
-          </div>
-        </div>
+            </button>
+          </li>
+        </ul>
       </div>
     </div>
   </footer>
 </template>
-<script>
-  export default {
-    setup() {
-      const mainStore = useMainStore()
-      const localePath = useLocalePath()
-      return { mainStore, localePath }
-    },
-    computed: {
-      facebook() {
-        return this.mainStore.settings && this.mainStore.settings.facebook_link && this.mainStore.settings.facebook_link.url;
-      },
-      facebookMessenger() {
-        return this.mainStore.settings && this.mainStore.settings.facebook_messenger_link && this.mainStore.settings.facebook_messenger_link.url;
-      },
-      store() {
-        return this.mainStore.settings && this.mainStore.settings.store_link && this.mainStore.settings.store_link.url;
-      },
-      instagram() {
-        return this.mainStore.settings && this.mainStore.settings.instagram_link && this.mainStore.settings.instagram_link.url;
-      },
-      linkedin() {
-        return this.mainStore.settings && this.mainStore.settings.linkedin_link && this.mainStore.settings.linkedin_link.url;
-      },
-    },
-    data() {
-      return {
-        date: new Date().getFullYear()
-      }
-    },
-    methods: {
-      openPreferences() {
-        this.mainStore.setCookiePreferencesModal(true);
-      }
-    },
-  }
+
+<script setup lang="ts">
+const linkGroups = [
+  { title: 'footer.discover', routes: ['products', 'creations', 'videos', 'blog'] },
+  { title: 'footer.brand', routes: ['brand', 'artist', 'events', 'contact'] },
+]
+
+const policies = [
+  { route: 'privacy-policy', label: 'footer.policy.privacy' },
+  { route: 'cookie-policy', label: 'footer.policy.cookie' },
+  { route: 'return', label: 'footer.policy.return' },
+]
+
+const mainStore = useMainStore()
+const localePath = useLocalePath()
+const { t, tm, rt } = useI18n()
+const id = useId()
+const year = new Date().getFullYear()
+
+const logo = computed(() => mainStore.settings?.header_logo)
+
+// Same wording as the header menu and the top bar, keyed by route name.
+const labels = computed<Record<string, string>>(() => ({
+  ...Object.fromEntries((tm('nav.links') as { name: string, text: string }[]).map(link => [rt(link.name), rt(link.text)])),
+  contact: t('top.contact.text'),
+}))
+
+const socialLinks = computed(() => {
+  const settings = mainStore.settings
+  return [
+    { label: 'Instagram', trackLabel: 'Instagram', url: settings?.instagram_link?.url },
+    { label: 'Facebook', trackLabel: 'Facebook', url: settings?.facebook_link?.url },
+    { label: 'Messenger', trackLabel: 'Facebook Messenger', url: settings?.facebook_messenger_link?.url },
+    { label: 'LinkedIn', trackLabel: 'LinkedIn', url: settings?.linkedin_link?.url },
+  ].filter(link => link.url)
+})
 </script>
