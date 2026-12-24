@@ -64,76 +64,52 @@
     </div>
   </client-only>
 </template>
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useMainStore } from '~/stores/main'
 
-<script>
-  export default {
-    setup() {
-      const mainStore = useMainStore();
-      const labeteCookieSeen = useCookie('labete_cookie_seen', { maxAge: 365 * 24 * 60 * 60 });
-      const labetePrivacyPerf = useCookie('LABETE_PRIVACY_PERF', { maxAge: 365 * 24 * 60 * 60 });
-      const labetePrivacyPerso = useCookie('LABETE_PRIVACY_PERSO', { maxAge: 365 * 24 * 60 * 60 });
-      // Cookies to clear when revoking consent categories
-      const cookieGa = useCookie('_ga');
-      const cookieGid = useCookie('_gid');
-      const cookieGat = useCookie('_gat');
-      const cookieI18n = useCookie('i18n_redirected');
-      const cookieNewsletter = useCookie('labete_newsletter');
-      const cookieSeen = useCookie('labete_cookie_seen');
-      return {
-        mainStore,
-        labeteCookieSeen,
-        labetePrivacyPerf,
-        labetePrivacyPerso,
-        cookieGa,
-        cookieGid,
-        cookieGat,
-        cookieI18n,
-        cookieNewsletter,
-        cookieSeen,
-      };
-    },
-    data() {
-      return {
-        perfEnabled: !!this.labetePrivacyPerf,
-        persoEnabled: !!this.labetePrivacyPerso,
-      };
-    },
-    methods: {
-      forcePageReload() {
-        window.location.reload();
-      },
-      setCookieCategory(category) {
-        if (category === 'LABETE_PRIVACY_PERF') {
-          if (this.labetePrivacyPerf) {
-            this.labetePrivacyPerf = null;
-            this.deleteCookies(category);
-          } else {
-            this.labetePrivacyPerf = true;
-          }
-        } else if (category === 'LABETE_PRIVACY_PERSO') {
-          if (this.labetePrivacyPerso) {
-            this.labetePrivacyPerso = null;
-            this.deleteCookies(category);
-          } else {
-            this.labetePrivacyPerso = true;
-          }
-        }
-      },
-      save() {
-        this.labeteCookieSeen = true;
-        this.forcePageReload();
-      },
-      deleteCookies(category) {
-        if (category === 'LABETE_PRIVACY_PERF') {
-          this.cookieGa = null;
-          this.cookieGid = null;
-          this.cookieGat = null;
-        } else if (category === 'LABETE_PRIVACY_PERSO') {
-          this.cookieI18n = null;
-          this.cookieNewsletter = null;
-          this.cookieSeen = null;
-        }
-      }
-    },
+const mainStore = useMainStore()
+const labeteCookieSeen = useCookie<boolean | null>('labete_cookie_seen', { maxAge: 365 * 24 * 60 * 60 })
+const labetePrivacyPerf = useCookie<boolean | null>('LABETE_PRIVACY_PERF', { maxAge: 365 * 24 * 60 * 60 })
+const labetePrivacyPerso = useCookie<boolean | null>('LABETE_PRIVACY_PERSO', { maxAge: 365 * 24 * 60 * 60 })
+// Cookies to clear when revoking consent categories
+const cookieGa = useCookie('_ga')
+const cookieGid = useCookie('_gid')
+const cookieGat = useCookie('_gat')
+const cookieI18n = useCookie('i18n_redirected')
+const cookieNewsletter = useCookie('labete_newsletter')
+const cookieSeen = useCookie('labete_cookie_seen')
+
+// The switches start from the cookies, then keep their own state.
+const perfEnabled = ref(!!labetePrivacyPerf.value)
+const persoEnabled = ref(!!labetePrivacyPerso.value)
+
+type Category = 'LABETE_PRIVACY_PERF' | 'LABETE_PRIVACY_PERSO'
+
+const deleteCookies = (category: Category) => {
+  if (category === 'LABETE_PRIVACY_PERF') {
+    cookieGa.value = null
+    cookieGid.value = null
+    cookieGat.value = null
+  } else {
+    cookieI18n.value = null
+    cookieNewsletter.value = null
+    cookieSeen.value = null
   }
+}
+
+const setCookieCategory = (category: Category) => {
+  const consent = category === 'LABETE_PRIVACY_PERF' ? labetePrivacyPerf : labetePrivacyPerso
+  if (consent.value) {
+    consent.value = null
+    deleteCookies(category)
+  } else {
+    consent.value = true
+  }
+}
+
+const save = () => {
+  labeteCookieSeen.value = true
+  window.location.reload()
+}
 </script>

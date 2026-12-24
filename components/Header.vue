@@ -30,7 +30,7 @@
           <NuxtLink :to="localePath('index')" title="La Bete" data-track="" data-track-category="nav" data-track-action="click" data-track-label="Logo">
             <Media
               classes="header__logo"
-              :image="mainStore.settings && mainStore.settings.header_logo"
+              :image="mainStore.settings?.header_logo"
               :lazy="false"
             />
           </NuxtLink>
@@ -61,41 +61,30 @@
     <div v-if="promo" class="promotion">{{promo}}</div>
   </div>
 </template>
-<script>
-  import { focusClicked } from '~/utils/focus'
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useCartStore } from '~/stores/cart'
+import { useMainStore } from '~/stores/main'
+import { focusClicked } from '~/utils/focus'
 
-  export default {
-    setup() {
-      const { locale } = useI18n()
-      const mainStore = useMainStore()
-      const cartStore = useCartStore()
-      const localePath = useLocalePath()
-      const switchLocalePath = useSwitchLocalePath()
-      return { locale, mainStore, cartStore, localePath, switchLocalePath }
-    },
-    computed: {
-      promo() {
-        return this.mainStore.settings && this.mainStore.settings.promo;
-      },
-      nav() {
-        const links = this.$tm('nav.links');
-        if (!Array.isArray(links)) return [];
-        return links.map(link => ({
-          name: this.$rt(link.name),
-          text: this.$rt(link.text),
-          path: this.$rt(link.path),
-        }));
-      },
-    },
-    methods: {
-      openModal() {
-        this.mainStore.setMessageOpened(true);
-      },
-      openCart(event) {
-        // The drawer returns focus to the button, which WebKit does not focus on click.
-        focusClicked(event)
-        this.cartStore.setCartOpened(true)
-      }
-    }
-  }
+const mainStore = useMainStore()
+const cartStore = useCartStore()
+const localePath = useLocalePath()
+const switchLocalePath = useSwitchLocalePath()
+const { tm, rt } = useI18n()
+
+const promo = computed(() => mainStore.settings?.promo)
+
+const nav = computed(() => {
+  // vue-i18n types `tm` as a generic message value, not the array it returns
+  const links = tm('nav.links') as { name: string, text: string }[]
+  if (!Array.isArray(links)) return []
+  return links.map(link => ({ name: rt(link.name), text: rt(link.text) }))
+})
+
+const openCart = (event: MouseEvent) => {
+  // The drawer returns focus to the button, which WebKit does not focus on click.
+  focusClicked(event)
+  cartStore.setCartOpened(true)
+}
 </script>
