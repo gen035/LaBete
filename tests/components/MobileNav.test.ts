@@ -119,6 +119,17 @@ describe('MobileNav', () => {
     expect(dialog.open).toBe(true)
   })
 
+  it('ignores a close event that arrives after the menu has reopened', async () => {
+    const { dialog, open } = await mountNav()
+    await open()
+
+    dialog.dispatchEvent(new Event('close'))
+    await nextTick()
+
+    expect(useMainStore().navOpened).toBe(true)
+    expect(dialog.open).toBe(true)
+  })
+
   it('closes on a link to the current page', async () => {
     const { dialog, open } = await mountNav('fr', '/fr/brand')
     await open()

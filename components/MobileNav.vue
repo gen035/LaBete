@@ -2,9 +2,11 @@
   <dialog
     ref="dialog"
     class="mobile-nav"
+    tabindex="-1"
     :aria-label="$t('header.nav')"
-    @close="close"
-    @click="closeOnLink"
+    @cancel="showRing = true"
+    @close="onClose"
+    @click="onClick"
   >
     <MobileBar class="mobile-nav__bar" in-menu />
     <div class="mobile-nav__body">
@@ -24,7 +26,7 @@
       <div class="mobile-nav__meta">
         <NuxtLink :to="localePath('contact')" class="mobile-nav__contact">
           <i class="fa-regular fa-message mobile-nav__contact-icon" aria-hidden="true"></i>
-          {{ $t('top.contact.text') }}
+          <span class="mobile-nav__label">{{ $t('top.contact.text') }}</span>
         </NuxtLink>
         <div role="group" class="mobile-nav__language" :aria-label="$t('header.language')">
           <NuxtLink
@@ -52,6 +54,7 @@ const languages = [
 ] as const
 
 const mainStore = useMainStore()
+const cartStore = useCartStore()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const { locale, tm, rt } = useI18n()
@@ -62,19 +65,42 @@ const links = computed(() =>
   (tm('nav.links') as { name: string, text: string }[]).map(link => ({ name: rt(link.name), text: rt(link.text) })),
 )
 
-// Also runs when the browser closes the dialog itself (Escape), so the store never stays opened.
+// Where focus goes back to on close, and whether it shows a ring (keyboard users only).
+let opener: HTMLElement | undefined
+let showRing = false
+
 function close() {
   mainStore.setNavOpened(false)
 }
 
-// A link to the current page changes no route, so the click has to close the menu.
-function closeOnLink(event: MouseEvent) {
-  if (event.target instanceof Element && event.target.closest('a')) close()
+function onClick(event: MouseEvent) {
+  const control = event.target instanceof Element ? event.target.closest('a, button') : null
+  if (!control) return
+  showRing = event.detail === 0
+  // A link to the current page changes no route, so the click has to close the menu.
+  if (control.tagName === 'A') close()
+}
+
+// Also runs when the browser closes the dialog itself (Escape), so the store never stays opened.
+function onClose() {
+  // The event is queued: ignore it if the menu has been reopened since.
+  if (dialog.value?.open) return
+  close()
+  const target = cartStore.getCartOpened ? document.getElementById('sidebar-cart') : opener
+  // WebKit keeps the earlier ring state unless the element is blurred first.
+  target?.blur()
+  const options = { focusVisible: showRing, preventScroll: true }
+  target?.focus(options)
 }
 
 watch(() => mainStore.navOpened, (opened) => {
-  if (opened) dialog.value?.showModal()
-  else dialog.value?.close()
+  if (!opened) return dialog.value?.close()
+  opener = document.activeElement as HTMLElement // an HTML page: the Menu button or <body>
+  showRing = opener.matches(':focus-visible')
+  dialog.value?.showModal()
+  dialog.value?.scrollTo(0, 0) // a dialog keeps its scroll position between openings
+  // Focusing a control here would ring it after a tap in WebKit.
+  dialog.value?.focus()
 })
 watch(() => route.fullPath, close)
 

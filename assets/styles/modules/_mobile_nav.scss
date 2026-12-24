@@ -13,6 +13,11 @@
   background-color: $beige;
   color: $dark-grey;
 
+  // Holds focus on opening; its controls keep their own ring.
+  &:focus {
+    outline: none;
+  }
+
   :focus-visible {
     outline: 2px solid $gold-dark;
     outline-offset: 2px;
@@ -48,8 +53,11 @@ html:has(.mobile-nav[open]) {
   border-bottom: 1px solid $border-subtle;
   font-family: $font-serif;
   font-size: $text-xl;
+}
 
-  // Current page marker.
+// Current page marker.
+.mobile-nav__link,
+.mobile-nav__contact {
   &[aria-current='page'] .mobile-nav__label::after {
     display: inline-block;
     width: 6px;
@@ -126,6 +134,11 @@ html:has(.mobile-nav[open]) {
   // Inside the clipped pill.
   &:focus-visible {
     outline-offset: -4px;
+  }
+
+  // $gold-dark is too faint on the dark side.
+  &.is-active:focus-visible {
+    outline-color: $gold;
   }
 }
 

@@ -19,7 +19,6 @@
       v-if="inMenu"
       type="button"
       class="mobile-bar__button mobile-bar__close"
-      autofocus
       @click="mainStore.setNavOpened(false)"
     >
       {{ $t('header.close') }}
@@ -31,7 +30,7 @@
       class="mobile-bar__button mobile-bar__menu"
       aria-haspopup="dialog"
       :aria-expanded="mainStore.navOpened"
-      @click="mainStore.setNavOpened(true)"
+      @click="openMenu"
     >
       {{ $t('header.menu') }}
       <span class="mobile-bar__burger" aria-hidden="true"></span>
@@ -46,6 +45,14 @@ defineProps<{ inMenu?: boolean }>()
 const mainStore = useMainStore()
 const cartStore = useCartStore()
 const localePath = useLocalePath()
+
+// WebKit does not focus a tapped or clicked button, which leaves the dialog nothing to
+// return focus to. A click without a pointer (detail 0) comes from the keyboard.
+function openMenu(event: MouseEvent) {
+  const options = { focusVisible: event.detail === 0 }
+  ;(event.currentTarget as HTMLElement).focus(options) // the listener is on the button
+  mainStore.setNavOpened(true)
+}
 
 // The cart drawer would sit under the modal menu, so the menu closes first.
 function openCart() {
