@@ -2,14 +2,23 @@
   <client-only>
     <template v-if="cartStore.getCartOpened">
       <div
+        ref="drawer"
         class="offcanvas offcanvas-end show cart"
         tabindex="-1"
         id="sidebar-cart"
-        aria-label="Cart"
+        role="dialog"
+        :aria-labelledby="titleId"
         style="visibility: visible"
+        @click.capture="onClick"
       >
+        <div class="cart__header">
+          <h2 :id="titleId" class="cart__title title-h2">{{ $t('cart.title') }}</h2>
+          <button type="button" class="cart__close" @click="close">
+            {{ $t('header.close') }}
+            <i class="fa-solid fa-xmark cart__close-icon" aria-hidden="true"></i>
+          </button>
+        </div>
         <div class="offcanvas-body px-3 py-2 container">
-          <h2 class="cart__title title-h2">{{ $t('cart.title') }}</h2>
           <div v-if="cartStore.getCartProducts?.length > 0" class="cart__items">
             <div v-for="(item, index) in cartStore.getCartProducts" :key="index">
               <div
@@ -91,15 +100,19 @@
           </div>
         </div>
       </div>
-      <div class="offcanvas-backdrop fade show" @click="cartStore.setCartOpened(false)"></div>
+      <div class="offcanvas-backdrop fade show" @click="closeFromBackdrop"></div>
     </template>
   </client-only>
 </template>
 
 <script setup lang="ts">
 import { useCartStore } from '~/stores/cart'
+import { focusWithRing } from '~/utils/focus'
 
 const cartStore = useCartStore()
+const mainStore = useMainStore()
+const titleId = useId()
+const drawer = ref<HTMLElement>()
 const { locale } = useI18n()
 const formatPrice = usePriceFormat()
 const route = useRoute()
@@ -114,15 +127,69 @@ function goTo(item: any) {
   const inStock = item.product?.stock_level > 0
   if (!inStock) { return }
   const pathPrefix = locale.value === 'en' ? `/${locale.value}/products/product/` : '/produits/produit/'
-  router.push(`${pathPrefix}${slug}`)
+  const path = `${pathPrefix}${slug}`
+  // The page already open changes no route, so the watcher below would not close the cart.
+  if (path === route.path) close()
+  router.push(path)
 }
+
+function close() {
+  cartStore.setCartOpened(false)
+}
+
+// Where focus goes back to on close, and whether it shows a ring (keyboard users only).
+let opener: HTMLElement | undefined
+let showRing = false
+
+function onClick(event: MouseEvent) {
+  showRing = event.detail === 0
+}
+
+function closeFromBackdrop() {
+  showRing = false
+  close()
+}
+
+function onKeydown(event: KeyboardEvent) {
+  // With the menu open over the cart, Escape belongs to the menu.
+  if (event.key !== 'Escape' || !cartStore.getCartOpened || mainStore.navOpened) return
+  showRing = true
+  close()
+}
+
+// The opener, or a header control when it can no longer take focus (removed, hidden,
+// disabled, or never focused: WebKit on tap).
+function returnFocus() {
+  const candidates = [opener, ...document.querySelectorAll<HTMLElement>('.mobile-bar__cart, .header__logo-wrapper a')]
+  for (const candidate of candidates) {
+    if (!candidate?.isConnected || candidate === document.body) continue
+    focusWithRing(candidate, showRing)
+    if (document.activeElement === candidate) return
+  }
+}
+
+// Sync: read the ring of the control in use before anything else reacts to the opening.
+watch(() => cartStore.getCartOpened, (opened) => {
+  if (opened) showRing = !!document.activeElement?.matches(':focus-visible')
+}, { flush: 'sync' })
+
+// Post: the drawer is rendered, and a menu that was open has handed focus back.
+watch(() => cartStore.getCartOpened, (opened) => {
+  if (!opened) return returnFocus()
+  opener = document.activeElement as HTMLElement // an HTML page: a control or <body>
+  drawer.value?.focus({ preventScroll: true })
+}, { flush: 'post' })
+
+watch(() => route.fullPath, close)
 
 const isCheckoutDisabled = computed(() => {
   return cartStore.getCartProducts.some((item: any) => item.product && item.product.stock_level <= 0)
 })
 
 onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
   const { checkout: checkoutId } = route.query
   cartStore.initializeCart({ checkoutId: checkoutId as string | undefined })
 })
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>

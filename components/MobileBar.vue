@@ -39,6 +39,8 @@
 </template>
 
 <script setup lang="ts">
+import { focusClicked } from '~/utils/focus'
+
 // The same bar sits in the header and at the top of the menu dialog.
 defineProps<{ inMenu?: boolean }>()
 
@@ -46,16 +48,15 @@ const mainStore = useMainStore()
 const cartStore = useCartStore()
 const localePath = useLocalePath()
 
-// WebKit does not focus a tapped or clicked button, which leaves the dialog nothing to
-// return focus to. A click without a pointer (detail 0) comes from the keyboard.
+// Both buttons take focus first: what they open returns it to them.
 function openMenu(event: MouseEvent) {
-  const options = { focusVisible: event.detail === 0 }
-  ;(event.currentTarget as HTMLElement).focus(options) // the listener is on the button
+  focusClicked(event)
   mainStore.setNavOpened(true)
 }
 
 // The cart drawer would sit under the modal menu, so the menu closes first.
-function openCart() {
+function openCart(event: MouseEvent) {
+  focusClicked(event)
   mainStore.setNavOpened(false)
   cartStore.setCartOpened(true)
 }

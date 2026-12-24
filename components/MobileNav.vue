@@ -48,6 +48,8 @@
 </template>
 
 <script setup lang="ts">
+import { focusWithRing } from '~/utils/focus'
+
 const languages = [
   { code: 'fr', name: 'Français' },
   { code: 'en', name: 'English' },
@@ -86,11 +88,8 @@ function onClose() {
   // The event is queued: ignore it if the menu has been reopened since.
   if (dialog.value?.open) return
   close()
-  const target = cartStore.getCartOpened ? document.getElementById('sidebar-cart') : opener
-  // WebKit keeps the earlier ring state unless the element is blurred first.
-  target?.blur()
-  const options = { focusVisible: showRing, preventScroll: true }
-  target?.focus(options)
+  // An open cart drawer handles its own focus.
+  if (opener && !cartStore.getCartOpened) focusWithRing(opener, showRing)
 }
 
 watch(() => mainStore.navOpened, (opened) => {

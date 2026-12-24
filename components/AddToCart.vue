@@ -9,6 +9,7 @@
 </template>
 <script>
 import { useCartStore } from '~/stores/cart'
+import { focusClicked } from '~/utils/focus'
 export default {
   props: {
     product: {
@@ -26,8 +27,9 @@ export default {
     }
   },
   methods: {
-    async addToCart() {
+    async addToCart(event) {
       if (this.isNonProduction || this.product.stock_status !== 'in_stock') return
+      focusClicked(event) // the cart drawer returns focus here
 
       await this.cartStore.addCartItem({
         product_id: this.product.id,
