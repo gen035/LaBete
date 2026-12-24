@@ -137,4 +137,34 @@ describe('Cart drawer', () => {
 
     expect(document.activeElement).toBe(button)
   })
+
+  it('falls back to a header control when the opener was removed', async () => {
+    const { open, escape } = await mountCart()
+    const header = document.body.appendChild(document.createElement('button'))
+    header.className = 'mobile-bar__cart'
+    const opener = document.body.appendChild(document.createElement('button'))
+    opener.focus()
+    await open()
+    opener.remove()
+
+    await escape()
+
+    expect(document.activeElement).toBe(header)
+  })
+
+  it('asks for a focus ring after Escape but not after a pointer close', async () => {
+    const { root, open, escape } = await mountCart()
+    const button = document.body.appendChild(document.createElement('button'))
+    button.focus()
+    const focus = vi.spyOn(button, 'focus')
+
+    await open()
+    root.querySelector('button.cart__close')!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+    await nextTick()
+    expect(focus).toHaveBeenLastCalledWith({ focusVisible: false, preventScroll: true })
+
+    await open()
+    await escape()
+    expect(focus).toHaveBeenLastCalledWith({ focusVisible: true, preventScroll: true })
+  })
 })
