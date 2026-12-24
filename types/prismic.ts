@@ -35,6 +35,8 @@ export type SeoData = {
   description: RichTextField
 }
 export type SeoDocument = PrismicDocument<SeoData, 'seo'>
+/** A document's data with the SEO document its page fetched for it. */
+export type WithSeo<T> = T & { _seo?: SeoData | null }
 
 export type ButtonData = {
   url: CmsLinkField

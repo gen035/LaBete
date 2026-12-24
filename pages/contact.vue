@@ -87,7 +87,7 @@
 
 <script setup lang="ts">
 import { asText } from '@prismicio/client'
-import type { ContactData, SeoData, SeoDocument } from '~/types/prismic'
+import type { ContactData, SeoDocument, WithSeo } from '~/types/prismic'
 import { contactChannel, type ContactChannel } from '~/utils/contactChannel'
 
 defineI18nRoute({
@@ -106,7 +106,7 @@ const { data: content } = useAsyncData(`contact-${locale.value}`, async () => {
     const docs = await $prismic.client.getAllByType('contact', { lang: `${locale.value}-ca` })
     const [first] = docs
     if (!first) return null
-    const doc: ContactData & { _seo?: SeoData | null } = first.data
+    const doc: WithSeo<ContactData> = first.data
     if (doc.seo?.id) {
       const seoDoc = await $prismic.client.getByID<SeoDocument>(doc.seo.id, { lang: '*' }).catch(() => null)
       doc._seo = seoDoc?.data ?? null

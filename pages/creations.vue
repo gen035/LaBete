@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import { asText, asHTML } from '@prismicio/client'
-import type { CreationsData, SeoData, SeoDocument } from '~/types/prismic'
+import type { CreationsData, SeoDocument, WithSeo } from '~/types/prismic'
 
 defineI18nRoute({
   paths: {
@@ -45,7 +45,7 @@ const { data: content } = useAsyncData(`creations-${locale.value}`, async () => 
     const docs = await $prismic.client.getAllByType('creations', { lang: `${locale.value}-ca` })
     const [first] = docs
     if (!first) return null
-    const doc: CreationsData & { _seo?: SeoData | null } = first.data
+    const doc: WithSeo<CreationsData> = first.data
     if (doc.seo?.id) {
       const seoDoc = await $prismic.client.getByID<SeoDocument>(doc.seo.id, { lang: '*' }).catch(() => null)
       doc._seo = seoDoc?.data ?? null

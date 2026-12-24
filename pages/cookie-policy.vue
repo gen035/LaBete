@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import { asText, asHTML } from '@prismicio/client'
-import type { PageData, SeoData, SeoDocument } from '~/types/prismic'
+import type { PageData, SeoDocument, WithSeo } from '~/types/prismic'
 
 defineI18nRoute({
   paths: {
@@ -34,7 +34,7 @@ const { data: content } = useAsyncData(`cookie-policy-${locale.value}`, async ()
       lang: `${locale.value}-ca`
     })
     if (!doc) return null
-    const contentData: PageData & { _seo?: SeoData | null } = doc.data
+    const contentData: WithSeo<PageData> = doc.data
     if (contentData.seo && contentData.seo.id) {
       const seoDoc = await $prismic.client.getByID<SeoDocument>(contentData.seo.id, { lang: '*' }).catch(() => null)
       contentData._seo = seoDoc ? seoDoc.data : null
