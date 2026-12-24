@@ -36,7 +36,7 @@ const { data: content } = useAsyncData(`privacy-policy-${locale.value}`, async (
     if (!doc) return null
     const contentData: PageData & { _seo?: SeoData | null } = doc.data
     if (contentData.seo && contentData.seo.id) {
-      const seoDoc = await $prismic.client.getByID<SeoDocument>(contentData.seo.id).catch(() => null)
+      const seoDoc = await $prismic.client.getByID<SeoDocument>(contentData.seo.id, { lang: '*' }).catch(() => null)
       contentData._seo = seoDoc ? seoDoc.data : null
     }
     return contentData
@@ -50,7 +50,8 @@ useHead(computed(() => ({
   title: content.value?._seo?.title ? asText(content.value._seo.title) : 'La Bête',
 })))
 
-useSeoMeta(computed(() => ({
-  description: content.value?._seo?.description ? asText(content.value._seo.description) : '',
-})))
+// useSeoMeta needs per-key getters: a single computed() for the whole object emits no tags under unhead 3.
+useSeoMeta({
+  description: () => asText(content.value?._seo?.description) || undefined,
+})
 </script>

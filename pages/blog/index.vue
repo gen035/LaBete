@@ -44,7 +44,7 @@ const { data } = useAsyncData(`blog-index-${locale.value}`, async () => {
     })
 
     const seoId = locale.value === 'en' ? 'Z0E07xMAACQA3yRe' : 'Z0E1IBMAACIA3ySl'
-    const seoDoc = await $prismic.client.getByID<SeoDocument>(seoId).catch(() => null)
+    const seoDoc = await $prismic.client.getByID<SeoDocument>(seoId, { lang: '*' }).catch(() => null)
     const seo = seoDoc?.data ?? null
 
     return { posts: postDocs, seo }

@@ -174,7 +174,8 @@ useHead(computed(() => ({
   title: pageData.value?.seo ? asText(pageData.value.seo.title) : 'La Bête',
 })))
 
-useSeoMeta(computed(() => ({
-  description: pageData.value?.seo ? asText(pageData.value.seo.description) : '',
-})))
+// useSeoMeta needs per-key getters: a single computed() for the whole object emits no tags under unhead 3.
+useSeoMeta({
+  description: () => asText(pageData.value?.seo?.description) || undefined,
+})
 </script>
