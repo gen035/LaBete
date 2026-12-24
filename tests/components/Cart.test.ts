@@ -7,6 +7,7 @@ import { useCartStore } from '~/stores/cart'
 import { useMainStore } from '~/stores/main'
 
 const apps: App[] = []
+let now: number
 const item = {
   id: 'line-1',
   quantity: 1,
@@ -15,6 +16,8 @@ const item = {
 }
 
 beforeEach(() => {
+  now = 1e12
+  vi.spyOn(Date, 'now').mockImplementation(() => now)
   setActivePinia(createPinia())
   const globals = { computed, ref, watch, onMounted, onBeforeUnmount, useId, useRoute, useRouter, useMainStore }
   for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value)
@@ -26,6 +29,7 @@ beforeEach(() => {
 afterEach(() => {
   for (const app of apps.splice(0)) app.unmount()
   document.body.innerHTML = ''
+  vi.restoreAllMocks()
 })
 
 async function mountCart(path = '/contact') {
@@ -49,6 +53,7 @@ async function mountCart(path = '/contact') {
   const open = async () => {
     cart.setCartOpened(true)
     await nextTick()
+    now++ // Vue drops a click made in the same millisecond as the render
   }
   const escape = async () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))

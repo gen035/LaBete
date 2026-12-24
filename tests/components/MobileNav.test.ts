@@ -18,8 +18,11 @@ const settings = {
 
 const apps: App[] = []
 let cart: { getCartProductsCount: number, setCartOpened: (opened: boolean) => void }
+let now: number
 
 beforeEach(() => {
+  now = 1e12
+  vi.spyOn(Date, 'now').mockImplementation(() => now)
   setActivePinia(createPinia())
   useMainStore().setSettings(settings)
   cart = { getCartProductsCount: 0, setCartOpened: vi.fn() }
@@ -32,6 +35,7 @@ beforeEach(() => {
 afterEach(() => {
   for (const app of apps.splice(0)) app.unmount()
   document.body.innerHTML = ''
+  vi.restoreAllMocks()
 })
 
 async function mountNav(locale: 'fr' | 'en' = 'fr', path = `/${locale}/index`) {
@@ -64,6 +68,7 @@ async function mountNav(locale: 'fr' | 'en' = 'fr', path = `/${locale}/index`) {
   const open = async () => {
     useMainStore().setNavOpened(true)
     await nextTick()
+    now++ // Vue drops a click made in the same millisecond as the render
   }
   return { dialog, open, router }
 }
