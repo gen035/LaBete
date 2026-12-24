@@ -15,9 +15,21 @@ export default {
     unavailable: 'Non disponible'
   },
   contact: {
-    phone: 'Téléphone',
-    email: 'Courriel',
-    alt: 'bijoux, cuir, fait a la main'
+    intro: 'Une question sur un bijou, une commande ou une création sur mesure? Johanne vous répond avec plaisir.',
+    actions: {
+      phone: 'Appeler',
+      email: 'Écrire',
+      messenger: 'Ouvrir Messenger',
+      facebook: 'Voir la page',
+      instagram: 'Voir le profil',
+      link: 'Ouvrir'
+    },
+    events: {
+      title: 'Venez essayer les bijoux en personne',
+      text: 'Retrouvez La Bête dans les salons et marchés d’artisans tout au long de l’année.',
+      button: 'Voir nos événements'
+    },
+    alt: 'Femme portant un bracelet et des boucles d’oreilles La Bête, téléphone à la main'
   },
   cookie: {
     text: 'Ce site Web utilise des cookies pour vous garantir la meilleure expérience sur notre site. En continuant à utiliser ce site Web, vous consentez à l\'utilisation de cookies conformément à notre <a href="https://la-bete.com/politique-confidentialite" target="_blank">politique de confidentialité</a>.',
