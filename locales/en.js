@@ -15,9 +15,21 @@ export default {
     unavailable: 'Unavailable'
   },
   contact: {
-    phone: 'Phone',
-    email: 'Email',
-    alt: 'jewelry, leather, hand made'
+    intro: 'A question about a piece of jewelry, an order or a custom creation? We\'re happy to help.',
+    actions: {
+      phone: 'Call',
+      email: 'Send an email',
+      messenger: 'Open Messenger',
+      facebook: 'View page',
+      instagram: 'View profile',
+      link: 'Open'
+    },
+    events: {
+      title: 'Try the jewelry on in person',
+      text: 'Find La Bête at craft shows and markets throughout the year.',
+      button: 'See our events'
+    },
+    alt: 'Woman wearing a La Bête bracelet and earrings, phone in hand'
   },
   cookie: {
     text: 'This website uses cookies to ensure you get the best experience on our site. By continuing to use this website, you consent to the use of cookies in accordance with our <a href="https://la-bete.com/en/privacy-policy">Privacy Policy.</a>',
