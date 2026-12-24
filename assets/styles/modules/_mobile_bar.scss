@@ -1,0 +1,83 @@
+.mobile-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 80px;
+  padding: 0 24px;
+  border-bottom: 1px solid $border-subtle;
+  background-color: $white;
+  color: $dark-grey;
+
+  :focus-visible {
+    outline: 2px solid $gold-dark;
+    outline-offset: 2px;
+  }
+}
+
+.mobile-bar__logo-link {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: auto;
+}
+
+.mobile-bar__logo {
+  width: 100px;
+}
+
+.mobile-bar__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: $text-md;
+  font-weight: 600;
+}
+
+.mobile-bar__cart {
+  position: relative;
+}
+
+.mobile-bar__badge {
+  top: 9px;
+  right: 6px;
+}
+
+.mobile-bar__close-icon {
+  width: 20px;
+  font-size: $text-xl;
+}
+
+// Three lines, the last one shorter.
+.mobile-bar__burger {
+  position: relative;
+  width: 20px;
+  height: 2px;
+  background-color: currentColor;
+
+  &::before,
+  &::after {
+    position: absolute;
+    left: 0;
+    height: 2px;
+    background-color: currentColor;
+    content: '';
+  }
+
+  &::before {
+    top: -6px;
+    width: 100%;
+  }
+
+  &::after {
+    top: 6px;
+    width: 65%;
+  }
+}

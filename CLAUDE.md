@@ -71,7 +71,7 @@ No ESLint or typecheck script is defined.
 - User-facing text goes through `$t()` with entries in both locale files; Prismic-authored copy stays in Prismic.
 - Format prices with `usePriceFormat()`, never by string concatenation.
 - SCSS (enforced by `yarn lint:sass`):
-  - BEM class names: one block per component or page, `block__element--modifier` in kebab-case, `is-*` for state set from JS (e.g. `is-nav-opened` on `<body>`). The partial is named after its block (`.product-card` → `modules/_product_card.scss`); page partials go in `specific/`. Add new partials to `application.scss`.
+  - BEM class names: one block per component or page, `block__element--modifier` in kebab-case, `is-*` for state set from JS (e.g. `.pill.is-active`). The partial is named after its block (`.product-card` → `modules/_product_card.scss`); page partials go in `specific/`. Add new partials to `application.scss`.
   - Shared helper classes used across components keep their names: `content`, `title-h1`, `title-h2`, `button-simple`. Use the shared blocks instead of new copies: `.dialog` (`__panel`, `__panel--split`, `__close`, `__image`, `__content`) for modals, `.price` (`--sale`, `--sold`, `__original`) for prices, `.pill` (`--light`, `is-active`) for rounded filter links/toggles.
   - Use tokens from `config/_settings.scss`, never literals: colours only in `config/` (no hex or named colours elsewhere), breakpoints with `@include media-breakpoint-up(sm|md|lg|xl)` (no raw `min-width`/`max-width`), durations with `$duration-*`, stacking with `$z-*`. Transition the properties that change, never `transition: all`.
   - Sass `@import` deprecation warnings from Bootstrap are silenced intentionally in `nuxt.config.ts`.

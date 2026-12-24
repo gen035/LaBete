@@ -83,7 +83,12 @@ export default {
     }
   },
   header: {
-    cart: 'Cart'
+    cart: 'Cart',
+    menu: 'Menu',
+    close: 'Close',
+    nav: 'Main navigation',
+    language: 'Language',
+    shop: 'Buy My Jewelry'
   },
   home: {
     links: {
@@ -102,14 +107,14 @@ export default {
         path: ''
       },
       {
-        name: 'creations',
-        text: 'Photos',
-        path: 'our-creations'
-      },
-      {
         name: 'products',
         text: 'Buy',
         path: 'products'
+      },
+      {
+        name: 'creations',
+        text: 'Photos',
+        path: 'our-creations'
       },
       {
         name: 'brand',
@@ -144,7 +149,6 @@ export default {
     ]
   },
   newsletter: {
-    title: 'Subscribe to our newsletter',
     placeholder: 'Email',
     submit: 'Subscribe to our newsletter',
     close: 'Close'
@@ -639,6 +643,15 @@ export default {
     }
   },
   footer: {
+    newsletter: {
+      title: 'Stay in touch with La Bête',
+      text: 'Subscribe to our newsletter for exclusive promotions and new arrivals.'
+    },
+    tagline: 'Leather and maple charcoal jewellery, handmade by Johanne Champigny.',
+    discover: 'Discover',
+    brand: 'La Bête',
+    follow: 'Follow us',
+    shipping: 'Free shipping in Canada over 200$',
     cookies: 'Set cookies',
     policy: {
       privacy: 'Privacy Policy',

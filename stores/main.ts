@@ -13,6 +13,7 @@ export const useMainStore = defineStore('main', {
     },
     messageOpened: false,
     message:       [] as any[],
+    navOpened:     false,
     settings:      null as any,
   }),
 
@@ -24,6 +25,7 @@ export const useMainStore = defineStore('main', {
     setError(error: any)                  { this.error = error },
     setMessageOpened(v: boolean)          { this.messageOpened = v },
     setMessage(modal: any)                { this.message = modal },
+    setNavOpened(v: boolean)              { this.navOpened = v },
     setNewsletterOpened(v: boolean)       { this.newsletter.isOpened = v },
     setNewsletterData(modal: any)         { this.newsletter.data = modal },
     setSettings(settings: any)            { this.settings = settings },
