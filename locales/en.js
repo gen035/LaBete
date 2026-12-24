@@ -646,7 +646,7 @@ export default {
     discover: 'Discover',
     brand: 'La Bête',
     follow: 'Follow us',
-    shipping: 'Free shipping in Canada from 200$',
+    shipping: 'Free shipping in Canada over 200$',
     cookies: 'Set cookies',
     policy: {
       privacy: 'Privacy Policy',
