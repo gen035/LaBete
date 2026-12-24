@@ -5,9 +5,9 @@ import type {
   BooleanField,
   Client,
   ClientConfig,
-  ContentRelationshipField,
   DateField,
   EmbedField,
+  FilledContentRelationshipField,
   GroupField,
   ImageField,
   KeyTextField,
@@ -20,10 +20,15 @@ import type {
   TitleField,
 } from '@prismicio/client'
 
-// The client's empty link and relationship have no `url` or `id` property at all, so every read would need
-// a type guard first. These let both be read as possibly missing.
+// The client's empty link has no `url` property at all, so every read would need a type guard first. This
+// lets it be read as possibly missing.
 export type CmsLinkField = LinkField & { url?: string }
-export type CmsRelationshipField<Type extends string> = ContentRelationshipField<Type> & { id?: string }
+
+// Prismic publishes an empty relationship as `{ link_type: 'Document' }`; the client's type only knows 'Any'.
+type EmptyRelationship = { link_type: 'Any' | 'Document'; id?: undefined; data?: undefined }
+export type CmsRelationshipField<Type extends string, Data = unknown> =
+  | FilledContentRelationshipField<Type, string, Data>
+  | EmptyRelationship
 
 export type SeoData = {
   title: TitleField
@@ -52,11 +57,11 @@ export type HomePageBlockData = {
   description: RichTextField
   image: ImageField
   // `data` is never fetched with the link; declared so a resolved button reads the same way
-  button: ContentRelationshipField<'button', string, ButtonData> & { id?: string }
+  button: CmsRelationshipField<'button', ButtonData>
 }
 export type HomePageBlockDocument = PrismicDocument<HomePageBlockData, 'home_page_block'>
 
-/** A block as passed to `Block.vue`: the home page replaces the button link with the button document for its top blocks. */
+/** A block as passed to `Block.vue`: `button` is the link, or the button document the home page puts in its place for top blocks (`null` if that fetch fails). */
 export type ResolvedHomePageBlockData = Omit<HomePageBlockData, 'button'> & {
   button: HomePageBlockData['button'] | ButtonDocument | null
 }

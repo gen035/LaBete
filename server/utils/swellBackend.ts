@@ -17,7 +17,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 // The only check on a product Swell returns: its fields are trusted to match the swell-js type.
-function isProduct(value: unknown): value is Product {
+function isProductObject(value: unknown): value is Product {
   return isRecord(value)
 }
 
@@ -76,7 +76,7 @@ async function backendRequest(
 }
 
 export function normalizeSwellProduct(product: unknown): Product | null {
-  if (!isProduct(product)) return null
+  if (!isProductObject(product)) return null
   return {
     ...product,
     preview_only: product.active === false,

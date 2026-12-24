@@ -1,4 +1,8 @@
-import swell from 'swell-js'
+import type * as SwellApi from 'swell-js'
+// @ts-expect-error swell-js types omit the default export, the only one its ESM build has
+import swellJs from 'swell-js'
+
+const swell: typeof SwellApi = swellJs
 
 export default defineNuxtPlugin(async (nuxtApp) => {
   const config = useRuntimeConfig()

@@ -2,8 +2,17 @@
 // snake_case names. Fields listed here again are the ones Swell also returns as `null`.
 import type { Category as SwellJsCategory, Product as SwellJsProduct } from 'swell-js'
 
-export type Product = Omit<SwellJsProduct, 'bundle' | 'sku'> & {
+// The swell-js types also declare a camelCase twin of each field, which neither API returns
+type SnakeCaseOnly<T> = { [K in keyof T as K extends Lowercase<K & string> ? K : never]: T[K] }
+type SnakeProduct = SnakeCaseOnly<SwellJsProduct>
+type SnakeCategory = SnakeCaseOnly<SwellJsCategory>
+
+// `variants` is left out: the storefront returns a paginated list there, not the declared array
+export type Product = Omit<SnakeProduct, 'bundle' | 'description' | 'sale_price' | 'shipment_dimensions' | 'sku' | 'variants'> & {
   bundle?: boolean | null
+  description?: string | null
+  sale_price?: number | null
+  shipment_dimensions?: SnakeProduct['shipment_dimensions'] | null
   sku?: string | null
   /** Set by the preview server route only: `true` for a draft, which cannot be bought. */
   preview_only?: boolean
@@ -16,9 +25,9 @@ export type ProductListResponse = {
   page_count?: number
 }
 
-export type Category = Omit<SwellJsCategory, 'description' | 'images' | 'meta_description' | 'meta_title' | 'parent_id' | 'top_id'> & {
+export type Category = Omit<SnakeCategory, 'description' | 'images' | 'meta_description' | 'meta_title' | 'parent_id' | 'top_id'> & {
   description?: string | null
-  images?: SwellJsCategory['images'] | null
+  images?: SnakeCategory['images'] | null
   meta_description?: string | null
   meta_title?: string | null
   parent_id?: string | null
