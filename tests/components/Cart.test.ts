@@ -222,8 +222,8 @@ describe('Cart drawer', () => {
     const controls = root.querySelectorAll('.cart__item a, .cart__item button, .cart__item [tabindex]')
 
     expect(controls).toHaveLength(1)
-    expect(controls[0].getAttribute('aria-label')).toBe('cart.unavailable, cart.delete Bijou de test')
-    controls[0].dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(controls[0]!.getAttribute('aria-label')).toBe('cart.unavailable, cart.delete Bijou de test')
+    controls[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     expect(removeItem).toHaveBeenCalledWith('line-1')
   })
 
@@ -243,7 +243,7 @@ describe('Cart drawer', () => {
 
 describe('Cart drawer focus after a removal', () => {
   const controlOf = (root: Element, index: number) =>
-    root.querySelectorAll<HTMLButtonElement>('.cart__items button')[index]
+    root.querySelectorAll<HTMLButtonElement>('.cart__items button')[index]!
   const settle = () => new Promise(resolve => setTimeout(resolve))
 
   async function openWithThree() {

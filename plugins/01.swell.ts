@@ -2,8 +2,7 @@ import swell from 'swell-js'
 
 export default defineNuxtPlugin(async (nuxtApp) => {
   const config = useRuntimeConfig()
-  const i18n = (nuxtApp as any).$i18n
-  const locale = i18n.locale.value || i18n.locale
+  const locale = nuxtApp.$i18n.locale.value
   const storeId = config.public.swellStoreId as string
   const publicKey = config.public.swellPublicKey as string
 

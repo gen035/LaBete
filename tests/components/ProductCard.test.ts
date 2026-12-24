@@ -25,8 +25,7 @@ beforeEach(() => {
 
 async function renderProduct(product: Record<string, unknown>) {
   const app = createSSRApp(ProductCard, { product })
-  app.config.globalProperties.$i18n = { locale: 'en' }
-  app.config.globalProperties.$t = (key: string) => key
+  Object.assign(app.config.globalProperties, { $i18n: { locale: 'en' }, $t: (key: string) => key })
   app.component('AddToCart', AddToCartStub)
   app.component('ClientOnly', ClientOnlyStub)
   return renderToString(app)

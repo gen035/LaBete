@@ -26,7 +26,7 @@ function footerApp(locale: 'fr' | 'en', storeSettings: object | null = settings,
   vi.stubGlobal('useMainStore', () => ({ settings: storeSettings, setCookiePreferencesModal }))
 
   const app = createApp(Footer)
-  app.config.globalProperties.$t = translate
+  Object.assign(app.config.globalProperties, { $t: translate })
   app.component('NuxtLink', (props: { to: string }, { slots }) => h('a', { href: props.to }, slots.default?.()))
   app.component('SocialLinks', SocialLinks)
   app.component('Newsletter', () => h('form'))

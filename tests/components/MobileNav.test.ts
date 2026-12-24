@@ -55,7 +55,7 @@ async function mountNav(locale: 'fr' | 'en' = 'fr', path = `/${locale}/index`) {
 
   const app = createApp(MobileNav)
   app.use(router)
-  app.config.globalProperties.$t = translate
+  Object.assign(app.config.globalProperties, { $t: translate })
   app.component('NuxtLink', RouterLink)
   app.component('MobileBar', MobileBar)
   app.component('SocialLinks', SocialLinks)
