@@ -1,7 +1,7 @@
 <template>
   <div role="dialog" class="dialog newsletter-modal" v-if="mainStore.newsletter.isOpened">
     <div class="dialog__panel dialog__panel--split">
-      <i role="button" :aria-label="$t('newsletter.close')" class="far fa-times-circle dialog__close" @click="close"></i>
+      <button type="button" :aria-label="$t('newsletter.close')" class="far fa-times-circle dialog__close" @click="dismiss"></button>
       <div class="dialog__image" v-bind:style="{ 'background-image': 'url(' + mainStore.newsletter.data?.image?.url +')' }"></div>
       <div class="dialog__content">
         <h1>{{ mainStore.newsletter.data?.title }}</h1>
@@ -11,36 +11,22 @@
     </div>
   </div>
 </template>
-<script>
-  export default {
-    setup() {
-      const mainStore = useMainStore();
-      const labeteNewsletter = useCookie('labete_newsletter', { maxAge: 1 * 24 * 60 * 60 });
-      return { mainStore, labeteNewsletter };
-    },
-    created() {
-      this.resetTimeout();
-    },
-    beforeUnmount() {
-      clearTimeout(this.timeoutId);
-    },
-    methods: {
-      close() {
-        this.mainStore.setNewsletterOpened(false);
-        this.labeteNewsletter = true;
-      },
-      resetTimeout() {
-        clearTimeout(this.timeoutId);
 
-        this.timeoutId = setTimeout(() => {
-          const hasNewsletterCookie = !!this.labeteNewsletter;
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, watch } from 'vue'
 
-          if (!hasNewsletterCookie) {
-            this.mainStore.setNewsletterOpened(true);
-          }
-          this.resetTimeout();
-        }, 10000);
-      },
-    },
-  }
+const mainStore = useMainStore()
+const { recorded, isRecorded, dismiss } = useNewsletterPrompt()
+let timeoutId: ReturnType<typeof setTimeout> | undefined
+
+// Browser only: nothing would clear a timer started during server rendering.
+onMounted(() => {
+  if (isRecorded()) return
+  timeoutId = setTimeout(() => {
+    // Another tab may have set the cookie in the meantime.
+    if (!isRecorded()) mainStore.setNewsletterOpened(true)
+  }, 10000)
+})
+watch(recorded, () => clearTimeout(timeoutId))
+onBeforeUnmount(() => clearTimeout(timeoutId))
 </script>

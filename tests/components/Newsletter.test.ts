@@ -1,11 +1,18 @@
 import { createSSRApp, h, ref, useId } from 'vue'
 import { renderToString } from '@vue/server-renderer'
+import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import Newsletter from '~/components/Newsletter.vue'
+import { useNewsletterPrompt } from '~/composables/useNewsletterPrompt'
+import { useMainStore } from '~/stores/main'
 
 async function renderForms(locale: string, count = 1) {
   vi.stubGlobal('useI18n', () => ({ locale: ref(locale) }))
   vi.stubGlobal('useId', useId)
+  setActivePinia(createPinia())
+  vi.stubGlobal('useMainStore', useMainStore)
+  vi.stubGlobal('useState', (_key: string, init: () => unknown) => ref(init()))
+  vi.stubGlobal('useNewsletterPrompt', useNewsletterPrompt)
 
   const app = createSSRApp({ render: () => Array.from({ length: count }, () => h(Newsletter)) })
   app.config.globalProperties.$t = (key: string) => key
