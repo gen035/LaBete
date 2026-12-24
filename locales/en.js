@@ -15,7 +15,7 @@ export default {
     unavailable: 'Unavailable'
   },
   contact: {
-    intro: 'A question about a piece of jewelry, an order or a custom creation? Johanne is happy to help.',
+    intro: 'A question about a piece of jewelry, an order or a custom creation? We\'re happy to help.',
     actions: {
       phone: 'Call',
       email: 'Send an email',

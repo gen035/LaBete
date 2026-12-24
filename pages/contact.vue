@@ -45,8 +45,13 @@
                       :width="content.image_mobile.dimensions?.width"
                       :height="content.image_mobile.dimensions?.height"
                     />
+                    <!--
+                      Keep loading="lazy" before :src: on in-site navigation Vue sets src before the img is in
+                      picture, and WebKit would download the portrait as well as the landscape source.
+                    -->
                     <img
                       class="contact__photo"
+                      loading="lazy"
                       :src="content.image.url"
                       :alt="content.image.alt || $t('contact.alt')"
                       :width="content.image.dimensions?.width"

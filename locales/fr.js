@@ -15,7 +15,7 @@ export default {
     unavailable: 'Non disponible'
   },
   contact: {
-    intro: 'Une question sur un bijou, une commande ou une création sur mesure? Johanne vous répond avec plaisir.',
+    intro: 'Une question sur un bijou, une commande ou une création sur mesure? On vous répond avec plaisir.',
     actions: {
       phone: 'Appeler',
       email: 'Écrire',
