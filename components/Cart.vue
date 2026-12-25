@@ -88,7 +88,7 @@
           </div>
           <div class="row">
             <div class="col-6">{{ $t('cart.subtotal') }}</div>
-            <div class="col-6 text-right">{{ formatPrice(cartStore.getCart?.grand_total || 0) }}</div>
+            <div class="col-6 text-right">{{ formatPrice(cartStore.getCart?.sub_total || 0) }}</div>
           </div>
           <div class="row">
             <div class="col-6">{{ $t('cart.shipping') }}</div>

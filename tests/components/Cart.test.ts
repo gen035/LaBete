@@ -15,6 +15,7 @@ const line = (id: string, stock = 3, name = 'Bijou de test') => ({
   product: { name, slug: 'bague', stock_level: stock, images: [{ file: { url: '/x.jpg' } }] },
 })
 let items: ReturnType<typeof line>[]
+let totals: Record<string, number>
 const removeItem = vi.fn()
 
 beforeEach(() => {
@@ -22,13 +23,14 @@ beforeEach(() => {
   vi.spyOn(Date, 'now').mockImplementation(() => now)
   setActivePinia(createPinia())
   items = [line('line-1')]
+  totals = {}
   removeItem.mockReset().mockImplementation(async (id: string) => ({ items: items = items.filter(item => item.id !== id) }))
   const globals = { computed, ref, watch, nextTick, onMounted, onBeforeUnmount, useId, useRoute, useMainStore }
   for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value)
   vi.stubGlobal('useI18n', () => ({ t: (key: string) => key }))
   vi.stubGlobal('useLocalePath', () => (to: { params: { slug: string } }) => `/produits/produit/${to.params.slug}`)
   vi.stubGlobal('usePriceFormat', () => String)
-  vi.stubGlobal('useNuxtApp', () => ({ $swell: { cart: { get: async () => ({ items }), removeItem } } }))
+  vi.stubGlobal('useNuxtApp', () => ({ $swell: { cart: { get: async () => ({ items, ...totals }), removeItem } } }))
 })
 
 afterEach(() => {
@@ -235,6 +237,18 @@ describe('Cart drawer', () => {
     expect(controls[0]!.getAttribute('aria-label')).toBe('cart.unavailable, cart.delete Bijou de test')
     controls[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     expect(removeItem).toHaveBeenCalledWith('line-1')
+  })
+
+  it('keeps the taxes and shipping of a visit to checkout out of the subtotal', async () => {
+    totals = { sub_total: 125, discount_total: 0, tax_total: 18.7188, shipment_total: 5, grand_total: 148.72 }
+    const { root, open } = await mountCart()
+    await new Promise(resolve => setTimeout(resolve))
+    await open()
+
+    const row = [...root.querySelectorAll('.cart__footer .row')]
+      .find(row => row.firstElementChild?.textContent === 'cart.subtotal')!
+
+    expect(row.lastElementChild!.textContent).toBe('125')
   })
 
   it.each([['an available', 3, false], ['an unavailable', 0, true]])('disables checkout or not with %s product', async (_kind, stock, disabled) => {
