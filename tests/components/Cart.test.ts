@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, ref, useId, watch, type App } from 'vue'
 import { createMemoryHistory, createRouter, RouterLink, useRoute } from 'vue-router'
 import Cart from '~/components/Cart.vue'
+import Notification from '~/components/Notification.vue'
 import { useCartStore } from '~/stores/cart'
 import { useMainStore } from '~/stores/main'
 
@@ -10,13 +11,17 @@ const apps: App[] = []
 let now: number
 const line = (id: string, stock = 3, name = 'Bijou de test') => ({
   id,
+  product_id: `product-${id}`,
   quantity: 1,
   price: 45,
+  price_total: 45,
+  discount_total: 0,
   product: { name, slug: 'bague', stock_level: stock, images: [{ file: { url: '/x.jpg' } }] },
 })
 let items: ReturnType<typeof line>[]
 let totals: Record<string, number>
 const removeItem = vi.fn()
+const listProducts = vi.fn()
 
 beforeEach(() => {
   now = 1e12
@@ -25,12 +30,16 @@ beforeEach(() => {
   items = [line('line-1')]
   totals = {}
   removeItem.mockReset().mockImplementation(async (id: string) => ({ items: items = items.filter(item => item.id !== id) }))
+  listProducts.mockReset().mockResolvedValue({ results: [] })
   const globals = { computed, ref, watch, nextTick, onMounted, onBeforeUnmount, useId, useRoute, useMainStore }
   for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value)
   vi.stubGlobal('useI18n', () => ({ t: (key: string) => key }))
   vi.stubGlobal('useLocalePath', () => (to: { params: { slug: string } }) => `/produits/produit/${to.params.slug}`)
   vi.stubGlobal('usePriceFormat', () => String)
-  vi.stubGlobal('useNuxtApp', () => ({ $swell: { cart: { get: async () => ({ items, ...totals }), removeItem } } }))
+  vi.stubGlobal('useRuntimeConfig', () => ({ public: { swellPreview: false } }))
+  vi.stubGlobal('useNuxtApp', () => ({
+    $swell: { cart: { get: async () => ({ items, ...totals }), removeItem }, products: { list: listProducts } },
+  }))
 })
 
 afterEach(() => {
@@ -51,7 +60,6 @@ async function mountCart(path = '/contact') {
   app.use(router)
   app.config.globalProperties.$t = (key: string) => key
   app.component('ClientOnly', (_props, { slots }) => slots.default?.())
-  app.component('CustomButton', (_props, { attrs }) => h('button', { disabled: attrs.disabled }))
   app.component('NuxtLink', RouterLink)
   const root = document.body.appendChild(document.createElement('div'))
   app.mount(root)
@@ -63,11 +71,18 @@ async function mountCart(path = '/contact') {
     await nextTick()
     now++ // Vue drops a click made in the same millisecond as the render
   }
-  const escape = async () => {
+  const dialog = () => root.querySelector('dialog')!
+  const pressEscape = async () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await nextTick()
   }
-  return { app, root, router, cart, open, escape }
+  // What the browser does with Escape on a modal dialog, which happy-dom leaves out
+  const escape = async () => {
+    dialog().dispatchEvent(new Event('cancel', { cancelable: true }))
+    dialog().close()
+    await nextTick()
+  }
+  return { app, root, router, cart, dialog, open, escape, pressEscape }
 }
 
 describe('Cart drawer', () => {
@@ -90,31 +105,31 @@ describe('Cart drawer', () => {
   })
 
   it('leaves Escape to the menu when the menu is open over it', async () => {
-    const { cart, open, escape } = await mountCart()
+    const { cart, open, pressEscape } = await mountCart()
     await open()
     useMainStore().setNavOpened(true)
 
-    await escape()
+    await pressEscape()
 
     expect(cart.getCartOpened).toBe(true)
   })
 
   it('does nothing on Escape when it is closed', async () => {
-    const { cart, escape } = await mountCart()
+    const { cart, pressEscape } = await mountCart()
     const setCartOpened = vi.spyOn(cart, 'setCartOpened')
 
-    await escape()
+    await pressEscape()
 
     expect(setCartOpened).not.toHaveBeenCalled()
   })
 
   it('stops listening for Escape once unmounted', async () => {
-    const { app, cart, escape } = await mountCart()
+    const { app, cart, pressEscape } = await mountCart()
     apps.splice(apps.indexOf(app), 1)
     app.unmount()
     cart.setCartOpened(true)
 
-    await escape()
+    await pressEscape()
 
     expect(cart.getCartOpened).toBe(true)
   })
@@ -133,7 +148,7 @@ describe('Cart drawer', () => {
     const { root, router, cart, open } = await mountCart(path)
     await open()
 
-    root.querySelector<HTMLElement>('.cart__item-link')!.click()
+    root.querySelector<HTMLElement>('.cart-line__link')!.click()
     await vi.waitFor(() => expect(cart.getCartOpened).toBe(false))
 
     expect(router.currentRoute.value.path).toBe('/produits/produit/bague')
@@ -198,8 +213,8 @@ describe('Cart drawer', () => {
     const { root, open } = await mountCart()
     await open()
 
-    expect(root.querySelector('.cart__unavailable')).toBeNull()
-    expect(root.querySelector('.cart__item-link')).not.toBeNull()
+    expect(root.querySelector('.cart-line__unavailable')).toBeNull()
+    expect(root.querySelector('.cart-line__link')).not.toBeNull()
   })
 
   it('links a product under its full name', async () => {
@@ -207,11 +222,11 @@ describe('Cart drawer', () => {
     const { root, open } = await mountCart()
     await open()
 
-    const link = root.querySelector('.cart__item a')!
+    const link = root.querySelector('.cart-line a')!
 
     expect(link.getAttribute('href')).toBe('/produits/produit/bague')
-    expect(link.getAttribute('aria-label')).toBe('Boucles d’oreilles en cuir perforé')
-    expect(root.querySelector('button.cart__item-delete')!.getAttribute('aria-label'))
+    expect(link.textContent).toBe('Boucles d’oreilles en cuir perforé')
+    expect(root.querySelector('button.cart-line__remove')!.getAttribute('aria-label'))
       .toBe('cart.delete Boucles d’oreilles en cuir perforé')
   })
 
@@ -221,7 +236,7 @@ describe('Cart drawer', () => {
     // happy-dom would follow the link itself
     root.addEventListener('click', event => event.preventDefault())
 
-    root.querySelector('.cart__item-link')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }))
+    root.querySelector('.cart-line__link')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }))
 
     expect(cart.getCartOpened).toBe(true)
   })
@@ -231,7 +246,7 @@ describe('Cart drawer', () => {
     const { root, open } = await mountCart()
     await open()
 
-    const controls = root.querySelectorAll('.cart__item a, .cart__item button, .cart__item [tabindex]')
+    const controls = root.querySelectorAll('.cart-line a, .cart-line button, .cart-line [tabindex]')
 
     expect(controls).toHaveLength(1)
     expect(controls[0]!.getAttribute('aria-label')).toBe('cart.unavailable, cart.delete Bijou de test')
@@ -245,7 +260,7 @@ describe('Cart drawer', () => {
     await new Promise(resolve => setTimeout(resolve))
     await open()
 
-    const row = [...root.querySelectorAll('.cart__footer .row')]
+    const row = [...root.querySelectorAll('.cart__row')]
       .find(row => row.firstElementChild?.textContent === 'cart.subtotal')!
 
     expect(row.lastElementChild!.textContent).toBe('125')
@@ -264,7 +279,7 @@ describe('Cart drawer', () => {
     items = [line('line-1', stock)]
     const { root, open } = await mountCart()
     await open()
-    const control = root.querySelector('.cart__item button')!
+    const control = root.querySelector('.cart-line button')!
     // A keydown that is not prevented activates the button.
     const press = (repeat: boolean) =>
       control.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat, bubbles: true, cancelable: true }))
@@ -351,5 +366,194 @@ describe('Cart drawer focus after a removal', () => {
     await settle()
 
     expect(document.activeElement).toBe(opener)
+  })
+})
+
+describe('Cart drawer states', () => {
+  const settle = () => new Promise(resolve => setTimeout(resolve))
+
+  async function openCart() {
+    const mounted = await mountCart()
+    await settle()
+    await mounted.open()
+    return mounted
+  }
+
+  const text = (root: Element, selector: string) => root.querySelector(selector)?.textContent?.trim()
+  const rows = (root: Element) =>
+    [...root.querySelectorAll('.cart__row')].map(row => [row.querySelector('dt')!.textContent, row.querySelector('dd')!.textContent])
+
+  it.each([
+    [155, 'cart.freeShippingLeft', 'cart.shipping_amount', '77.5%'],
+    [225, 'cart.freeShipping', 'cart.shipping_free', '100%'],
+  ])('tells where a %s $ cart stands on free shipping', async (amount, message, shipping, width) => {
+    totals = { sub_total: amount }
+    const { root } = await openCart()
+
+    expect(text(root, '.cart__shipping-text')).toBe(message)
+    expect(rows(root)).toContainEqual(['cart.shipping', shipping])
+    expect(root.querySelector<HTMLElement>('.cart__progress-fill')!.style.width).toBe(width)
+  })
+
+  it('shows a discount in its own row and on its line', async () => {
+    items = [{ ...line('line-1'), quantity: 2, price_total: 90, discount_total: 10 }]
+    totals = { sub_total: 90, discount_total: 10 }
+    const { root } = await openCart()
+
+    expect(rows(root)).toContainEqual(['cart.promo', '-10'])
+    expect(rows(root)).toContainEqual(['cart.total', '80'])
+    expect(text(root, '.cart-line__price s')).toBe('90')
+    expect(root.querySelector('.cart-line__price')!.lastChild!.textContent!.trim()).toBe('80')
+  })
+
+  it('has no promotion row or struck price without a discount', async () => {
+    totals = { sub_total: 45 }
+    const { root } = await openCart()
+
+    expect(rows(root).map(([label]) => label)).not.toContain('cart.promo')
+    expect(root.querySelector('s')).toBeNull()
+  })
+
+  it('offers only to keep shopping when empty', async () => {
+    items = []
+    const { root, cart } = await openCart()
+
+    expect(text(root, '.cart__empty')).toBe('cart.empty')
+    expect(root.querySelector('.cart__shipping, .cart__totals, .cart__checkout')).toBeNull()
+
+    root.querySelector<HTMLButtonElement>('.cart__continue')!.click()
+    expect(cart.getCartOpened).toBe(false)
+  })
+
+  it('says why checkout is blocked by an unavailable line', async () => {
+    items = [line('line-1', 0)]
+    const { root } = await openCart()
+
+    const checkout = root.querySelector('.cart__checkout')!
+
+    expect(text(root, '.cart-line__unavailable')).toBe('cart.unavailable')
+    expect(root.querySelector(`[id="${checkout.getAttribute('aria-describedby')}"]`)?.textContent).toBe('cart.unavailable_checkout')
+  })
+
+  it('opens the checkout page in the same tab', async () => {
+    totals = { checkout_url: 'https://checkout.invalid/1' } as unknown as Record<string, number>
+    const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null)
+    const { root } = await openCart()
+
+    root.querySelector<HTMLButtonElement>('.cart__checkout')!.click()
+
+    expect(openWindow).toHaveBeenCalledWith('https://checkout.invalid/1', '_self')
+  })
+
+  it('closes on a press on the backdrop, not inside the panel or after a drag out of it', async () => {
+    const { root, cart, dialog } = await openCart()
+    const press = (down: Element, up: Element) => {
+      down.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+      up.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+    }
+    const panel = root.querySelector('.cart__panel')!
+
+    press(panel, panel)
+    press(panel, dialog())
+    expect(cart.getCartOpened).toBe(true)
+
+    press(dialog(), dialog())
+    expect(cart.getCartOpened).toBe(false)
+  })
+})
+
+describe('Cart drawer one-of-a-kind badge', () => {
+  const settle = () => new Promise(resolve => setTimeout(resolve))
+  // The preview route ignores the tag filter, so untagged products come back too
+  const results = [{ id: 'product-a', tags: ['unique'] }, { id: 'product-b', tags: ['cuir'] }]
+
+  async function openCart() {
+    items = [line('a'), line('b')]
+    const mounted = await mountCart()
+    await settle()
+    const open = async () => {
+      await mounted.open()
+      await settle()
+    }
+    const reopen = async () => {
+      await mounted.escape()
+      await open()
+    }
+    await open()
+    const badges = () => [...mounted.root.querySelectorAll('.cart-line')].map(row => !!row.querySelector('.cart-line__badge'))
+    return { reopen, badges }
+  }
+
+  it('marks only the tagged product, from one request', async () => {
+    listProducts.mockResolvedValue({ results })
+    const { badges, reopen } = await openCart()
+    await reopen()
+
+    expect(badges()).toEqual([true, false])
+    expect(listProducts).toHaveBeenCalledTimes(1)
+  })
+
+  it('asks nothing while the open drawer has no line', async () => {
+    items = []
+    const { open } = await mountCart()
+    await settle()
+    await open()
+
+    expect(listProducts).not.toHaveBeenCalled()
+  })
+
+  it('shows no badge after a failed request and asks again on the next opening', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    listProducts.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ results })
+    const { badges, reopen } = await openCart()
+
+    expect(badges()).toEqual([false, false])
+    expect(log).toHaveBeenCalled()
+
+    await reopen()
+    expect(badges()).toEqual([true, false])
+  })
+})
+
+describe('Cart drawer message', () => {
+  const settle = () => new Promise(resolve => setTimeout(resolve))
+  const alerts = () => [...document.querySelectorAll('[role="alert"]')]
+
+  it('is inside the drawer while it is open, and outside once it is closed, never twice', async () => {
+    const layout = createApp(Notification)
+    layout.config.globalProperties.$t = (key: string) => key
+    const { dialog, cart, open, escape } = await mountCart()
+    layout.mount(document.body.appendChild(document.createElement('div')))
+    apps.push(layout)
+    await settle()
+    await open()
+
+    cart.notifyError('cart.addFailed')
+    await nextTick()
+    expect(alerts()).toHaveLength(1)
+    expect(dialog().contains(alerts()[0]!)).toBe(true)
+
+    await escape()
+    expect(alerts()).toHaveLength(1)
+    expect(dialog().contains(alerts()[0]!)).toBe(false)
+  })
+
+  it('keeps the line and its button, disabled meanwhile, when a removal fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    let fail!: (error: Error) => void
+    removeItem.mockImplementation(() => new Promise((_resolve, reject) => { fail = reject }))
+    const { root, dialog, open } = await mountCart()
+    await settle()
+    await open()
+    const button = root.querySelector<HTMLButtonElement>('.cart-line__remove')!
+
+    button.click()
+    await nextTick()
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+
+    fail(new Error('offline'))
+    await settle()
+    expect(button.hasAttribute('aria-disabled')).toBe(false)
+    expect(dialog().querySelector('[role="alert"]')!.textContent).toContain('cart.removeFailed')
   })
 })

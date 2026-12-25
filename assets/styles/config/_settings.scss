@@ -25,6 +25,7 @@ $border-light: #cccccc;
 $border-subtle: rgba($black, .12); // hairlines on beige (previous events)
 $color-alert: #f00; // sold / sale labels, cart count badge
 $color-error: #da1616;
+$color-success: #2e6b3b; // free shipping
 $pulse-red: rgb(255, 82, 82);
 $overlay-bg: rgba($black, .8);
 
@@ -78,4 +79,3 @@ $z-newsletter: 998; // newsletter modal: above the page, below the cookie banner
 $z-cookie: 999; // cookie banner and cookie preferences
 $z-notification: 999;
 $z-page-loader: 1000;
-$z-cart-notification: 1046; // the message while the cart drawer is open: above Bootstrap's offcanvas (1045)

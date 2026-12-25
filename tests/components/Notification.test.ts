@@ -14,8 +14,9 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-async function mountMessage(open: boolean) {
-  const app = createApp(Notification)
+// The layout's message by default; the drawer renders its own copy while it is open.
+async function mountMessage(open: boolean, inCart = open) {
+  const app = createApp(Notification, { inCart })
   app.config.globalProperties.$t = (key: string) => key
   const root = document.body.appendChild(document.createElement('div'))
   app.mount(root)
@@ -24,7 +25,7 @@ async function mountMessage(open: boolean) {
   cart.setCartOpened(open)
   cart.notifyError('cart.addFailed')
   await nextTick()
-  return { cart, root, message: root.querySelector('.notification')!, close: root.querySelector<HTMLButtonElement>('.btn-close')! }
+  return { cart, root, close: root.querySelector<HTMLButtonElement>('.btn-close')! }
 }
 
 const control = (attributes: Record<string, string>) => {
@@ -39,9 +40,12 @@ describe('Notification', () => {
     expect(close.getAttribute('aria-label')).toBe('header.close')
   })
 
-  it.each([true, false])('stacks over the cart only while the drawer is open (%s)', async (open) => {
-    const { message } = await mountMessage(open)
-    expect(message.classList.contains('is-over-cart')).toBe(open)
+  it.each([true, false])('is rendered by the drawer only while the drawer is open (%s)', async (open) => {
+    const inDrawer = await mountMessage(open, true)
+    const outside = await mountMessage(open, false)
+
+    expect(!!inDrawer.root.querySelector('[role="alert"]')).toBe(open)
+    expect(!!outside.root.querySelector('[role="alert"]')).toBe(!open)
   })
 
   it('closes without closing the drawer, and gives focus back where it came from', async () => {

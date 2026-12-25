@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" :class="['notification', { 'is-over-cart': cartStore.getCartOpened }]" @focusin="onFocusin">
+  <div ref="root" :class="['notification', { 'notification--in-cart': inCart }]" @focusin="onFocusin">
     <div v-if="show" :class="`alert alert-${type} alert-dismissible fade show`" role="alert">
       {{$t(`${text}`)}}
       <!-- A pointer must leave focus where it is, in the cart drawer for one. -->
@@ -12,11 +12,15 @@ import { computed, ref } from 'vue'
 import { useCartStore, type CartNotification } from '~/stores/cart'
 import { focusWithRing } from '~/utils/focus'
 
+// The open cart drawer is a modal dialog, which hides the rest of the page: it renders its
+// own copy, and only one of the two shows the message.
+const props = defineProps<{ inCart?: boolean }>()
+
 const cartStore = useCartStore()
 // The store starts with `{}` and `clear` sets `null`, so every read allows for both.
 const notification = computed<CartNotification | null>(() => cartStore.getNotification)
 
-const show = computed(() => notification.value?.show)
+const show = computed(() => notification.value?.show && cartStore.getCartOpened === !!props.inCart)
 const type = computed(() => notification.value?.type || 'success')
 const dismissible = computed(() => notification.value?.dismissible)
 const text = computed(() => notification.value?.text)
