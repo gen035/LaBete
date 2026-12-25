@@ -191,6 +191,7 @@ describe('Cart drawer', () => {
   })
 
   it.each([null, undefined])('does not call a line with a %s stock level unavailable', async (level) => {
+    // Swell answers `null` for a level, which the helper's inferred type rules out
     items = [{ ...line('line-1'), product: { ...line('line-1').product, stock_level: level as unknown as number } }]
     const { root, open } = await mountCart()
     await open()
