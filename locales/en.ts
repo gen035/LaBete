@@ -16,7 +16,7 @@ export default {
     items: '(1 item) | ({count} items)',
     origin: 'Handmade in Québec',
     qty: 'Qty: {count}',
-    promo: 'Rebate',
+    promo: 'Discount',
     shipping: 'Shipping',
     shipping_amount: 'Calculated at checkout',
     shipping_free: 'Free within Canada',
