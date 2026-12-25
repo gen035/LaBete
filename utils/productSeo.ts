@@ -1,4 +1,5 @@
 import { decodeHTML } from 'entities'
+import { isInStock } from '~/utils/stock'
 import { withSwellImageWidth } from '~/utils/swellImage'
 
 type SeoProduct = {
@@ -9,7 +10,8 @@ type SeoProduct = {
   sku?: string | null
   price?: number
   currency?: string | null
-  stock_level?: number
+  stock_level?: number | null
+  stock_status?: string | null
   images?: Array<{ file?: { url?: string } | null }> | null
 }
 
@@ -50,7 +52,7 @@ export function productJsonLd(product: SeoProduct, url: string) {
       url,
       price: product.price,
       priceCurrency: product.currency || 'CAD',
-      availability: (product.stock_level ?? 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      availability: isInStock(product) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     },
   }
 }

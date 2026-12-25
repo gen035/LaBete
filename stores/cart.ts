@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { Cart, CartItem } from '~/types/swell'
+import type { Cart, CartAnswer, CartItem } from '~/types/swell'
 
 export type CartNotification = {
   show?: boolean
@@ -28,39 +28,47 @@ export const useCartStore = defineStore('cart', {
   actions: {
     setCart(cart: Cart | null)                  { this.cart = cart },
     setCartError(error: unknown)                { this.error = error },
-    setCartOpened(v: boolean)                   { this.isOpened = v },
+    setCartOpened(v: boolean) {
+      this.isOpened = v
+      // A failed removal is about the drawer's content, so it goes with the drawer
+      if (!v && this.notification?.text === 'cart.removeFailed') this.notification = null
+    },
     setCartUpdating(v: boolean)                 { this.isUpdating = v },
     setCartUpdatingId(id: string | null)        { this.isUpdatingId = id },
     setNotification(n: CartNotification | null) { this.notification = n },
+    notifyError(text: string)                   { this.setNotification({ show: true, type: 'danger', dismissible: true, text }) },
 
     async addCartItem(item: CartAddition) {
       if (item.preview_only === true) {
-        this.setNotification({ show: true, type: 'danger', dismissible: true, text: 'cart.unavailable' })
+        this.notifyError('cart.unavailable')
         return
       }
 
       const { $swell } = useNuxtApp()
       if (this.isUpdating) return
       if (this.cart?.items?.some(ci => ci.product_id === item.product_id)) {
-        this.setNotification({ show: true, type: 'danger', dismissible: true, text: 'cart.already' })
+        this.notifyError('cart.already')
         return
       }
 
+      this.setNotification(null)
       this.setCartUpdating(true)
       this.setCartUpdatingId(item.product_id ?? null)
 
       try {
         const { preview_only: _previewOnly, ...cartItem } = item
-        // swell-js types omit `errors`, answered for a refused addition, and leave a line's `id` optional
-        const cart = await $swell.cart.addItem(cartItem) as Cart & { errors?: unknown }
-        if (cart.errors) {
-          this.setCartError(cart.errors)
+        // swell-js types omit `errors` and leave a cart line's `id`, `price` and `quantity` optional
+        const answer = await $swell.cart.addItem(cartItem) as CartAnswer | null
+        if (!answer || answer.errors) {
+          this.setCartError(answer?.errors ?? null)
+          this.notifyError('cart.addFailed')
         } else {
-          this.setCart(cart)
+          this.setCart(answer)
           this.setCartOpened(true)
         }
       } catch (err) {
         console.error('addCartItem error', err)
+        this.notifyError('cart.addFailed')
       }
 
       this.setCartUpdating(false)
@@ -69,13 +77,20 @@ export const useCartStore = defineStore('cart', {
     async removeCartItem(item: Pick<CartItem, 'id'>) {
       const { $swell } = useNuxtApp()
       if (this.isUpdating) return
+      this.setNotification(null)
       this.setCartUpdating(true)
       try {
-        // swell-js types leave a cart line's `id`, `price` and `quantity` optional
-        const cart = await $swell.cart.removeItem(item.id) as Cart
-        this.setCart(cart)
+        // swell-js types omit `errors` and leave a cart line's `id`, `price` and `quantity` optional
+        const answer = await $swell.cart.removeItem(item.id) as CartAnswer | null
+        if (answer?.errors) {
+          this.setCartError(answer.errors)
+          this.notifyError('cart.removeFailed')
+        } else {
+          this.setCart(answer)
+        }
       } catch (err) {
-        console.error(err)
+        console.error('removeCartItem error', err)
+        this.notifyError('cart.removeFailed')
       }
       this.setCartUpdating(false)
     },
@@ -83,11 +98,17 @@ export const useCartStore = defineStore('cart', {
     async initializeCart({ checkoutId }: { checkoutId?: string } = {}) {
       const { $swell } = useNuxtApp()
       try {
-        // swell-js types leave a cart line's `id`, `price` and `quantity` optional
-        const cart = (checkoutId
+        // swell-js types omit `errors` and leave a cart line's `id`, `price` and `quantity` optional
+        const answer = (checkoutId
           ? await $swell.cart.recover(checkoutId)
-          : await $swell.cart.get()) as Cart | null
-        this.setCart(cart)
+          : await $swell.cart.get()) as CartAnswer | null
+        // Only logged: this runs on page load, without any action by the shopper
+        if (answer?.errors) {
+          console.error('initializeCart error', answer.errors)
+          this.setCartError(answer.errors)
+        } else {
+          this.setCart(answer)
+        }
       } catch (err) {
         console.error('initializeCart error', err)
       }

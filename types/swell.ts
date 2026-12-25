@@ -52,3 +52,6 @@ export type CartItem = Omit<SnakeCartItem, 'id' | 'price' | 'product' | 'quantit
 export type Cart = Omit<SnakeCart, 'items'> & {
   items?: CartItem[]
 }
+
+// A refused cart request answers its errors in place of the cart. The swell-js types omit this.
+export type CartAnswer = (Cart & { errors?: undefined }) | { errors: object }

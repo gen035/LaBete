@@ -5,6 +5,8 @@ export default {
     already: 'This product is already in your cart',
     addToCart: 'Add',
     addToCartPending: 'Adding to cart...',
+    addFailed: 'This product could not be added to your cart. Please try again.',
+    removeFailed: 'This product could not be removed from your cart. Please try again.',
     checkout: 'Checkout',
     delete: 'Remove',
     empty: 'No product in your cart',
@@ -43,8 +45,8 @@ export default {
       essential_description: 'Essential cookies do not collect personal data or track user behavior for marketing purposes and are fundamental for delivering a seamless and secure user experience on websites.',
       performance: 'Performance cookies',
       performance_description: 'Performance cookies collect data on website usage (e.g., page views) for analysis and site improvement.',
-      personalisation: 'Personalisation cookies',
-      personalisation_description: 'DEPersonalization cookies customize user experiences based on preferences but are not used for marketing or data sharing.SC'
+      personalisation: 'Personalization cookies',
+      personalisation_description: 'Personalization cookies customize user experiences based on preferences but are not used for marketing or data sharing.'
     }
   },
   blog: {

@@ -1,5 +1,5 @@
 <template>
-  <div class="blog-post container">
+  <div v-if="post" class="blog-post container">
     <div class="row">
       <div class="col-md-8 col-12 offset-md-2">
         <div
@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import { asText, asHTML } from '@prismicio/client'
+import { asText, asHTML, NotFoundError, RepositoryNotFoundError } from '@prismicio/client'
 
 defineI18nRoute({
   paths: {
@@ -35,28 +35,31 @@ const { $prismic } = useNuxtApp()
 const { locale } = useI18n()
 const route = useRoute()
 
-const { data: content } = useAsyncData(`blog-post-${locale.value}-${route.params.slug}`, async () => {
-  const doc = await $prismic.client.getByUID('blog_post', String(route.params.slug), {
-    lang: `${locale.value}-ca`
-  }).catch(() => null)
-  return doc || null
+const { data: post, error } = await useAsyncData(`blog-post-${locale.value}-${route.params.slug}`, async () => {
+  try {
+    return await $prismic.client.getByUID('blog_post', String(route.params.slug), {
+      lang: `${locale.value}-ca`
+    })
+  } catch (err) {
+    // A wrong repository address is a NotFoundError too, and is a failure rather than a missing post
+    if (err instanceof NotFoundError && !(err instanceof RepositoryNotFoundError)) return null
+    console.error('[blog] Failed to fetch post:', err)
+    throw err
+  }
 })
 
-// The template cannot render without a post: a missing one answers 500, one still loading renders when it arrives
-const post = computed(() => {
-  if (!content.value) throw new Error(`Blog post not loaded: ${route.params.slug}`)
-  return content.value
-})
+if (error.value) throw createError({ statusCode: 502, statusMessage: 'Blog post unavailable', fatal: true })
+if (!post.value) throw createError({ statusCode: 404, statusMessage: 'Blog post not found', fatal: true })
 
 const excerpt = computed(() => {
-  const first = content.value?.data?.content?.[0]
+  const first = post.value?.data?.content?.[0]
   if (!first || !('text' in first) || !first.text) return ''
   return first.text.split(' ').slice(0, 20).join(' ')
 })
 
 const formattedDate = computed(() => {
-  if (!content.value?.first_publication_date) return ''
-  const dateObj = new Date(content.value.first_publication_date)
+  if (!post.value?.first_publication_date) return ''
+  const dateObj = new Date(post.value.first_publication_date)
   const day = String(dateObj.getUTCDate()).padStart(2, '0')
   const month = String(dateObj.getUTCMonth() + 1).padStart(2, '0')
   const year = dateObj.getUTCFullYear()
@@ -64,7 +67,7 @@ const formattedDate = computed(() => {
 })
 
 useHead(computed(() => ({
-  title: content.value?.data?.title ? `La Bête | ${asText(content.value.data.title)}` : 'La Bête',
+  title: post.value?.data?.title ? `La Bête | ${asText(post.value.data.title)}` : 'La Bête',
   meta: [
     { name: 'description', content: excerpt.value }
   ]
