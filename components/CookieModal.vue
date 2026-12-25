@@ -28,33 +28,32 @@
     </div>
   </client-only>
 </template>
-<script>
-  export default {
-    setup() {
-      const mainStore = useMainStore();
-      const labeteCookieSeen = useCookie('labete_cookie_seen', { maxAge: 365 * 24 * 60 * 60 });
-      const labetePrivacyPerf = useCookie('LABETE_PRIVACY_PERF', { maxAge: 365 * 24 * 60 * 60 });
-      const labetePrivacyPerso = useCookie('LABETE_PRIVACY_PERSO', { maxAge: 365 * 24 * 60 * 60 });
-      return { mainStore, labeteCookieSeen, labetePrivacyPerf, labetePrivacyPerso };
-    },
-    methods: {
-      setModalCookie() {
-        this.mainStore.setCookieModal(false);
-        this.labeteCookieSeen = true;
-        this.forcePageReload();
-      },
-      accept() {
-        this.labetePrivacyPerf = true;
-        this.labetePrivacyPerso = true;
-        this.setModalCookie();
-      },
-      forcePageReload() {
-        window.location.reload();
-      },
-      openSettings() {
-        this.mainStore.setCookieModal(false);
-        this.mainStore.setCookiePreferencesModal(true);
-      }
-    },
-  }
+<script setup lang="ts">
+import { useMainStore } from '~/stores/main'
+
+const mainStore = useMainStore()
+const labeteCookieSeen = useCookie<boolean | null>('labete_cookie_seen', { maxAge: 365 * 24 * 60 * 60 })
+const labetePrivacyPerf = useCookie<boolean | null>('LABETE_PRIVACY_PERF', { maxAge: 365 * 24 * 60 * 60 })
+const labetePrivacyPerso = useCookie<boolean | null>('LABETE_PRIVACY_PERSO', { maxAge: 365 * 24 * 60 * 60 })
+
+const forcePageReload = () => {
+  window.location.reload()
+}
+
+const setModalCookie = () => {
+  mainStore.setCookieModal(false)
+  labeteCookieSeen.value = true
+  forcePageReload()
+}
+
+const accept = () => {
+  labetePrivacyPerf.value = true
+  labetePrivacyPerso.value = true
+  setModalCookie()
+}
+
+const openSettings = () => {
+  mainStore.setCookieModal(false)
+  mainStore.setCookiePreferencesModal(true)
+}
 </script>

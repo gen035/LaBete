@@ -27,8 +27,9 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText, asHTML } from '@prismicio/client'
+import type { SeoDocument } from '~/types/prismic'
 import { montrealToday } from '~/utils/eventDates'
 
 defineI18nRoute({
@@ -44,7 +45,7 @@ const { locale, tm, rt } = useI18n()
 const { data } = useAsyncData(`events-${locale.value}`, async () => {
   try {
     const contentDocs = await $prismic.client.getAllByType('eventpage', { lang: `${locale.value}-ca` })
-    const content = contentDocs.length > 0 ? contentDocs[0].data : null
+    const content = contentDocs[0]?.data ?? null
 
     const eventDocs = await $prismic.client.getAllByType('events', {
       lang: `${locale.value}-ca`,
@@ -55,13 +56,13 @@ const { data } = useAsyncData(`events-${locale.value}`, async () => {
 
     let seo = null
     if (content?.seo?.id) {
-      const seoDoc = await $prismic.client.getByID(content.seo.id, { lang: '*' }).catch(() => null)
+      const seoDoc = await $prismic.client.getByID<SeoDocument>(content.seo.id, { lang: '*' }).catch(() => null)
       seo = seoDoc?.data ?? null
     }
 
     return { content, events, seo }
   } catch (err) {
-    console.error('[events] Failed to fetch Prismic data:', err?.message || String(err))
+    console.error('[events] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return { content: null, events: [], seo: null }
   }
 })
@@ -79,14 +80,16 @@ const upcomingEvents = computed(() => events.value.filter(event =>
 
 // Past years from the locale file, with Prismic events that have ended added to their year, most recent first.
 const passed = computed(() => {
-  const passedList = tm('passed_events').map(item => ({
+  // vue-i18n types `tm` as a generic message value, not the array it returns
+  const passedList = (tm('passed_events') as { year: string, events: { name: string }[] }[]).map(item => ({
     year: rt(item.year),
     events: Array.isArray(item.events) ? item.events.map(e => ({ name: rt(e.name) })) : [],
   }))
   for (const event of events.value) {
-    if (!event.end_date || event.end_date >= today) continue
-    const year = passedList.find(item => Number(item.year) === Number(event.end_date.slice(0, 4)))
-    year?.events.unshift({ name: event.name[0].text })
+    const endDate = event.end_date
+    if (!endDate || endDate >= today) continue
+    const year = passedList.find(item => Number(item.year) === Number(endDate.slice(0, 4)))
+    year?.events.unshift({ name: event.name[0]?.text ?? '' })
   }
   return passedList
 })

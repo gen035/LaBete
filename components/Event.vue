@@ -60,46 +60,27 @@
     </div>
   </article>
 </template>
-<script>
-  import { asHTML } from '@prismicio/client'
-  import { isEventOngoing } from '~/utils/eventDates'
-  export default {
-    props: {
-      event: {
-        type: Object,
-        required: true,
-        default: () => ({})
-      },
-      index: {
-        type: Number,
-        required: true,
-        default: 0
-      }
-    },
-    setup() {
-      return { asHTML }
-    },
-    computed: {
-      name() {
-        return this.event.name[0].text
-      },
-      city() {
-        return this.event.city?.[0]?.text
-      },
-      venue() {
-        return this.event.venue?.[0]?.text
-      },
-      isOngoing() {
-        return isEventOngoing(this.event.start_date, this.event.end_date)
-      },
-      eventSlug() {
-        return this.name
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '');
-      }
-    }
-  }
+<script setup lang="ts">
+import { computed } from 'vue'
+import { asHTML } from '@prismicio/client'
+import type { EventData } from '~/types/prismic'
+import { isEventOngoing } from '~/utils/eventDates'
+
+const props = withDefaults(defineProps<{
+  event: EventData
+  index?: number
+}>(), {
+  index: 0,
+})
+
+const name = computed(() => props.event.name[0]?.text ?? '')
+const city = computed(() => props.event.city?.[0]?.text)
+const venue = computed(() => props.event.venue?.[0]?.text)
+const isOngoing = computed(() => isEventOngoing(props.event.start_date, props.event.end_date))
+const eventSlug = computed(() => name.value
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, ''))
 </script>

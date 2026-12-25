@@ -30,16 +30,14 @@
   </article>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText } from '@prismicio/client'
+import type { VideosPageData } from '~/types/prismic'
 
-const props = defineProps({
+const props = defineProps<{
   // Prismic videos_page `videos` item: { video_title, date ("YYYY-MM-DD"), video_link (oEmbed) }
-  video: {
-    type: Object,
-    required: true
-  }
-})
+  video: VideosPageData['videos'][number]
+}>()
 
 const { locale } = useI18n()
 
@@ -55,7 +53,8 @@ const embedHtml = computed(() => (props.video.video_link.html || '')
   .replace(/src="([^"]+)"/i, (match, src) => `src="${src}${src.includes('?') ? '&' : '?'}autoplay=1"`))
 
 // Prismic dates are calendar days; format them in UTC so no time zone shifts them to the day before.
-const formattedDate = computed(() => new Date(props.video.date).toLocaleDateString(locale.value === 'en' ? 'en-CA' : 'fr-CA', {
+// `?? 0` only satisfies the type: the template reads this when there is a date
+const formattedDate = computed(() => new Date(props.video.date ?? 0).toLocaleDateString(locale.value === 'en' ? 'en-CA' : 'fr-CA', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',

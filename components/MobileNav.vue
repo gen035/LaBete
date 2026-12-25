@@ -64,6 +64,7 @@ const route = useRoute()
 const dialog = ref<HTMLDialogElement>()
 
 const links = computed(() =>
+  // vue-i18n types `tm` as a generic message value, not the array it returns
   (tm('nav.links') as { name: string, text: string }[]).map(link => ({ name: rt(link.name), text: rt(link.text) })),
 )
 

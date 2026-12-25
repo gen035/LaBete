@@ -1,3 +1,6 @@
+// unhead's link types omit the legacy `apple-touch-icon-precomposed` rel
+const precomposedIcon = 'apple-touch-icon-precomposed' as string as 'apple-touch-icon'
+
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
 
@@ -12,14 +15,14 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       ],
       link: [
-        { rel: 'apple-touch-icon-precomposed', sizes: '57x57',   href: '/apple-touch-icon-57x57.png' },
-        { rel: 'apple-touch-icon-precomposed', sizes: '114x114', href: '/apple-touch-icon-114x114.png' },
-        { rel: 'apple-touch-icon-precomposed', sizes: '72x72',   href: '/apple-touch-icon-72x72.png' },
-        { rel: 'apple-touch-icon-precomposed', sizes: '144x144', href: '/apple-touch-icon-144x144.png' },
-        { rel: 'apple-touch-icon-precomposed', sizes: '60x60',   href: '/apple-touch-icon-60x60.png' },
-        { rel: 'apple-touch-icon-precomposed', sizes: '120x120', href: '/apple-touch-icon-120x120.png' },
-        { rel: 'apple-touch-icon-precomposed', sizes: '76x76',   href: '/apple-touch-icon-76x76.png' },
-        { rel: 'apple-touch-icon-precomposed', sizes: '152x152', href: '/apple-touch-icon-152x152.png' },
+        { rel: precomposedIcon, sizes: '57x57',   href: '/apple-touch-icon-57x57.png' },
+        { rel: precomposedIcon, sizes: '114x114', href: '/apple-touch-icon-114x114.png' },
+        { rel: precomposedIcon, sizes: '72x72',   href: '/apple-touch-icon-72x72.png' },
+        { rel: precomposedIcon, sizes: '144x144', href: '/apple-touch-icon-144x144.png' },
+        { rel: precomposedIcon, sizes: '60x60',   href: '/apple-touch-icon-60x60.png' },
+        { rel: precomposedIcon, sizes: '120x120', href: '/apple-touch-icon-120x120.png' },
+        { rel: precomposedIcon, sizes: '76x76',   href: '/apple-touch-icon-76x76.png' },
+        { rel: precomposedIcon, sizes: '152x152', href: '/apple-touch-icon-152x152.png' },
         { rel: 'icon', type: 'image/png', href: '/favicon-196x196.png', sizes: '196x196' },
         { rel: 'icon', type: 'image/png', href: '/favicon-96x96.png',   sizes: '96x96' },
         { rel: 'icon', type: 'image/png', href: '/favicon-32x32.png',   sizes: '32x32' },
@@ -57,18 +60,18 @@ export default defineNuxtConfig({
   },
 
   i18n: {
-    restructureDir: false,
+    // Resolve `langDir` from the project root instead of the default `i18n/`
+    restructureDir: '.',
     customRoutes: 'page',
     compilation: {
       strictMessage: false,
     },
     locales: [
-      { name: 'English',  code: 'en', language: 'en-CA', file: 'en.js' },
-      { name: 'Francais', code: 'fr', language: 'fr-CA', file: 'fr.js' },
+      { name: 'English',  code: 'en', language: 'en-CA', file: 'en.ts' },
+      { name: 'Francais', code: 'fr', language: 'fr-CA', file: 'fr.ts' },
     ],
     langDir: 'locales/',
     defaultLocale: 'fr',
-    lazy: true,
     detectBrowserLanguage: false,
   },
 

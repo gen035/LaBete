@@ -14,8 +14,9 @@
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText, asHTML } from '@prismicio/client'
+import type { PageData, SeoDocument, WithSeo } from '~/types/prismic'
 
 defineI18nRoute({
   paths: {
@@ -33,9 +34,9 @@ const { data: content } = useAsyncData(`cookie-policy-${locale.value}`, async ()
       lang: `${locale.value}-ca`
     })
     if (!doc) return null
-    const contentData = doc.data
+    const contentData: WithSeo<PageData> = doc.data
     if (contentData.seo && contentData.seo.id) {
-      const seoDoc = await $prismic.client.getByID(contentData.seo.id).catch(() => null)
+      const seoDoc = await $prismic.client.getByID<SeoDocument>(contentData.seo.id, { lang: '*' }).catch(() => null)
       contentData._seo = seoDoc ? seoDoc.data : null
     }
     return contentData
@@ -49,7 +50,8 @@ useHead(computed(() => ({
   title: content.value?._seo?.title ? asText(content.value._seo.title) : 'La Bête',
 })))
 
-useSeoMeta(computed(() => ({
-  description: content.value?._seo?.description ? asText(content.value._seo.description) : '',
-})))
+// useSeoMeta needs per-key getters: a single computed() for the whole object emits no tags under unhead 3.
+useSeoMeta({
+  description: () => asText(content.value?._seo?.description) || undefined,
+})
 </script>

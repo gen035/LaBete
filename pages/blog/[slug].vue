@@ -3,17 +3,17 @@
     <div class="row">
       <div class="col-md-8 col-12 offset-md-2">
         <div
-          v-html="asHTML(content.data.title)"
+          v-html="asHTML(post.data.title)"
         />
-        <Media :image="content.data.image" placeholder="horizontal"/>
+        <Media :image="post.data.image" placeholder="horizontal"/>
         <div class="d-flex my-3">
-          <time :datetime="content.first_publication_date">{{formattedDate}}</time>
-          <ul class="blog-post__tags" v-if="content.data.tags?.length > 0">
-            <li v-for="tag in content.data.tags">{{tag.tag}}</li>
+          <time :datetime="post.first_publication_date">{{formattedDate}}</time>
+          <ul class="blog-post__tags" v-if="post.data.tags?.length">
+            <li v-for="tag in post.data.tags">{{tag.tag}}</li>
           </ul>
         </div>
         <div
-          v-html="asHTML(content.data.content)"
+          v-html="asHTML(post.data.content)"
           class="blog-post__body"
         />
       </div>
@@ -21,7 +21,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText, asHTML } from '@prismicio/client'
 
 defineI18nRoute({
@@ -36,15 +36,22 @@ const { locale } = useI18n()
 const route = useRoute()
 
 const { data: content } = useAsyncData(`blog-post-${locale.value}-${route.params.slug}`, async () => {
-  const doc = await $prismic.client.getByUID('blog_post', route.params.slug, {
+  const doc = await $prismic.client.getByUID('blog_post', String(route.params.slug), {
     lang: `${locale.value}-ca`
   }).catch(() => null)
   return doc || null
 })
 
+// The template cannot render without a post: a missing one answers 500, one still loading renders when it arrives
+const post = computed(() => {
+  if (!content.value) throw new Error(`Blog post not loaded: ${route.params.slug}`)
+  return content.value
+})
+
 const excerpt = computed(() => {
-  if (!content.value?.data?.content?.[0]?.text) return ''
-  return content.value.data.content[0].text.split(' ').slice(0, 20).join(' ')
+  const first = content.value?.data?.content?.[0]
+  if (!first || !('text' in first) || !first.text) return ''
+  return first.text.split(' ').slice(0, 20).join(' ')
 })
 
 const formattedDate = computed(() => {

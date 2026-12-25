@@ -35,8 +35,9 @@
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText, asHTML } from '@prismicio/client'
+import type { AboutData, SeoDocument, WithSeo } from '~/types/prismic'
 
 defineI18nRoute({
   paths: {
@@ -51,15 +52,16 @@ const { locale } = useI18n()
 const { data: content } = useAsyncData(`artist-${locale.value}`, async () => {
   try {
     const docs = await $prismic.client.getAllByType('about', { lang: `${locale.value}-ca` })
-    if (!docs.length) return null
-    const doc = docs[0].data
+    const [first] = docs
+    if (!first) return null
+    const doc: WithSeo<AboutData> = first.data
     if (doc.seo?.id) {
-      const seoDoc = await $prismic.client.getByID(doc.seo.id, { lang: '*' }).catch(() => null)
+      const seoDoc = await $prismic.client.getByID<SeoDocument>(doc.seo.id, { lang: '*' }).catch(() => null)
       doc._seo = seoDoc?.data ?? null
     }
     return doc
   } catch (err) {
-    console.error('[artist] Failed to fetch Prismic data:', err?.message || String(err))
+    console.error('[artist] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return null
   }
 })

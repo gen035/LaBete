@@ -20,37 +20,6 @@ export const useCartStore = defineStore('cart', {
     setCartUpdatingId(id: any)      { this.isUpdatingId = id },
     setNotification(n: any)         { this.notification = n },
 
-    async checkCartItemHasStock({ item, id }: { item?: any; id?: string }) {
-      const productApi = useProductApi()
-      const items = this.cart?.items
-      let cartItem: any
-      let product: any
-      const quantityToAdd = item ? item.quantity : 1
-
-      if (item)     product = await productApi.get(item.productId)
-      else if (id)  product = await productApi.get(id)
-
-      if (!product) throw new Error('Product in cart could not be found.')
-
-      if (items) {
-        let variant: any
-        if (item) variant = $swell.products.variation(product, item.options)
-        cartItem = items.find((ci: any) => {
-          if (id)   return ci.id === id
-          if (item) return item.variant ? ci.variantId === variant?.variantId : ci.productId === variant?.id
-          return null
-        })
-      }
-
-      const stockPurchasable = cartItem ? cartItem.product.stockPurchasable : product.stockPurchasable
-      const stockTracking    = cartItem ? cartItem.product.stockTracking    : product.stockTracking
-      const stockLevel       = cartItem?.variant?.stockLevel ?? (cartItem ? cartItem.product.stockLevel : product.stockLevel)
-      const currentQuantity  = cartItem?.quantity ?? 0
-
-      if (stockPurchasable || !stockTracking) return true
-      return currentQuantity + quantityToAdd <= stockLevel
-    },
-
     async addCartItem(item: any) {
       if (item?.preview_only === true) {
         this.setNotification({ show: true, type: 'danger', dismissible: true, text: 'cart.unavailable' })
@@ -68,16 +37,6 @@ export const useCartStore = defineStore('cart', {
       this.setCartUpdatingId(item?.product_id)
 
       try {
-        const validateStock = $swell.settings.get('cart.validateStock')
-        if (validateStock) {
-          const hasStock = await this.checkCartItemHasStock({ item })
-          if (!hasStock) {
-            this.setCartUpdating(false)
-            this.setCartUpdatingId(null)
-            throw new Error('invalid_stock')
-          }
-        }
-
         const { preview_only: _previewOnly, ...cartItem } = item
         const cart = await $swell.cart.addItem(cartItem)
         if (cart.errors) {
@@ -86,8 +45,7 @@ export const useCartStore = defineStore('cart', {
           this.setCart(cart)
           this.setCartOpened(true)
         }
-      } catch (err: any) {
-        if (err.message === 'invalid_stock') throw err
+      } catch (err) {
         console.error('addCartItem error', err)
       }
 
