@@ -3,4 +3,17 @@
   top: 50px;
   right: 50px;
   z-index: $z-notification;
+
+  // Over the open drawer, below its close button; the full width of a phone.
+  &.is-over-cart {
+    top: 72px;
+    right: 12px;
+    left: 12px;
+    z-index: $z-cart-notification;
+
+    @include media-breakpoint-up(md) {
+      right: 50px;
+      left: auto;
+    }
+  }
 }
