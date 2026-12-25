@@ -126,8 +126,8 @@ const formatPrice = usePriceFormat()
 const localePath = useLocalePath()
 const route = useRoute()
 
-// A missing level is NaN, so available; `null` counts as 0, so unavailable.
-const isUnavailable = (item: CartItem) => Number(item.product?.stock_level) <= 0
+// A line without a level is not known to be out of stock
+const isUnavailable = (item: CartItem) => item.product?.stock_level != null && item.product.stock_level <= 0
 const shortName = (item: CartItem) => item.product?.name && item.product.name.substring(0, 20) + '...'
 const deleteLabel = (item: CartItem) => `${t('cart.delete')} ${item.product?.name}`
 const productPath = (item: CartItem) => localePath({ name: 'products-product-slug', params: { slug: item.product?.slug } })

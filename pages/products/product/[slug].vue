@@ -23,12 +23,12 @@
             <img v-if="$i18n.locale === 'en'" src="~/assets/images/quebec_en.png" class="product__badge" />
           </div>
           <div class="col-md-6 offset-lg-1 product__detail d-lg-flex flex-lg-column">
-            <div v-if="product && Number(product.stock_level) <= 0" class="mb-2 product__price price price--sold">
+            <div v-if="product && !available" class="mb-2 product__price price price--sold">
               <span>{{$t('product.sold')}}</span>
             </div>
             <h1 class="product__title">{{product?.name}}</h1>
             <div class="product__description order-lg-2" v-html="product?.description" />
-            <div v-if="product && Number(product.stock_level) > 0" class="product__buy order-lg-1">
+            <div v-if="product && available" class="product__buy order-lg-1">
               <div v-if="!product.sale" class="product__price price">{{ formatPrice(Number(product.price)) }}</div>
               <div v-else class="product__price price price--sale">
                 <span>{{ formatPrice(Number(product.price)) }}</span>
@@ -50,6 +50,7 @@
 
 <script setup lang="ts">
 import { Carousel, Slide, Pagination, Navigation } from 'vue3-carousel'
+import { isInStock } from '~/utils/stock'
 import { withSwellImageWidth } from '~/utils/swellImage'
 import { productDescription, productImageUrls, productJsonLd, productTitle } from '~/utils/productSeo'
 import VLazyImage from 'v-lazy-image'
@@ -107,6 +108,8 @@ const { data: product } = useAsyncData(`product-${locale.value}-${route.params.s
     return null
   }
 })
+
+const available = computed(() => !!product.value && isInStock(product.value))
 
 // Every slide gets the shape of the product's tallest photo (product shots are 3:4, model shots 2:3),
 // so the gallery doesn't jump in height or recentre between photos. Swell stores the original dimensions.

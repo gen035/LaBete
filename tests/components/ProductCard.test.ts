@@ -73,6 +73,18 @@ describe('ProductCard prices', () => {
   })
 })
 
+describe('ProductCard stock', () => {
+  it.each([null, undefined])('sells a product in stock by its status when the level is %s', async (stock_level) => {
+    expect((await renderCard({ sale: false, stock_level })).prices).toEqual([
+      { classes: 'product-card__price price', text: '$30', original: undefined },
+    ])
+  })
+
+  it('is sold out at level 0, whatever the status', async () => {
+    expect((await renderCard({ stock_level: 0 })).prices.map(price => price.text)).toEqual(['product.sold'])
+  })
+})
+
 describe('ProductCard link', () => {
   it.each([
     ['fr', '/produits/produit/bague'],

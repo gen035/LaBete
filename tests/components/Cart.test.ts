@@ -190,6 +190,15 @@ describe('Cart drawer', () => {
     expect(document.activeElement).toBe(header)
   })
 
+  it.each([null, undefined])('does not call a line with a %s stock level unavailable', async (level) => {
+    items = [{ ...line('line-1'), product: { ...line('line-1').product, stock_level: level as unknown as number } }]
+    const { root, open } = await mountCart()
+    await open()
+
+    expect(root.querySelector('.cart__unavailable')).toBeNull()
+    expect(root.querySelector('.cart__item-link')).not.toBeNull()
+  })
+
   it('links a product under its full name', async () => {
     items = [line('line-1', 3, 'Boucles d’oreilles en cuir perforé')]
     const { root, open } = await mountCart()
