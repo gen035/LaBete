@@ -126,7 +126,7 @@ const formatPrice = usePriceFormat()
 const localePath = useLocalePath()
 const route = useRoute()
 
-// An unknown stock level compares as NaN: not unavailable
+// A missing level is NaN, so available; `null` counts as 0, so unavailable.
 const isUnavailable = (item: CartItem) => Number(item.product?.stock_level) <= 0
 const shortName = (item: CartItem) => item.product?.name && item.product.name.substring(0, 20) + '...'
 const deleteLabel = (item: CartItem) => `${t('cart.delete')} ${item.product?.name}`
@@ -223,8 +223,8 @@ const isCheckoutDisabled = computed(() => {
 
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
-  const { checkout: checkoutId } = route.query
-  cartStore.initializeCart({ checkoutId: checkoutId as string | undefined })
+  const { checkout } = route.query
+  cartStore.initializeCart({ checkoutId: typeof checkout === 'string' ? checkout : undefined })
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>

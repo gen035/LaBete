@@ -7,8 +7,8 @@ const swell: typeof SwellApi = swellJs
 export default defineNuxtPlugin(async (nuxtApp) => {
   const config = useRuntimeConfig()
   const locale = nuxtApp.$i18n.locale.value
-  const storeId = config.public.swellStoreId as string
-  const publicKey = config.public.swellPublicKey as string
+  const storeId = config.public.swellStoreId
+  const publicKey = config.public.swellPublicKey
 
   if (!storeId || !publicKey) {
     throw new Error('[swell plugin]: Both SWELL_STORE_ID and SWELL_PUBLIC_KEY must be set')
