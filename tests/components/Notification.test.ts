@@ -48,6 +48,35 @@ describe('Notification', () => {
     expect(!!outside.root.querySelector('[role="alert"]')).toBe(!open)
   })
 
+  it('announces a message once, however the drawer takes it over, and every new one', async () => {
+    const { cart, root: page } = await mountMessage(false)
+    const announced = (root: Element) => root.querySelector('.alert')!.getAttribute('role') === 'alert'
+    expect(announced(page)).toBe(true)
+
+    // The drawer mounts its copy as it opens
+    cart.setCartOpened(true)
+    const drawer = createApp(Notification, { inCart: true })
+    drawer.config.globalProperties.$t = (key: string) => key
+    const inside = document.body.appendChild(document.createElement('div'))
+    drawer.mount(inside)
+    apps.push(drawer)
+    await nextTick()
+    expect(announced(inside)).toBe(false)
+
+    cart.notifyError('cart.removeFailed')
+    await nextTick()
+    expect(announced(inside)).toBe(true)
+
+    cart.notifyError('cart.addFailed')
+    cart.setCartOpened(false)
+    await nextTick()
+    expect(announced(page)).toBe(false)
+
+    cart.notifyError('cart.addFailed')
+    await nextTick()
+    expect(announced(page)).toBe(true)
+  })
+
   it('closes without closing the drawer, and gives focus back where it came from', async () => {
     const { cart, root, close } = await mountMessage(true)
     const remove = control({ class: 'cart__item-delete' })

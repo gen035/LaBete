@@ -47,6 +47,10 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scroll-padding-top: 80px; // the sticky header
+
+    @include media-breakpoint-up(md) {
+      scroll-padding-top: 92px;
+    }
   }
 
   &__header {
@@ -297,7 +301,8 @@
   }
 }
 
-// The page behind the open drawer does not scroll.
+// The page behind the open drawer does not scroll, nor move when its scrollbar goes.
 html:has(.cart[open]) {
   overflow: hidden;
+  scrollbar-gutter: stable;
 }

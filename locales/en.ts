@@ -7,6 +7,7 @@ export default {
     addToCartPending: 'Adding to cart...',
     addFailed: 'This product could not be added to your cart. Please try again.',
     removeFailed: 'This product could not be removed from your cart. Please try again.',
+    removed_product: 'Product no longer in the shop',
     checkout: 'Checkout',
     continue: 'Continue shopping',
     delete: 'Remove',

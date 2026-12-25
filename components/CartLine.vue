@@ -5,7 +5,7 @@
       <div class="cart-line__head">
         <h3 class="cart-line__name">
           <!-- Stretched over the line, so the photo opens the product too. -->
-          <NuxtLink v-if="!unavailable" :to="path" class="cart-line__link" @click="$emit('open', $event, path)">{{ name }}</NuxtLink>
+          <NuxtLink v-if="exists && !unavailable" :to="path" class="cart-line__link" @click="$emit('open', $event, path)">{{ name }}</NuxtLink>
           <template v-else>{{ name }}</template>
         </h3>
         <p class="price cart-line__price">
@@ -56,7 +56,9 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const formatPrice = usePriceFormat()
 
-const name = computed(() => props.item.product?.name ?? '')
+// A product deleted from the shop leaves its line behind, with no page to link to
+const exists = computed(() => !!props.item.product?.slug)
+const name = computed(() => (exists.value && props.item.product?.name) || t('cart.removed_product'))
 const path = computed(() => localePath({ name: 'products-product-slug', params: { slug: props.item.product?.slug } }))
 // Twice the displayed width, for dense screens
 const photo = computed(() => withSwellImageWidth(props.item.product?.images?.[0]?.file?.url, 200) ?? '/product_placeholder.jpg')

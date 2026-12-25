@@ -5,6 +5,7 @@ export default {
     addToCartPending: 'Ajout en cours...',
     addFailed: 'Ce produit n’a pas pu être ajouté à votre panier. Veuillez réessayer.',
     removeFailed: 'Ce produit n’a pas pu être retiré de votre panier. Veuillez réessayer.',
+    removed_product: 'Produit retiré de la boutique',
     checkout: 'Commander',
     continue: 'Continuer mes achats',
     delete: 'Retirer',

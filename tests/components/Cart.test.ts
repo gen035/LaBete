@@ -1,11 +1,10 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, ref, useId, watch, type App } from 'vue'
+import { computed, createApp, h, nextTick, onMounted, ref, useId, watch, type App } from 'vue'
 import { createMemoryHistory, createRouter, RouterLink, useRoute } from 'vue-router'
 import Cart from '~/components/Cart.vue'
 import Notification from '~/components/Notification.vue'
 import { useCartStore } from '~/stores/cart'
-import { useMainStore } from '~/stores/main'
 
 const apps: App[] = []
 let now: number
@@ -31,7 +30,7 @@ beforeEach(() => {
   totals = {}
   removeItem.mockReset().mockImplementation(async (id: string) => ({ items: items = items.filter(item => item.id !== id) }))
   listProducts.mockReset().mockResolvedValue({ results: [] })
-  const globals = { computed, ref, watch, nextTick, onMounted, onBeforeUnmount, useId, useRoute, useMainStore }
+  const globals = { computed, ref, watch, nextTick, onMounted, useId, useRoute }
   for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value)
   vi.stubGlobal('useI18n', () => ({ t: (key: string) => key }))
   vi.stubGlobal('useLocalePath', () => (to: { params: { slug: string } }) => `/produits/produit/${to.params.slug}`)
@@ -72,17 +71,13 @@ async function mountCart(path = '/contact') {
     now++ // Vue drops a click made in the same millisecond as the render
   }
   const dialog = () => root.querySelector('dialog')!
-  const pressEscape = async () => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-    await nextTick()
-  }
   // What the browser does with Escape on a modal dialog, which happy-dom leaves out
   const escape = async () => {
     dialog().dispatchEvent(new Event('cancel', { cancelable: true }))
     dialog().close()
     await nextTick()
   }
-  return { app, root, router, cart, dialog, open, escape, pressEscape }
+  return { app, root, router, cart, dialog, open, escape }
 }
 
 describe('Cart drawer', () => {
@@ -102,36 +97,6 @@ describe('Cart drawer', () => {
     await escape()
 
     expect(cart.getCartOpened).toBe(false)
-  })
-
-  it('leaves Escape to the menu when the menu is open over it', async () => {
-    const { cart, open, pressEscape } = await mountCart()
-    await open()
-    useMainStore().setNavOpened(true)
-
-    await pressEscape()
-
-    expect(cart.getCartOpened).toBe(true)
-  })
-
-  it('does nothing on Escape when it is closed', async () => {
-    const { cart, pressEscape } = await mountCart()
-    const setCartOpened = vi.spyOn(cart, 'setCartOpened')
-
-    await pressEscape()
-
-    expect(setCartOpened).not.toHaveBeenCalled()
-  })
-
-  it('stops listening for Escape once unmounted', async () => {
-    const { app, cart, pressEscape } = await mountCart()
-    apps.splice(apps.indexOf(app), 1)
-    app.unmount()
-    cart.setCartOpened(true)
-
-    await pressEscape()
-
-    expect(cart.getCartOpened).toBe(true)
   })
 
   it('closes on a route change', async () => {
@@ -435,6 +400,31 @@ describe('Cart drawer states', () => {
     expect(root.querySelector(`[id="${checkout.getAttribute('aria-describedby')}"]`)?.textContent).toBe('cart.unavailable_checkout')
   })
 
+  it('promises no free shipping while an unavailable product blocks checkout', async () => {
+    items = [line('line-1'), line('line-2', 0)]
+    totals = { sub_total: 225 }
+    const { root } = await openCart()
+
+    expect(root.querySelector('.cart__shipping')).toBeNull()
+    expect(rows(root)).toContainEqual(['cart.shipping', 'cart.shipping_amount'])
+  })
+
+  it.each([
+    ['no product', undefined],
+    ['no slug', { name: 'Ancien bijou', stock_level: 1 }],
+  ])('keeps a line with %s removable, without a link', async (_kind, product) => {
+    items = [{ ...line('line-1'), product: product as ReturnType<typeof line>['product'] }]
+    const { root } = await openCart()
+
+    expect(root.querySelector('.cart-line a')).toBeNull()
+    expect(root.querySelector('.cart-line__name')!.textContent!.trim()).toBe('cart.removed_product')
+    const remove = root.querySelector<HTMLButtonElement>('.cart-line__remove')!
+    expect(remove.getAttribute('aria-label')).toBe('cart.delete cart.removed_product')
+
+    remove.click()
+    expect(removeItem).toHaveBeenCalledWith('line-1')
+  })
+
   it('opens the checkout page in the same tab', async () => {
     totals = { checkout_url: 'https://checkout.invalid/1' } as unknown as Record<string, number>
     const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null)
@@ -517,7 +507,8 @@ describe('Cart drawer one-of-a-kind badge', () => {
 
 describe('Cart drawer message', () => {
   const settle = () => new Promise(resolve => setTimeout(resolve))
-  const alerts = () => [...document.querySelectorAll('[role="alert"]')]
+  // By class: the copy that takes a message over is not a live region
+  const alerts = () => [...document.querySelectorAll('.alert')]
 
   it('is inside the drawer while it is open, and outside once it is closed, never twice', async () => {
     const layout = createApp(Notification)

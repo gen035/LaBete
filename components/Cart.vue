@@ -22,7 +22,8 @@
           </button>
         </div>
 
-        <div v-if="items.length" class="cart__shipping">
+        <!-- Not while blocked: the total includes products that have to be removed. -->
+        <div v-if="items.length && !isCheckoutDisabled" class="cart__shipping">
           <p class="cart__shipping-text">
             <i class="fa-solid fa-truck cart__shipping-icon" aria-hidden="true"></i>
             <span>{{ totals.freeShipping.qualifies ? $t('cart.freeShipping') : $t('cart.freeShippingLeft', { amount: formatPrice(totals.freeShipping.amountLeft) }) }}</span>
@@ -64,7 +65,7 @@
               </div>
               <div class="cart__row">
                 <dt>{{ $t('cart.shipping') }}</dt>
-                <dd v-if="totals.freeShipping.qualifies" class="cart__free">{{ $t('cart.shipping_free') }}</dd>
+                <dd v-if="totals.freeShipping.qualifies && !isCheckoutDisabled" class="cart__free">{{ $t('cart.shipping_free') }}</dd>
                 <dd v-else class="cart__later">{{ $t('cart.shipping_amount') }}</dd>
               </div>
               <div class="cart__row">
