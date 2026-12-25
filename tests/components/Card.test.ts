@@ -52,6 +52,14 @@ describe('Card', () => {
     expect(mountCard('fr', url).getAttribute('href')).toBe('/')
   })
 
+  it.each([
+    ['fr', 'https://la-bete.com/produits?couleur=noir#liste', '/produits?couleur=noir#liste'],
+    ['en', 'https://la-bete.com/en?promo=1', '/en/?promo=1'],
+    ['fr', 'https://la-bete.com/#infolettre', '/#infolettre'],
+  ] as const)('keeps the query and anchor of a %s link to %s', (locale, url, href) => {
+    expect(mountCard(locale, url).getAttribute('href')).toBe(href)
+  })
+
   it('renders a card whose link cannot be parsed', () => {
     expect(mountCard('fr', 'http://').getAttribute('href')).toBe('/#')
   })

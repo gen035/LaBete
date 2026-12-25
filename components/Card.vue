@@ -27,11 +27,12 @@ const props = defineProps<{
 const { locale } = useI18n()
 const mainStore = useMainStore()
 
-// The page a link points at, without its language: '' for a home page
+// The page a link points at, without its language ('' for a home page), with its query and anchor
 const pageOf = (url: string) => {
   try {
-    const segment = new URL(url, 'https://la-bete.com').pathname.split('/').filter(Boolean).pop()
-    return !segment || segment === 'en' ? '' : segment
+    const { pathname, search, hash } = new URL(url, 'https://la-bete.com')
+    const segment = pathname.split('/').filter(Boolean).pop()
+    return (!segment || segment === 'en' ? '' : segment) + search + hash
   } catch {
     return '#' // Unparsable: same as no link
   }
