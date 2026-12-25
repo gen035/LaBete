@@ -28,7 +28,11 @@ export const useCartStore = defineStore('cart', {
   actions: {
     setCart(cart: Cart | null)                  { this.cart = cart },
     setCartError(error: unknown)                { this.error = error },
-    setCartOpened(v: boolean)                   { this.isOpened = v },
+    setCartOpened(v: boolean) {
+      this.isOpened = v
+      // A failed removal is about the drawer's content, so it goes with the drawer
+      if (!v && this.notification?.text === 'cart.removeFailed') this.notification = null
+    },
     setCartUpdating(v: boolean)                 { this.isUpdating = v },
     setCartUpdatingId(id: string | null)        { this.isUpdatingId = id },
     setNotification(n: CartNotification | null) { this.notification = n },
@@ -54,9 +58,9 @@ export const useCartStore = defineStore('cart', {
       try {
         const { preview_only: _previewOnly, ...cartItem } = item
         // swell-js types omit `errors` and leave a cart line's `id`, `price` and `quantity` optional
-        const answer = await $swell.cart.addItem(cartItem) as CartAnswer
-        if (answer.errors) {
-          this.setCartError(answer.errors)
+        const answer = await $swell.cart.addItem(cartItem) as CartAnswer | null
+        if (!answer || answer.errors) {
+          this.setCartError(answer?.errors ?? null)
           this.notifyError('cart.addFailed')
         } else {
           this.setCart(answer)

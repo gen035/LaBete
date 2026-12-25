@@ -185,6 +185,19 @@ describe('useCartStore', () => {
     expect(store.notification).toEqual(failure('cart.removeFailed'))
   })
 
+  it.each([
+    ['cart.removeFailed', null],
+    ['cart.addFailed', failure('cart.addFailed')],
+  ])('keeps the %s message as expected when the drawer closes', (text, after) => {
+    const store = useCartStore()
+    store.setCartOpened(true)
+    store.notifyError(text)
+
+    store.setCartOpened(false)
+
+    expect(store.notification).toEqual(after)
+  })
+
   it('recovers the cart of a checkout id', async () => {
     swell.cart.recover.mockResolvedValue({ items: [line] })
     const store = useCartStore()

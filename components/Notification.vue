@@ -34,10 +34,12 @@ function onFocusin(event: FocusEvent) {
 // header cart button when the earlier control can no longer take it.
 function clear(event: MouseEvent) {
   const hadFocus = root.value?.contains(document.activeElement)
+  const previous = cameFrom
+  cameFrom = undefined // the next message has its own
   cartStore.setNotification(null)
   if (!hadFocus) return
 
-  const candidates = [cameFrom, ...document.querySelectorAll<HTMLElement>('#sidebar-cart, .mobile-bar__cart, .header__cart')]
+  const candidates = [previous, ...document.querySelectorAll<HTMLElement>('#sidebar-cart, .mobile-bar__cart, .header__cart')]
   for (const candidate of candidates) {
     if (!candidate?.isConnected) continue
     focusWithRing(candidate, event.detail === 0)
