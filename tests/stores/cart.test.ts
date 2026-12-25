@@ -7,6 +7,7 @@ const swell = {
 }
 
 const line = { id: 'line-1', product_id: 'published-1', price: 45, quantity: 1 }
+const failure = (text: string) => ({ show: true, type: 'danger', dismissible: true, text })
 
 describe('useCartStore', () => {
   beforeEach(() => {
@@ -88,6 +89,7 @@ describe('useCartStore', () => {
     expect(store.cart).toEqual({ items: [line] })
     expect(store.isOpened).toBe(false)
     expect(store.isUpdating).toBe(false)
+    expect(store.notification).toEqual(failure('cart.addFailed'))
   })
 
   it('releases the updating state when the call to Swell rejects', async () => {
@@ -100,6 +102,46 @@ describe('useCartStore', () => {
     expect(store.isUpdating).toBe(false)
     expect(store.cart).toBeNull()
     expect(store.isOpened).toBe(false)
+    expect(store.notification).toEqual(failure('cart.addFailed'))
+  })
+
+  it('keeps the cart and says so when Swell refuses a removal', async () => {
+    swell.cart.removeItem.mockResolvedValue({ errors: { items: { message: 'locked' } } })
+    const store = useCartStore()
+    store.setCart({ items: [line], item_quantity: 1 })
+
+    await store.removeCartItem(line)
+
+    expect(store.cart).toEqual({ items: [line], item_quantity: 1 })
+    expect(store.notification).toEqual(failure('cart.removeFailed'))
+    expect(store.isUpdating).toBe(false)
+  })
+
+  it.each(['addCartItem', 'removeCartItem'] as const)('clears the previous message on a new %s', async (action) => {
+    swell.cart.addItem.mockResolvedValue({ items: [] })
+    swell.cart.removeItem.mockResolvedValue({ items: [] })
+    const store = useCartStore()
+    store.notifyError('cart.addFailed')
+
+    await store[action]({ id: 'line-1', product_id: 'published-1' })
+
+    expect(store.notification).toBeNull()
+  })
+
+  it.each([
+    ['load', undefined, swell.cart.get],
+    ['recovery', 'checkout-1', swell.cart.recover],
+  ])('only logs a refused %s, keeping the cart', async (_name, checkoutId, request) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    request.mockResolvedValue({ errors: { id: 'unknown' } })
+    const store = useCartStore()
+    store.setCart({ items: [line] })
+
+    await store.initializeCart({ checkoutId })
+
+    expect(store.cart).toEqual({ items: [line] })
+    expect(store.notification).toEqual({})
+    expect(log).toHaveBeenCalled()
   })
 
   it('ignores a second add while one is in progress', async () => {
@@ -140,6 +182,20 @@ describe('useCartStore', () => {
 
     expect(store.cart).toEqual({ items: [line], item_quantity: 1 })
     expect(store.isUpdating).toBe(false)
+    expect(store.notification).toEqual(failure('cart.removeFailed'))
+  })
+
+  it.each([
+    ['cart.removeFailed', null],
+    ['cart.addFailed', failure('cart.addFailed')],
+  ])('keeps the %s message as expected when the drawer closes', (text, after) => {
+    const store = useCartStore()
+    store.setCartOpened(true)
+    store.notifyError(text)
+
+    store.setCartOpened(false)
+
+    expect(store.notification).toEqual(after)
   })
 
   it('recovers the cart of a checkout id', async () => {

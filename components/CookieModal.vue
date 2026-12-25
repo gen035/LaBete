@@ -18,7 +18,7 @@
             />
             <CustomButton
                 @click="openSettings"
-                :aria-label="$t('cookie.accept')"
+                :aria-label="$t('cookie.params')"
                 :text="$t('cookie.params')"
                 icon="fa-cog"
             />

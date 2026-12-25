@@ -1,11 +1,13 @@
 export default {
   cart: {
-    already: 'Ce produit est déja dans votre panier',
+    already: 'Ce produit est déjà dans votre panier',
     addToCart: 'Ajouter',
     addToCartPending: 'Ajout en cours...',
+    addFailed: 'Ce produit n’a pas pu être ajouté à votre panier. Veuillez réessayer.',
+    removeFailed: 'Ce produit n’a pas pu être retiré de votre panier. Veuillez réessayer.',
     checkout: 'Commander',
     delete: 'Enlever',
-    empty: 'Aucun produits dans votre panier',
+    empty: 'Aucun produit dans votre panier',
     qty: 'Qte:',
     promo: 'Promotion',
     shipping: 'Livraison',
@@ -41,7 +43,7 @@ export default {
       essential_description: 'Les cookies essentiels ne collectent pas de données personnelles et ne suivent pas le comportement des utilisateurs à des fins de marketing et sont fondamentaux pour offrir une expérience utilisateur transparente et sécurisée sur les sites Web.',
       performance: 'Performance',
       performance_description: 'Les cookies de performance collectent des données sur l\'utilisation du site Web (par exemple, les pages vues) à des fins d\'analyse et d\'amélioration du site.',
-      personalisation: 'Personalisation',
+      personalisation: 'Personnalisation',
       personalisation_description: 'Les cookies de personnalisation personnalisent l\'expérience utilisateur en fonction des préférences, mais ne sont pas utilisés à des fins de marketing ou de partage de données.'
     }
   },
@@ -56,7 +58,7 @@ export default {
   },
   error: {
     title: 'Une erreur est survenue',
-    home: 'Retour à l\'acceuil',
+    home: 'Retour à l\'accueil',
     notFound: {
       text: 'Page introuvable'
     }

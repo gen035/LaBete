@@ -1,6 +1,19 @@
+// The full width of a phone.
 .notification {
   position: fixed;
   top: 50px;
-  right: 50px;
+  right: 12px;
+  left: 12px;
   z-index: $z-notification;
+
+  @include media-breakpoint-up(md) {
+    right: 50px;
+    left: auto;
+  }
+
+  // Over the open drawer, below its close button.
+  &.is-over-cart {
+    top: 72px;
+    z-index: $z-cart-notification;
+  }
 }
