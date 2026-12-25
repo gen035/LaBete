@@ -46,7 +46,7 @@ export default {
       performance: 'Performance cookies',
       performance_description: 'Performance cookies collect data on website usage (e.g., page views) for analysis and site improvement.',
       personalisation: 'Personalisation cookies',
-      personalisation_description: 'DEPersonalization cookies customize user experiences based on preferences but are not used for marketing or data sharing.SC'
+      personalisation_description: 'Personalization cookies customize user experiences based on preferences but are not used for marketing or data sharing.'
     }
   },
   blog: {

@@ -1,13 +1,13 @@
 export default {
   cart: {
-    already: 'Ce produit est déja dans votre panier',
+    already: 'Ce produit est déjà dans votre panier',
     addToCart: 'Ajouter',
     addToCartPending: 'Ajout en cours...',
     addFailed: 'Ce produit n’a pas pu être ajouté à votre panier. Veuillez réessayer.',
     removeFailed: 'Ce produit n’a pas pu être retiré de votre panier. Veuillez réessayer.',
     checkout: 'Commander',
     delete: 'Enlever',
-    empty: 'Aucun produits dans votre panier',
+    empty: 'Aucun produit dans votre panier',
     qty: 'Qte:',
     promo: 'Promotion',
     shipping: 'Livraison',
