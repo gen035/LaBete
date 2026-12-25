@@ -1,3 +1,5 @@
+import type fr from './fr'
+
 export default {
   cart: {
     already: 'This product is already in your cart',
@@ -671,4 +673,4 @@ export default {
       return: 'Return Policy'
     }
   }
-}
+} satisfies typeof fr

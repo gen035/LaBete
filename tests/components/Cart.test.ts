@@ -49,7 +49,7 @@ async function mountCart(path = '/contact') {
   app.use(router)
   app.config.globalProperties.$t = (key: string) => key
   app.component('ClientOnly', (_props, { slots }) => slots.default?.())
-  app.component('CustomButton', () => h('button'))
+  app.component('CustomButton', (_props, { attrs }) => h('button', { disabled: attrs.disabled }))
   app.component('NuxtLink', RouterLink)
   const root = document.body.appendChild(document.createElement('div'))
   app.mount(root)
@@ -222,9 +222,18 @@ describe('Cart drawer', () => {
     const controls = root.querySelectorAll('.cart__item a, .cart__item button, .cart__item [tabindex]')
 
     expect(controls).toHaveLength(1)
-    expect(controls[0].getAttribute('aria-label')).toBe('cart.unavailable, cart.delete Bijou de test')
-    controls[0].dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(controls[0]!.getAttribute('aria-label')).toBe('cart.unavailable, cart.delete Bijou de test')
+    controls[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     expect(removeItem).toHaveBeenCalledWith('line-1')
+  })
+
+  it.each([['an available', 3, false], ['an unavailable', 0, true]])('disables checkout or not with %s product', async (_kind, stock, disabled) => {
+    items = [line('line-1', 3), line('line-2', stock)]
+    const { root, open } = await mountCart()
+    await new Promise(resolve => setTimeout(resolve))
+    await open()
+
+    expect(root.querySelector<HTMLButtonElement>('.cart__footer button')!.disabled).toBe(disabled)
   })
 
   it.each([['an available', 3], ['an unavailable', 0]])('ignores a repeated Enter on the delete control of %s product', async (_kind, stock) => {
@@ -243,7 +252,7 @@ describe('Cart drawer', () => {
 
 describe('Cart drawer focus after a removal', () => {
   const controlOf = (root: Element, index: number) =>
-    root.querySelectorAll<HTMLButtonElement>('.cart__items button')[index]
+    root.querySelectorAll<HTMLButtonElement>('.cart__items button')[index]!
   const settle = () => new Promise(resolve => setTimeout(resolve))
 
   async function openWithThree() {

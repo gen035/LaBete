@@ -37,7 +37,7 @@
                 <div class="row g-0">
                   <div
                     class="col-4 cart__image"
-                    :style="{ backgroundImage: `url(${item.product.images[0].file.url})` }"
+                    :style="imageStyle(item.product)"
                   />
                   <div class="col-8">
                     <div class="card-body d-flex flex-column justify-content-between">
@@ -97,7 +97,6 @@
           <div class="row">
             <div class="col-12 text-center">
               <CustomButton
-                :aria="$t('cart.checkout')"
                 :url="cartStore.getCart?.checkout_url"
                 :disabled="isCheckoutDisabled"
                 target="_self"
@@ -116,6 +115,7 @@
 <script setup lang="ts">
 import { useCartStore } from '~/stores/cart'
 import { focusWithRing } from '~/utils/focus'
+import type { CartItem, Product } from '~/types/swell'
 
 const cartStore = useCartStore()
 const mainStore = useMainStore()
@@ -126,10 +126,15 @@ const formatPrice = usePriceFormat()
 const localePath = useLocalePath()
 const route = useRoute()
 
-const isUnavailable = (item: any) => item.product.stock_level <= 0
-const shortName = (item: any) => item.product.name && item.product.name.substring(0, 20) + '...'
-const deleteLabel = (item: any) => `${t('cart.delete')} ${item.product.name}`
-const productPath = (item: any) => localePath({ name: 'products-product-slug', params: { slug: item.product.slug } })
+// A missing level is NaN, so available; `null` counts as 0, so unavailable.
+const isUnavailable = (item: CartItem) => Number(item.product?.stock_level) <= 0
+const shortName = (item: CartItem) => item.product?.name && item.product.name.substring(0, 20) + '...'
+const deleteLabel = (item: CartItem) => `${t('cart.delete')} ${item.product?.name}`
+const productPath = (item: CartItem) => localePath({ name: 'products-product-slug', params: { slug: item.product?.slug } })
+function imageStyle(product: Product) {
+  const url = product.images?.[0]?.file?.url
+  return url ? { backgroundImage: `url(${url})` } : undefined
+}
 
 function onProductClick(event: MouseEvent, path: string) {
   // The link prevents default for the clicks it handles itself (not with a modifier key).
@@ -145,7 +150,7 @@ function ignoreRepeat(event: KeyboardEvent) {
 
 // After a removal the focused control is gone: move to the delete control now in its
 // place, else the previous one, else the drawer.
-async function removeItem(item: any, event: MouseEvent) {
+async function removeItem(item: CartItem, event: MouseEvent) {
   const control = event.currentTarget as HTMLElement
   const deleteControls = () => [...drawer.value?.querySelectorAll<HTMLElement>('.cart__items button') ?? []]
   const index = deleteControls().indexOf(control)
@@ -154,7 +159,7 @@ async function removeItem(item: any, event: MouseEvent) {
   await nextTick()
 
   // Failed or ignored, so the control stays; or the user has moved on.
-  if (!cartStore.getCartOpened || cartStore.getCartProducts.some((other: any) => other.id === item.id)) return
+  if (!cartStore.getCartOpened || cartStore.getCartProducts.some(other => other.id === item.id)) return
   const active = document.activeElement
   if (active && active !== document.body) return
 
@@ -213,13 +218,13 @@ watch(() => cartStore.getCartOpened, (opened) => {
 watch(() => route.fullPath, close)
 
 const isCheckoutDisabled = computed(() => {
-  return cartStore.getCartProducts.some((item: any) => item.product && item.product.stock_level <= 0)
+  return cartStore.getCartProducts.some(item => item.product && isUnavailable(item))
 })
 
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
-  const { checkout: checkoutId } = route.query
-  cartStore.initializeCart({ checkoutId: checkoutId as string | undefined })
+  const { checkout } = route.query
+  cartStore.initializeCart({ checkoutId: typeof checkout === 'string' ? checkout : undefined })
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>

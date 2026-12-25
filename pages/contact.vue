@@ -85,9 +85,10 @@
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { asText } from '@prismicio/client'
-import { contactChannel } from '~/utils/contactChannel'
+import type { ContactData, SeoDocument, WithSeo } from '~/types/prismic'
+import { contactChannel, type ContactChannel } from '~/utils/contactChannel'
 
 defineI18nRoute({
   paths: {
@@ -103,20 +104,21 @@ const localePath = useLocalePath()
 const { data: content } = useAsyncData(`contact-${locale.value}`, async () => {
   try {
     const docs = await $prismic.client.getAllByType('contact', { lang: `${locale.value}-ca` })
-    if (!docs.length) return null
-    const doc = docs[0].data
+    const [first] = docs
+    if (!first) return null
+    const doc: WithSeo<ContactData> = first.data
     if (doc.seo?.id) {
-      const seoDoc = await $prismic.client.getByID(doc.seo.id, { lang: '*' }).catch(() => null)
+      const seoDoc = await $prismic.client.getByID<SeoDocument>(doc.seo.id, { lang: '*' }).catch(() => null)
       doc._seo = seoDoc?.data ?? null
     }
     return doc
   } catch (err) {
-    console.error('[contact] Failed to fetch Prismic data:', err?.message || String(err))
+    console.error('[contact] Failed to fetch Prismic data:', (err instanceof Error && err.message) || String(err))
     return null
   }
 })
 
-const icons = {
+const icons: Record<ContactChannel, string> = {
   phone: 'fa-phone',
   email: 'fa-envelope',
   messenger: 'fa-message',
@@ -127,18 +129,18 @@ const icons = {
 
 const title = computed(() => asText(content.value?.title ?? []))
 const cards = computed(() => (content.value?.contact_items ?? [])
-  .filter(item => item.link?.url)
-  .map((item) => {
-    const { url } = item.link
+  .flatMap((item) => {
+    const url = item.link?.url
+    if (!url) return []
     const channel = contactChannel(url)
-    return {
+    return [{
       url,
       channel,
       icon: icons[channel],
       external: /^https?:/i.test(url),
       label: asText(item.label ?? []),
       text: asText(item.display_text ?? []) || asText(item.handle ?? [])
-    }
+    }]
   }))
 
 useHead(computed(() => ({

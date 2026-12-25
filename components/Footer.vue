@@ -84,6 +84,7 @@ const logo = computed(() => mainStore.settings?.header_logo)
 
 // Same wording as the header menu and the top bar, keyed by route name.
 const labels = computed<Record<string, string>>(() => ({
+  // vue-i18n types `tm` as a generic message value, not the array it returns
   ...Object.fromEntries((tm('nav.links') as { name: string, text: string }[]).map(link => [rt(link.name), rt(link.text)])),
   contact: t('top.contact.text'),
 }))

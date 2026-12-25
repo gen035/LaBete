@@ -14,7 +14,7 @@ describe('useProductStore', () => {
 
   it('setRecommended updates state', () => {
     const store = useProductStore()
-    const products = [{ id: '1' }, { id: '2' }]
+    const products = [{ id: '1', name: 'Ring' }, { id: '2', name: 'Cuff' }]
     store.setRecommended(products)
     expect(store.recommended).toEqual(products)
   })

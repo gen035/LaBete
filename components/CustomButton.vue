@@ -1,5 +1,5 @@
 <template>
-    <button :disabled="disabled" :arial-label="aria" :class="['button', {'button--disabled' : disabled}, `button--${size}`]" v-on:click="click">
+    <button :disabled="disabled" :class="['button', {'button--disabled' : disabled}, `button--${size}`]" v-on:click="openUrl">
     <p class="button__text">
       {{text}}
     </p>
@@ -8,48 +8,21 @@
     </div>
   </button>
 </template>
-<script>
-export default {
-  props: {
-    aria: {
-      type: String,
-      required: false
-    },
-    text: {
-      type: String,
-      required: false
-    },
-    url: {
-      type: String,
-      required: false,
-    },
-    target: {
-      type: String,
-      required: false,
-    },
-    disabled: {
-      type: Boolean,
-      default: false
-    },
-    icon: {
-      type: String,
-      required: true,
-      default: 'fa-shopping-cart'
-    },
-    size: {
-      type: String,
-      required: false,
-      default: ''
-    }
-  },
-  methods: {
-    click() {
-      if(!this.url)  {
-        return;
-      }
+<script setup lang="ts">
+// No `click` emit: a parent's listener falls through to the button and gets the native event.
+const props = withDefaults(defineProps<{
+  text?: string
+  url?: string
+  target?: string
+  disabled?: boolean
+  icon: string
+  size?: string
+}>(), {
+  icon: 'fa-shopping-cart',
+  size: '',
+})
 
-      window.open(this.url, this.target);
-    }
-  }
+function openUrl() {
+  if (props.url) window.open(props.url, props.target)
 }
 </script>

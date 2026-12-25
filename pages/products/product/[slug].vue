@@ -10,10 +10,11 @@
             <Carousel v-if="product && product.images && product.images.length > 0" :wrap-around="true" :items-to-show="1" :style="{ '--gallery-ratio': galleryRatio }">
               <Slide v-for="(image, index) in product.images" :key="index">
                 <!-- First photo is the LCP element: server-render it and fetch it first instead of lazy-loading a placeholder. -->
-                <img v-if="index === 0" :src="withSwellImageWidth(image.file.url, 750)" :srcset="imageSrcset(image.file.url)" :sizes="IMAGE_SIZES" :alt="`${product.name} - ${index}`" fetchpriority="high"/>
-                <v-lazy-image v-else :src="withSwellImageWidth(image.file.url, 750)" :srcset="imageSrcset(image.file.url)" :sizes="IMAGE_SIZES" :alt="`${product.name} - ${index}`" src-placeholder="/product_placeholder.jpg"/>
+                <img v-if="index === 0" :src="imageSrc(image.file?.url)" :srcset="imageSrcset(image.file?.url)" :sizes="IMAGE_SIZES" :alt="`${product.name} - ${index}`" fetchpriority="high"/>
+                <v-lazy-image v-else :src="imageSrc(image.file?.url)" :srcset="imageSrcset(image.file?.url)" :sizes="IMAGE_SIZES" :alt="`${product.name} - ${index}`" src-placeholder="/product_placeholder.jpg"/>
               </Slide>
               <template v-if="product.images.length > 1" #addons>
+                <!-- @vue-expect-error vue3-carousel types require a `class` prop, which is only an optional attribute -->
                 <Navigation />
                 <Pagination />
               </template>
@@ -22,15 +23,15 @@
             <img v-if="$i18n.locale === 'en'" src="~/assets/images/quebec_en.png" class="product__badge" />
           </div>
           <div class="col-md-6 offset-lg-1 product__detail d-lg-flex flex-lg-column">
-            <div v-if="product && product.stock_level <= 0" class="mb-2 product__price price price--sold">
+            <div v-if="product && Number(product.stock_level) <= 0" class="mb-2 product__price price price--sold">
               <span>{{$t('product.sold')}}</span>
             </div>
             <h1 class="product__title">{{product?.name}}</h1>
             <div class="product__description order-lg-2" v-html="product?.description" />
-            <div v-if="product && product.stock_level > 0" class="product__buy order-lg-1">
-              <div v-if="!product.sale" class="product__price price">{{ formatPrice(product.price) }}</div>
+            <div v-if="product && Number(product.stock_level) > 0" class="product__buy order-lg-1">
+              <div v-if="!product.sale" class="product__price price">{{ formatPrice(Number(product.price)) }}</div>
               <div v-else class="product__price price price--sale">
-                <span>{{ formatPrice(product.price) }}</span>
+                <span>{{ formatPrice(Number(product.price)) }}</span>
                 <s v-if="product.orig_price != null" class="price__original">{{ formatPrice(product.orig_price) }}</s>
               </div>
               <AddToCart v-if="product.preview_only !== true" :product="product" />
@@ -47,7 +48,7 @@
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { Carousel, Slide, Pagination, Navigation } from 'vue3-carousel'
 import { withSwellImageWidth } from '~/utils/swellImage'
 import { productDescription, productImageUrls, productJsonLd, productTitle } from '~/utils/productSeo'
@@ -56,8 +57,10 @@ import 'vue3-carousel/dist/carousel.css'
 
 // Rendered gallery width: col-lg-5 in container-lg at lg/xl/xxl, col-md-6 / full width below. Swell originals top out around 1000px wide.
 const IMAGE_SIZES = '(min-width: 1400px) 526px, (min-width: 1200px) 451px, (min-width: 992px) 376px, (min-width: 768px) calc(50vw - 24px), calc(100vw - 24px)'
-const imageSrcset = url =>
-  `${withSwellImageWidth(url, 750)} 750w, ${withSwellImageWidth(url, 1000)} 1000w`
+// An image without a URL shows the placeholder
+const imageSrc = (url: string | undefined) => withSwellImageWidth(url, 750) ?? '/product_placeholder.jpg'
+const imageSrcset = (url: string | undefined) =>
+  url ? `${withSwellImageWidth(url, 750)} 750w, ${withSwellImageWidth(url, 1000)} 1000w` : undefined
 
 defineI18nRoute({
   paths: {
@@ -84,7 +87,7 @@ const productStore = useProductStore()
 
 const { data: product } = useAsyncData(`product-${locale.value}-${route.params.slug}`, async (nuxtApp) => {
   try {
-    const p = await productApi.get(route.params.slug, {
+    const p = await productApi.get(String(route.params.slug), {
       expand: ['cross_sells', 'up_sells']
     })
 
@@ -100,7 +103,7 @@ const { data: product } = useAsyncData(`product-${locale.value}-${route.params.s
 
     return p || null
   } catch (err) {
-    console.error('[product] Failed to fetch product:', err?.message || String(err))
+    console.error('[product] Failed to fetch product:', (err instanceof Error && err.message) || String(err))
     return null
   }
 })

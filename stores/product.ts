@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import { useProductApi, type ProductRecord } from '~/composables/useProductApi'
+import { useProductApi } from '~/composables/useProductApi'
+import type { Product } from '~/types/swell'
 
 type RecommendationRef = {
   product_id?: string
@@ -7,12 +8,12 @@ type RecommendationRef = {
 
 export const useProductStore = defineStore('product', {
   state: () => ({
-    recommended: null as ProductRecord[] | null,
+    recommended: null as Product[] | null,
     error:       null as unknown,
   }),
 
   actions: {
-    setRecommended(products: ProductRecord[] | null) { this.recommended = products },
+    setRecommended(products: Product[] | null) { this.recommended = products },
 
     async fetchProductsBySlugs(products: RecommendationRef[]) {
       const productApi = useProductApi()
@@ -26,15 +27,16 @@ export const useProductStore = defineStore('product', {
           .map(product => product.product_id)
           .filter((id): id is string => Boolean(id))
         const fetched = await Promise.all(
-          ids.map(async (id): Promise<ProductRecord | null> => {
+          ids.map(async (id): Promise<Product | null> => {
             try {
-              const response = await productApi.get(id)
+              // A response may wrap the product in a `results` list
+              const response: (Product & { results?: Product[] }) | null = await productApi.get(id)
               if (!response) return null
               const results = response.results
               if (Array.isArray(results)) {
                 const first = results[0]
                 return first && typeof first === 'object' && !Array.isArray(first)
-                  ? first as ProductRecord
+                  ? first
                   : null
               }
               return response
@@ -45,7 +47,7 @@ export const useProductStore = defineStore('product', {
         )
 
         const valid = fetched
-          .filter((product): product is ProductRecord =>
+          .filter((product): product is Product =>
             product !== null && typeof product.stock_level === 'number' && product.stock_level > 0,
           )
           .slice(0, 3)

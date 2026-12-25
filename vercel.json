@@ -1,6 +1,6 @@
 {
   "framework": "nuxtjs",
-  "buildCommand": "yarn build",
+  "buildCommand": "yarn typecheck && yarn build",
   "devCommand": "yarn dev",
   "installCommand": "yarn install"
 }

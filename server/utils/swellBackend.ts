@@ -1,5 +1,6 @@
 import { $fetch } from 'ofetch'
 import { createError } from 'h3'
+import type { Product, ProductListResponse } from '~/types/swell'
 
 const SWELL_BACKEND_URL = 'https://api.swell.store'
 export const SWELL_PRODUCT_EXPAND = 'cross_sells,up_sells'
@@ -11,18 +12,13 @@ export interface SwellProductListQuery {
   categories?: string
 }
 
-export type SwellProduct = Record<string, unknown>
-
-export interface SwellProductListResponse {
-  results: SwellProduct[]
-  count?: number
-  page?: number
-  page_count?: number
-  [key: string]: unknown
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function isRecord(value: unknown): value is SwellProduct {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
+// The only check on a product Swell returns: its fields are trusted to match the swell-js type.
+function isProductObject(value: unknown): value is Product {
+  return isRecord(value)
 }
 
 interface SwellRuntimeConfig {
@@ -79,23 +75,23 @@ async function backendRequest(
   }
 }
 
-export function normalizeSwellProduct(product: unknown): SwellProduct | null {
-  if (!isRecord(product)) return null
+export function normalizeSwellProduct(product: unknown): Product | null {
+  if (!isProductObject(product)) return null
   return {
     ...product,
     preview_only: product.active === false,
   }
 }
 
-export function normalizeSwellProductList(response: unknown): SwellProductListResponse {
+export function normalizeSwellProductList(response: unknown): ProductListResponse {
   const responseObject = isRecord(response) ? response : {}
   const products = Array.isArray(responseObject.results)
     ? responseObject.results
         .map(normalizeSwellProduct)
-        .filter((product): product is SwellProduct => product !== null)
+        .filter((product): product is Product => product !== null)
     : []
 
-  const normalized: SwellProductListResponse = { results: products }
+  const normalized: ProductListResponse = { results: products }
   if (typeof responseObject.count === 'number') normalized.count = responseObject.count
   if (typeof responseObject.page === 'number') normalized.page = responseObject.page
   if (typeof responseObject.page_count === 'number') normalized.page_count = responseObject.page_count

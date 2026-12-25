@@ -10,6 +10,8 @@ export default defineConfig({
     alias: {
       '~': root,
       '@': root,
+      // The Vue compiler turns a template's `~/assets/…` into an `assets/…` import
+      assets: `${root}assets`,
     },
   },
   test: {

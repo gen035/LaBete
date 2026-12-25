@@ -21,46 +21,23 @@
     </div>
   </section>
 </template>
-<script>
-  import { asHTML } from '@prismicio/client'
-  export default {
-    props: {
-      block: {
-        type: Object,
-        required: true,
-        default: () => ({})
-      },
-      size: {
-        type: String,
-        required: false,
-        default: "standard"
-      },
-      imageType: {
-        type: String,
-        required: false,
-        default: "background"
-      },
-      index: {
-        type: Number,
-        required: true,
-        default: "0"
-      },
-      placeholder: {
-        type: String,
-        required: false,
-        default: "horizontal"
-      }
-    },
-    setup() {
-      return { asHTML }
-    },
-    computed: {
-      isOdd() {
-        if (this.index % 2 === 1) {
-          return 'flex-row-reverse';
-        }
-        return ''
-      },
-    },
-  }
+<script setup lang="ts">
+import { computed } from 'vue'
+import { asHTML } from '@prismicio/client'
+import type { ResolvedHomePageBlockData } from '~/types/prismic'
+
+const props = withDefaults(defineProps<{
+  block: ResolvedHomePageBlockData
+  size?: string
+  imageType?: string
+  index?: number
+  placeholder?: string
+}>(), {
+  size: 'standard',
+  imageType: 'background',
+  index: 0,
+  placeholder: 'horizontal',
+})
+
+const isOdd = computed(() => props.index % 2 === 1 ? 'flex-row-reverse' : '')
 </script>

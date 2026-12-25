@@ -6,30 +6,20 @@
     </div>
   </div>
 </template>
-<script>
-  export default {
-    setup() {
-      const cartStore = useCartStore()
-      return { cartStore }
-    },
-    methods: {
-      clear() {
-        this.cartStore.setNotification(null);
-      }
-    },
-    computed: {
-      show() {
-        return this.cartStore.getNotification && this.cartStore.getNotification.show;
-      },
-      type() {
-        return this.cartStore.getNotification && this.cartStore.getNotification.type || 'success';
-      },
-      dismissible() {
-        return this.cartStore.getNotification && this.cartStore.getNotification.dismissible;
-      },
-      text() {
-        return this.cartStore.getNotification && this.cartStore.getNotification.text;
-      },
-    },
-  }
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useCartStore, type CartNotification } from '~/stores/cart'
+
+const cartStore = useCartStore()
+// The store starts with `{}` and `clear` sets `null`, so every read allows for both.
+const notification = computed<CartNotification | null>(() => cartStore.getNotification)
+
+const show = computed(() => notification.value?.show)
+const type = computed(() => notification.value?.type || 'success')
+const dismissible = computed(() => notification.value?.dismissible)
+const text = computed(() => notification.value?.text)
+
+const clear = () => {
+  cartStore.setNotification(null)
+}
 </script>

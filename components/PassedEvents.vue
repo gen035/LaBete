@@ -9,8 +9,8 @@
               <button
                 type="button"
                 class="pill pill--light"
-                :class="{ 'is-active': item.year === activeYear.year }"
-                :aria-pressed="item.year === activeYear.year"
+                :class="{ 'is-active': item.year === activeYear?.year }"
+                :aria-pressed="item.year === activeYear?.year"
                 data-track=""
                 data-track-category="events-previous"
                 data-track-action="click"
@@ -22,7 +22,7 @@
             </li>
           </ul>
           <ul class="passed-events__list">
-            <li v-for="(event, index) in activeYear.events" :key="index" class="passed-events__item">
+            <li v-for="(event, index) in activeYear?.events" :key="index" class="passed-events__item">
               {{ event.name }}
             </li>
           </ul>
@@ -32,17 +32,13 @@
   </section>
 </template>
 
-<script setup>
-const props = defineProps({
-  title: {
-    type: String,
-    default: ''
-  },
+<script setup lang="ts">
+const props = withDefaults(defineProps<{
+  title?: string
   // [{ year: '2026', events: [{ name }] }], any order
-  years: {
-    type: Array,
-    required: true
-  }
+  years: { year: string, events: { name: string }[] }[]
+}>(), {
+  title: ''
 })
 
 // Most recent first; years without events are not offered.
@@ -50,6 +46,6 @@ const visibleYears = computed(() => props.years
   .filter(item => item.events.length > 0)
   .sort((a, b) => Number(b.year) - Number(a.year)))
 
-const selectedYear = ref(null)
+const selectedYear = ref<string | null>(null)
 const activeYear = computed(() => visibleYears.value.find(item => item.year === selectedYear.value) ?? visibleYears.value[0])
 </script>
