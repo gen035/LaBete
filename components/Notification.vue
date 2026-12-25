@@ -8,17 +8,10 @@
 </template>
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useCartStore } from '~/stores/cart'
-
-// The store starts with `{}` and `clear` sets `null`, so every read allows for both.
-type CartNotification = {
-  show?: boolean
-  type?: 'success' | 'danger'
-  dismissible?: boolean
-  text?: string
-}
+import { useCartStore, type CartNotification } from '~/stores/cart'
 
 const cartStore = useCartStore()
+// The store starts with `{}` and `clear` sets `null`, so every read allows for both.
 const notification = computed<CartNotification | null>(() => cartStore.getNotification)
 
 const show = computed(() => notification.value?.show)

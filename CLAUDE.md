@@ -5,7 +5,7 @@ La Bête: bilingual (fr-CA default, en-CA) server-rendered storefront for handma
 ## Environment
 
 - **Node 22 is required** (`.nvmrc` = 22, `engines` = `>=22.22.3 <23`). Run `nvm use` first; under Node 18 Vite/rolldown crash with `node:util does not provide an export named 'styleText'`.
-- Package manager: **yarn** (`yarn.lock`, `vercel.json` uses `yarn install` / `yarn build`). Do not add `package-lock.json`.
+- Package manager: **yarn** (`yarn.lock`, `vercel.json` uses `yarn install` / `yarn typecheck && yarn build`, so a type error blocks the deployment). Do not add `package-lock.json`.
 - `.env` (gitignored) must provide `SWELL_STORE_ID`, `SWELL_PUBLIC_KEY`, `SWELL_SECRET_KEY`. `VERCEL_ENV` controls production vs preview behaviour (see Swell below). Never print or commit secrets.
 
 ## Commands
@@ -19,26 +19,28 @@ La Bête: bilingual (fr-CA default, en-CA) server-rendered storefront for handma
 | Tests (single run) | `yarn vitest run` / `yarn vitest run tests/stores/cart.test.ts` |
 | SCSS lint (naming, colours, breakpoints, transitions) | `yarn lint:sass` |
 | Regenerate `.nuxt` types | `yarn postinstall` (`nuxt prepare`) |
+| Type check (strict, `.ts` and `.vue`) | `yarn typecheck` |
 
-No ESLint or typecheck script is defined.
+No ESLint script is defined.
 
 ## Layout
 
 - `pages/` – routes. Each page calls `defineI18nRoute({ paths: { fr, en } })` (i18n `customRoutes: 'page'`), e.g. `/produits/produit/[slug]` ↔ `/products/product/[slug]`. Add both paths for every new page.
-- `components/` – auto-imported Vue components (mix of `<script setup>` and Options API).
+- `components/` – auto-imported Vue components, all `<script setup lang="ts">`.
 - `stores/` – Pinia stores (`main`, `cart`, `product`). The `store/` dir is an empty Nuxt 2 leftover.
 - `composables/` – `useProductApi` (Swell product source switch), `usePriceFormat` (locale-aware CAD formatting).
-- `utils/` – `productSeo.ts` (meta/JSON-LD), `swellImage.ts` (`withSwellImageWidth`), `productConstants.js` (localized category slug maps).
+- `utils/` – `productSeo.ts` (meta/JSON-LD), `swellImage.ts` (`withSwellImageWidth`), `eventDates.ts` (Montreal calendar days), `contactChannel.ts`, `focus.ts`.
+- `types/` – shared types. `prismic.ts`: one `…Data` / `…Document` pair per Prismic custom type, written by hand and wired into `$prismic.client`; update it when a model changes in Prismic, the compiler cannot notice. Pass the type for linked documents: `getByID<SeoDocument>(id, { lang: '*' })`. `swell.ts`: `Product`, `ProductListResponse`, `Category`, `Cart`, `CartItem`. `v-lazy-image.d.ts`: that package ships no types.
 - `server/api/products/` + `server/utils/swellBackend.ts` – preview-only Swell Backend API proxy.
 - `plugins/` – `01.swell.ts` (init swell-js, re-init on locale switch, provides `$swell`), `02.init.server.ts` (loads Swell categories + Prismic `settings`/`newslettermodal`/`message_modal` into the main store). No Bootstrap JS is loaded: the cart drawer, modals, mobile menu and previous-events year filter are handled by the components themselves, so `data-bs-*` attributes do nothing.
-- `locales/fr.js`, `locales/en.js` – UI strings; keep keys in sync in both files.
+- `locales/fr.ts`, `locales/en.ts` – UI strings; a key missing from either file is a type error.
 - `assets/styles/` – SCSS entry `application.scss`, in this order:
   - Bootstrap `functions`, then `config/_settings.scss`, then only the Bootstrap partials the templates use (grid, utilities, reboot, type, form-check, card, alert, progress, close, offcanvas, transitions, helpers). Using a new Bootstrap component means adding its partial there first.
   - `config/_settings.scss` holds every shared value: colours (brand gold `$gold: #bb9842`, `$color-alert`, `$overlay-bg`, …), fonts (`$font-sans`, `$font-serif`), font sizes (`$text-xs` … `$text-3xl`), `$radius`/`$radius-pill`, durations (`$duration-fast|base|slow`), z-index layers (`$z-*`), and the Bootstrap configuration (`$primary: $gold`, `$border-radius: $radius`, `$headings-font-family: $font-serif`). Because it loads before Bootstrap's variables, any name Bootstrap also defines (`$font-size-base`, `$transition-base`, `$red`, …) reconfigures Bootstrap: avoid those names unless that is the intent.
   - `base/`, then `modules/` (shared blocks `_dialog.scss`, `_price.scss` and `_pill.scss` first, then one partial per component), then `specific/` (one partial per page).
   - Fonts (Assistant 400/600/700, PT Serif) load from Google Fonts via `<link>` tags in `nuxt.config.ts`, not a CSS `@import`.
 - `public/` – static assets served at `/` (favicons, Font Awesome, `ga.js`, placeholders).
-- Legacy / ignore: `static/`, `dist/`, `middleware/*.js` (Nuxt 2 signatures, not used), `modules/` (empty), `.output/`, `yarn-error.log`.
+- Legacy / ignore: `static/`, `dist/`, `modules/` (empty), `.output/`, `yarn-error.log`.
 
 ## Swell (commerce)
 
@@ -62,12 +64,13 @@ No ESLint or typecheck script is defined.
 - Stores: `setActivePinia(createPinia())` in `beforeEach`, mock `$swell` via a stubbed `useNuxtApp`.
 - Components: render with `createSSRApp` + `renderToString`, stubbing child components (`AddToCart`, `ClientOnly`) and `$t`/`$i18n`.
 - Tests live in `tests/{components,composables,server,stores,utils}` mirroring the source tree.
-- Known failure: `tests/components/ProductCard.test.ts` doesn't load because plain Vite can't resolve the `~/assets/images/quebec_fr.png` import in `ProductCard.vue`; the other test files pass.
+- `vitest.config.ts` aliases `assets`, because the Vue compiler turns a template's `~/assets/…` into an `assets/…` import.
 
 ## Conventions
 
 - Code style: 2-space indent, single quotes, no semicolons in TS/Vue.
-- New logic in TypeScript and `<script setup>` where practical; match the file's existing style when editing.
+- TypeScript only: `.ts` files and `<script setup lang="ts">` with type-based `defineProps`. No `any`, `@ts-ignore` or `@ts-nocheck`; a cast or `@ts-expect-error` is only for a library's typing fault, named in a comment.
+- `CustomButton` must not declare a `click` emit: parents rely on the native event reaching the button.
 - User-facing text goes through `$t()` with entries in both locale files; Prismic-authored copy stays in Prismic.
 - Format prices with `usePriceFormat()`, never by string concatenation.
 - SCSS (enforced by `yarn lint:sass`):

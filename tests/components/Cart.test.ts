@@ -49,7 +49,7 @@ async function mountCart(path = '/contact') {
   app.use(router)
   app.config.globalProperties.$t = (key: string) => key
   app.component('ClientOnly', (_props, { slots }) => slots.default?.())
-  app.component('CustomButton', () => h('button'))
+  app.component('CustomButton', (_props, { attrs }) => h('button', { disabled: attrs.disabled }))
   app.component('NuxtLink', RouterLink)
   const root = document.body.appendChild(document.createElement('div'))
   app.mount(root)
@@ -225,6 +225,15 @@ describe('Cart drawer', () => {
     expect(controls[0]!.getAttribute('aria-label')).toBe('cart.unavailable, cart.delete Bijou de test')
     controls[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     expect(removeItem).toHaveBeenCalledWith('line-1')
+  })
+
+  it.each([['an available', 3, false], ['an unavailable', 0, true]])('disables checkout or not with %s product', async (_kind, stock, disabled) => {
+    items = [line('line-1', 3), line('line-2', stock)]
+    const { root, open } = await mountCart()
+    await new Promise(resolve => setTimeout(resolve))
+    await open()
+
+    expect(root.querySelector<HTMLButtonElement>('.cart__footer button')!.disabled).toBe(disabled)
   })
 
   it.each([['an available', 3], ['an unavailable', 0]])('ignores a repeated Enter on the delete control of %s product', async (_kind, stock) => {
