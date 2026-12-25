@@ -82,13 +82,13 @@
           <div v-else class="cart__empty text-center mt-5">{{ $t('cart.empty') }}</div>
         </div>
         <div class="cart__footer container">
-          <div v-if="cartStore.getCart?.discount_total" class="row">
+          <div v-if="totals.discount" class="row">
             <div class="col-6">{{ $t('cart.promo') }}</div>
-            <div class="col-6 text-right">-{{ formatPrice(cartStore.getCart?.discount_total || 0) }}</div>
+            <div class="col-6 text-right">-{{ formatPrice(totals.discount) }}</div>
           </div>
           <div class="row">
             <div class="col-6">{{ $t('cart.subtotal') }}</div>
-            <div class="col-6 text-right">{{ formatPrice(cartStore.getCart?.sub_total || 0) }}</div>
+            <div class="col-6 text-right">{{ formatPrice(totals.subtotal) }}</div>
           </div>
           <div class="row">
             <div class="col-6">{{ $t('cart.shipping') }}</div>
@@ -114,6 +114,7 @@
 
 <script setup lang="ts">
 import { useCartStore } from '~/stores/cart'
+import { cartTotals } from '~/utils/cartTotals'
 import { focusWithRing } from '~/utils/focus'
 import type { CartItem, Product } from '~/types/swell'
 
@@ -125,6 +126,7 @@ const { t } = useI18n()
 const formatPrice = usePriceFormat()
 const localePath = useLocalePath()
 const route = useRoute()
+const totals = computed(() => cartTotals(cartStore.getCart))
 
 // A line without a level is not known to be out of stock
 const isUnavailable = (item: CartItem) => item.product?.stock_level != null && item.product.stock_level <= 0
