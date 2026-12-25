@@ -61,20 +61,50 @@ describe('AddToCart availability', () => {
   })
 
   // The real CustomButton: the click handler needs the native event from its button.
-  it('adds the product once on click and keeps focus on the button', () => {
-    vi.stubGlobal('useRuntimeConfig', () => ({ public: { swellPreview: false } }))
-    const app = createApp(AddToCart, { product: { id: 'published-1', stock_status: 'in_stock' } })
+  function mountButton(product: Record<string, unknown> = {}, isNonProduction = false) {
+    addCartItem.mockClear()
+    vi.stubGlobal('useRuntimeConfig', () => ({ public: { swellPreview: isNonProduction } }))
+    const app = createApp(AddToCart, { product: { id: 'published-1', stock_status: 'in_stock', ...product } })
     app.config.globalProperties.$t = (key: string) => key
     app.component('CustomButton', CustomButton)
     const root = document.body.appendChild(document.createElement('div'))
     app.mount(root)
-    const button = root.querySelector('button')!
+    const unmount = () => {
+      app.unmount()
+      root.remove()
+    }
+    return { button: root.querySelector('button')!, unmount }
+  }
+
+  it('adds the product once on click and keeps focus on the button', () => {
+    const { button, unmount } = mountButton()
 
     button.click()
 
     expect(addCartItem).toHaveBeenCalledExactlyOnceWith({ product_id: 'published-1', quantity: 1, preview_only: false })
     expect(document.activeElement).toBe(button)
-    app.unmount()
-    root.remove()
+    unmount()
+  })
+
+  it('marks a draft as preview only', () => {
+    const { button, unmount } = mountButton({ preview_only: true })
+
+    button.click()
+
+    expect(addCartItem).toHaveBeenCalledExactlyOnceWith({ product_id: 'published-1', quantity: 1, preview_only: true })
+    unmount()
+  })
+
+  it.each([
+    ['outside production', {}, true],
+    ['for a sold-out product', { stock_status: 'out_of_stock' }, false],
+  ])('adds nothing %s even from a button forced enabled', (_case, product, isNonProduction) => {
+    const { button, unmount } = mountButton(product, isNonProduction)
+    button.disabled = false
+
+    button.click()
+
+    expect(addCartItem).not.toHaveBeenCalled()
+    unmount()
   })
 })

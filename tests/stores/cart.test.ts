@@ -3,7 +3,7 @@ import { setActivePinia, createPinia } from 'pinia'
 import { useCartStore } from '~/stores/cart'
 
 const swell = {
-  cart: { addItem: vi.fn(), removeItem: vi.fn() },
+  cart: { addItem: vi.fn(), removeItem: vi.fn(), get: vi.fn(), recover: vi.fn() },
 }
 
 const line = { id: 'line-1', product_id: 'published-1', price: 45, quantity: 1 }
@@ -140,5 +140,27 @@ describe('useCartStore', () => {
 
     expect(store.cart).toEqual({ items: [line], item_quantity: 1 })
     expect(store.isUpdating).toBe(false)
+  })
+
+  it('recovers the cart of a checkout id', async () => {
+    swell.cart.recover.mockResolvedValue({ items: [line] })
+    const store = useCartStore()
+
+    await store.initializeCart({ checkoutId: 'checkout-1' })
+
+    expect(swell.cart.recover.mock.calls).toEqual([['checkout-1']])
+    expect(swell.cart.get).not.toHaveBeenCalled()
+    expect(store.cart).toEqual({ items: [line] })
+  })
+
+  it('reads the current cart without a checkout id', async () => {
+    swell.cart.get.mockResolvedValue({ items: [line] })
+    const store = useCartStore()
+
+    await store.initializeCart()
+
+    expect(swell.cart.get).toHaveBeenCalledTimes(1)
+    expect(swell.cart.recover).not.toHaveBeenCalled()
+    expect(store.cart).toEqual({ items: [line] })
   })
 })
