@@ -43,7 +43,7 @@ export default {
       essential_description: 'Les cookies essentiels ne collectent pas de données personnelles et ne suivent pas le comportement des utilisateurs à des fins de marketing et sont fondamentaux pour offrir une expérience utilisateur transparente et sécurisée sur les sites Web.',
       performance: 'Performance',
       performance_description: 'Les cookies de performance collectent des données sur l\'utilisation du site Web (par exemple, les pages vues) à des fins d\'analyse et d\'amélioration du site.',
-      personalisation: 'Personalisation',
+      personalisation: 'Personnalisation',
       personalisation_description: 'Les cookies de personnalisation personnalisent l\'expérience utilisateur en fonction des préférences, mais ne sont pas utilisés à des fins de marketing ou de partage de données.'
     }
   },
@@ -58,7 +58,7 @@ export default {
   },
   error: {
     title: 'Une erreur est survenue',
-    home: 'Retour à l\'acceuil',
+    home: 'Retour à l\'accueil',
     notFound: {
       text: 'Page introuvable'
     }

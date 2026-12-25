@@ -23,5 +23,6 @@ defineProps<{ error?: NuxtError }>()
 
 const mainStore = useMainStore()
 
-const goHome = () => clearError({ redirect: '/' })
+// The language is read from the URL: an error can come before i18n is set up
+const goHome = () => clearError({ redirect: /^\/en(\/|$)/.test(window.location.pathname) ? '/en' : '/' })
 </script>

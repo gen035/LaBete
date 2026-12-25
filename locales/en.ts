@@ -45,7 +45,7 @@ export default {
       essential_description: 'Essential cookies do not collect personal data or track user behavior for marketing purposes and are fundamental for delivering a seamless and secure user experience on websites.',
       performance: 'Performance cookies',
       performance_description: 'Performance cookies collect data on website usage (e.g., page views) for analysis and site improvement.',
-      personalisation: 'Personalisation cookies',
+      personalisation: 'Personalization cookies',
       personalisation_description: 'Personalization cookies customize user experiences based on preferences but are not used for marketing or data sharing.'
     }
   },
