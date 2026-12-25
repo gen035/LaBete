@@ -25,7 +25,7 @@ No ESLint script is defined.
 
 ## Layout
 
-- `pages/` – routes. Each page calls `defineI18nRoute({ paths: { fr, en } })` (i18n `customRoutes: 'page'`), e.g. `/produits/produit/[slug]` ↔ `/products/product/[slug]`. Add both paths for every new page.
+- `pages/` – routes. Each page calls `defineI18nRoute({ paths: { fr, en } })` (i18n `customRoutes: 'page'`), e.g. `/produits/produit/[slug]` ↔ `/products/product/[slug]`. Add both paths for every new page. `app.vue` sets `<html lang>`, the canonical link and the hreflang links from these paths (`error.vue` sets the language itself); don't set them in a page.
 - `components/` – auto-imported Vue components, all `<script setup lang="ts">`.
 - `stores/` – Pinia stores (`main`, `cart`, `product`). The `store/` dir is an empty Nuxt 2 leftover.
 - `composables/` – `useProductApi` (Swell product source switch), `usePriceFormat` (locale-aware CAD formatting).

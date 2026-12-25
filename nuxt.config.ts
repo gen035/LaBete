@@ -62,6 +62,8 @@ export default defineNuxtConfig({
   i18n: {
     // Resolve `langDir` from the project root instead of the default `i18n/`
     restructureDir: '.',
+    // Canonical and hreflang links always point to production, also on previews
+    baseUrl: 'https://www.la-bete.com',
     customRoutes: 'page',
     compilation: {
       strictMessage: false,
