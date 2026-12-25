@@ -1,10 +1,11 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, ref, watch, type App } from 'vue'
-import { createMemoryHistory, createRouter, RouterLink, useRoute } from 'vue-router'
+import { createMemoryHistory, createRouter, RouterLink, useRoute, type RouteLocationNormalizedLoaded } from 'vue-router'
 import MobileBar from '~/components/MobileBar.vue'
 import MobileNav from '~/components/MobileNav.vue'
 import SocialLinks from '~/components/SocialLinks.vue'
+import { useNavCurrent } from '~/composables/useNavCurrent'
 import en from '~/locales/en'
 import fr from '~/locales/fr'
 import { useMainStore } from '~/stores/main'
@@ -26,10 +27,11 @@ beforeEach(() => {
   setActivePinia(createPinia())
   useMainStore().$patch({ settings })
   cart = { getCartProductsCount: 0, setCartOpened: vi.fn() }
-  for (const [name, value] of Object.entries({ computed, ref, watch, onMounted, onBeforeUnmount, useRoute, useMainStore })) {
+  for (const [name, value] of Object.entries({ computed, ref, watch, onMounted, onBeforeUnmount, useRoute, useMainStore, useNavCurrent })) {
     vi.stubGlobal(name, value)
   }
   vi.stubGlobal('useCartStore', () => cart)
+  vi.stubGlobal('useRouteBaseName', () => (route: RouteLocationNormalizedLoaded) => route.params.page)
 })
 
 afterEach(() => {
@@ -90,7 +92,19 @@ describe('MobileNav', () => {
   it('marks only the current page', async () => {
     const { dialog } = await mountNav('fr', '/fr/brand')
 
+    expect(links(dialog, 'nav a[aria-current]')).toEqual([['La marque', '/fr/brand']])
     expect(links(dialog, 'nav a[aria-current="page"]')).toEqual([['La marque', '/fr/brand']])
+  })
+
+  it.each([
+    ['products-category', 'Boutique', '/fr/products'],
+    ['products-product-slug', 'Boutique', '/fr/products'],
+    ['blog-slug', 'Blogue', '/fr/blog'],
+  ])('marks the section of %s, without calling it the current page', async (page, label, href) => {
+    const { dialog } = await mountNav('fr', `/fr/${page}`)
+
+    expect(links(dialog, 'nav a[aria-current]')).toEqual([[label, href]])
+    expect(dialog.querySelector('nav a[aria-current]')!.getAttribute('aria-current')).toBe('true')
   })
 
   it.each([[0, false], [2, true]])('with %i products, shows the cart dot: %s', async (count, shown) => {

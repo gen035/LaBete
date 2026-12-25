@@ -33,6 +33,10 @@ export default {
       text: 'Find La Bête at craft shows and markets throughout the year.',
       button: 'See our events'
     },
+    press: {
+      title: 'Press',
+      text: 'Download our press kit and logo.'
+    },
     alt: 'Woman wearing a La Bête bracelet and earrings, phone in hand'
   },
   cookie: {

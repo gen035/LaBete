@@ -1,4 +1,4 @@
-import { computed, createApp, h, useId } from 'vue'
+import { computed, createApp, h, ref, useId } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { describe, expect, it, vi } from 'vitest'
 import Footer from '~/components/Footer.vue'
@@ -14,6 +14,8 @@ const settings = {
   linkedin_link: { url: 'https://linkedin.test' },
 }
 
+const downloads = [{ url: 'https://cdn.test/press.zip', name: 'Press Kit', action: 'Download' }]
+
 function footerApp(locale: 'fr' | 'en', storeSettings: object | null = settings, setCookiePreferencesModal = vi.fn()) {
   const messages = { fr, en }[locale]
   const translate = (key: string) =>
@@ -24,6 +26,7 @@ function footerApp(locale: 'fr' | 'en', storeSettings: object | null = settings,
   vi.stubGlobal('useI18n', () => ({ t: translate, tm: translate, rt: (message: string) => message }))
   vi.stubGlobal('useLocalePath', () => (route: string) => `/${locale}/${route}`)
   vi.stubGlobal('useMainStore', () => ({ settings: storeSettings, setCookiePreferencesModal }))
+  vi.stubGlobal('usePressKit', () => ({ data: ref(storeSettings ? downloads : []) }))
 
   const app = createApp(Footer)
   Object.assign(app.config.globalProperties, { $t: translate })
@@ -53,7 +56,10 @@ describe('Footer', () => {
       labels.map((label, index) => [label, `/${locale}/${routes[index]}`])
 
     expect(links(first!, 'a')).toEqual(expected(discover, ['products', 'creations', 'videos', 'blog']))
-    expect(links(second!, 'a')).toEqual(expected(brand, ['brand', 'artist', 'events', 'contact']))
+    expect(links(second!, 'a')).toEqual([
+      ...expected(brand, ['brand', 'artist', 'events', 'contact']),
+      ['Press Kit', 'https://cdn.test/press.zip'],
+    ])
   })
 
   it('omits a social network that has no URL', async () => {

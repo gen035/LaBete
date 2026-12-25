@@ -28,7 +28,7 @@ No ESLint script is defined.
 - `pages/` – routes. Each page calls `defineI18nRoute({ paths: { fr, en } })` (i18n `customRoutes: 'page'`), e.g. `/produits/produit/[slug]` ↔ `/products/product/[slug]`. Add both paths for every new page. `app.vue` sets `<html lang>`, the canonical link and the hreflang links from these paths (`error.vue` sets the language itself); don't set them in a page.
 - `components/` – auto-imported Vue components, all `<script setup lang="ts">`.
 - `stores/` – Pinia stores (`main`, `cart`, `product`). The `store/` dir is an empty Nuxt 2 leftover.
-- `composables/` – `useProductApi` (Swell product source switch), `usePriceFormat` (locale-aware CAD formatting).
+- `composables/` – `useProductApi` (Swell product source switch), `usePriceFormat` (locale-aware CAD formatting), `useNavCurrent` (`aria-current` of menu links, by section), `usePressKit` (press downloads of the Prismic `contact` document, for the footer).
 - `utils/` – `productSeo.ts` (meta/JSON-LD), `swellImage.ts` (`withSwellImageWidth`), `eventDates.ts` (Montreal calendar days), `contactChannel.ts`, `focus.ts`.
 - `types/` – shared types. `prismic.ts`: one `…Data` / `…Document` pair per Prismic custom type, written by hand and wired into `$prismic.client`; update it when a model changes in Prismic, the compiler cannot notice. Pass the type for linked documents: `getByID<SeoDocument>(id, { lang: '*' })`. `swell.ts`: `Product`, `ProductListResponse`, `Category`, `Cart`, `CartItem`. `v-lazy-image.d.ts`: that package ships no types.
 - `server/api/products/` + `server/utils/swellBackend.ts` – preview-only Swell Backend API proxy.

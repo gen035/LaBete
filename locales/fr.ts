@@ -31,6 +31,10 @@ export default {
       text: 'Retrouvez La Bête dans les salons et marchés d’artisans tout au long de l’année.',
       button: 'Voir nos événements'
     },
+    press: {
+      title: 'Espace presse',
+      text: 'Téléchargez notre documentation et notre logo.'
+    },
     alt: 'Femme portant un bracelet et des boucles d’oreilles La Bête, téléphone à la main'
   },
   cookie: {

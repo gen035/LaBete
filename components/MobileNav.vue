@@ -13,7 +13,7 @@
       <nav>
         <ul>
           <li v-for="link in links" :key="link.name">
-            <NuxtLink :to="localePath(link.name)" class="mobile-nav__link">
+            <NuxtLink :to="localePath(link.name)" class="mobile-nav__link" :aria-current="navCurrent(link.name)">
               <span class="mobile-nav__label">{{ link.text }}</span>
               <i class="fa-solid fa-chevron-right mobile-nav__chevron" aria-hidden="true"></i>
             </NuxtLink>
@@ -59,6 +59,7 @@ const mainStore = useMainStore()
 const cartStore = useCartStore()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
+const navCurrent = useNavCurrent()
 const { locale, tm, rt } = useI18n()
 const route = useRoute()
 const dialog = ref<HTMLDialogElement>()
