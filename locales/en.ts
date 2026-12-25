@@ -5,6 +5,8 @@ export default {
     already: 'This product is already in your cart',
     addToCart: 'Add',
     addToCartPending: 'Adding to cart...',
+    addFailed: 'This product could not be added to your cart. Please try again.',
+    removeFailed: 'This product could not be removed from your cart. Please try again.',
     checkout: 'Checkout',
     delete: 'Remove',
     empty: 'No product in your cart',
