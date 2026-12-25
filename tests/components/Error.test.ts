@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, h } from 'vue'
+import { computed, createApp, h, ref } from 'vue'
 import ErrorPage from '~/error.vue'
 
 afterEach(() => {
@@ -17,6 +17,9 @@ describe('Error page', () => {
     const clearError = vi.fn()
     vi.stubGlobal('clearError', clearError)
     vi.stubGlobal('useMainStore', () => ({ settings: null }))
+    vi.stubGlobal('computed', computed)
+    vi.stubGlobal('useHead', () => {})
+    vi.stubGlobal('useLocaleHead', () => ref({ htmlAttrs: {} }))
     window.history.pushState({}, '', from)
     const app = createApp(ErrorPage)
     app.config.globalProperties.$t = (key: string) => key

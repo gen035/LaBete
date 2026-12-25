@@ -23,6 +23,10 @@ defineProps<{ error?: NuxtError }>()
 
 const mainStore = useMainStore()
 
+// `app.vue`, which sets the language of every other page, is not rendered here
+const localeHead = useLocaleHead({ dir: false, seo: false })
+useHead(computed(() => ({ htmlAttrs: localeHead.value.htmlAttrs })))
+
 // The language is read from the URL: an error can come before i18n is set up
 const goHome = () => clearError({ redirect: /^\/en(\/|$)/.test(window.location.pathname) ? '/en' : '/' })
 </script>
