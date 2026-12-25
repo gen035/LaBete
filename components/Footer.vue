@@ -30,6 +30,18 @@
           <li v-for="route in group.routes" :key="route">
             <NuxtLink :to="localePath(route)" class="footer__link">{{ labels[route] }}</NuxtLink>
           </li>
+          <template v-if="group.press">
+            <li v-for="file in downloads" :key="file.url">
+              <a
+                :href="file.url"
+                class="footer__link"
+                data-track=""
+                data-track-category="footer"
+                data-track-action="download"
+                :data-track-label="file.name.toLowerCase()"
+              >{{ file.name }}</a>
+            </li>
+          </template>
         </ul>
       </nav>
 
@@ -64,8 +76,8 @@
 
 <script setup lang="ts">
 const linkGroups = [
-  { title: 'footer.discover', routes: ['products', 'creations', 'videos', 'blog'] },
-  { title: 'footer.brand', routes: ['brand', 'artist', 'events', 'contact'] },
+  { title: 'footer.discover', routes: ['products', 'creations', 'videos', 'blog'], press: false },
+  { title: 'footer.brand', routes: ['brand', 'artist', 'events', 'contact'], press: true },
 ]
 
 const policies = [
@@ -77,6 +89,7 @@ const policies = [
 const mainStore = useMainStore()
 const localePath = useLocalePath()
 const { t, tm, rt } = useI18n()
+const { data: downloads } = usePressKit()
 const id = useId()
 const year = new Date().getFullYear()
 
