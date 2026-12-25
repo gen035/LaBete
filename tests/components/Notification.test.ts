@@ -68,6 +68,7 @@ describe('Notification', () => {
     expect(announced(inside)).toBe(true)
 
     cart.notifyError('cart.addFailed')
+    await nextTick()
     cart.setCartOpened(false)
     await nextTick()
     expect(announced(page)).toBe(false)
@@ -75,6 +76,21 @@ describe('Notification', () => {
     cart.notifyError('cart.addFailed')
     await nextTick()
     expect(announced(page)).toBe(true)
+  })
+
+  it('announces a repeated message again, and keeps focus on its close button', async () => {
+    const { cart, root, close } = await mountMessage(false)
+    const first = root.querySelector('[role="alert"]')
+    close.focus()
+
+    cart.notifyError('cart.addFailed')
+    await nextTick()
+    await nextTick()
+
+    const second = root.querySelector('[role="alert"]')
+    expect(second).not.toBeNull()
+    expect(second).not.toBe(first)
+    expect(document.activeElement).toBe(second!.querySelector('.btn-close'))
   })
 
   it('closes without closing the drawer, and gives focus back where it came from', async () => {

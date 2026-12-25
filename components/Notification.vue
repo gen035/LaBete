@@ -1,7 +1,7 @@
 <template>
   <div ref="root" :class="['notification', { 'notification--in-cart': inCart }]" @focusin="onFocusin">
-    <!-- Keyed: a new message after a silent one is inserted as a new alert, which gets announced. -->
-    <div v-if="show" :key="String(isCarried)" :class="`alert alert-${type} alert-dismissible fade show`" :role="isCarried ? undefined : 'alert'">
+    <!-- Keyed: each new message, even a repeated one, is inserted as a new alert, which gets announced. -->
+    <div v-if="show" :key="sequence" :class="`alert alert-${type} alert-dismissible fade show`" :role="isCarried ? undefined : 'alert'">
       {{$t(`${text}`)}}
       <!-- A pointer must leave focus where it is, in the cart drawer for one. -->
       <button v-if="dismissible" type="button" class="btn-close" @mousedown.prevent @click="clear" :aria-label="$t('header.close')"></button>
@@ -34,6 +34,18 @@ watch(() => cartStore.getCartOpened, () => { carried.value = notification.value 
 const isCarried = computed(() => carried.value === notification.value)
 
 const root = ref<HTMLElement>()
+
+const sequence = ref(0)
+// Runs before the render that replaces the alert, which would drop a focused close button.
+watch(notification, async () => {
+  sequence.value++
+  const focused = document.activeElement
+  if (!focused || !root.value?.contains(focused)) return
+  const ring = focused.matches(':focus-visible')
+  await nextTick()
+  const button = root.value?.querySelector<HTMLElement>('.btn-close')
+  if (button) focusWithRing(button, ring)
+})
 
 // On a short screen the drawer scrolls as a whole, and a message can appear out of view.
 watch(notification, async () => {
