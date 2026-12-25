@@ -358,6 +358,7 @@ describe('Cart drawer states', () => {
     expect(text(root, '.cart__shipping-text')).toBe(message)
     expect(rows(root)).toContainEqual(['cart.shipping', shipping])
     expect(root.querySelector<HTMLElement>('.cart__progress-fill')!.style.width).toBe(width)
+    expect(root.querySelector<HTMLButtonElement>('.cart__checkout')!.disabled).toBe(false)
   })
 
   it('shows a discount in its own row and on its line', async () => {
@@ -412,17 +413,29 @@ describe('Cart drawer states', () => {
   it.each([
     ['no product', undefined],
     ['no slug', { name: 'Ancien bijou', stock_level: 1 }],
-  ])('keeps a line with %s removable, without a link', async (_kind, product) => {
-    items = [{ ...line('line-1'), product: product as ReturnType<typeof line>['product'] }]
+  ])('blocks checkout until a line with %s is removed', async (_kind, product) => {
+    items = [{ ...line('line-1'), product: product as ReturnType<typeof line>['product'] }, line('line-2')]
+    totals = { sub_total: 225 }
     const { root } = await openCart()
+    const checkout = () => root.querySelector<HTMLButtonElement>('.cart__checkout')!
+    const gone = root.querySelector('.cart-line')!
 
-    expect(root.querySelector('.cart-line a')).toBeNull()
-    expect(root.querySelector('.cart-line__name')!.textContent!.trim()).toBe('cart.removed_product')
-    const remove = root.querySelector<HTMLButtonElement>('.cart-line__remove')!
+    expect(gone.querySelector('a')).toBeNull()
+    expect(gone.querySelector('.cart-line__name')!.textContent!.trim()).toBe('cart.removed_product')
+    expect(checkout().disabled).toBe(true)
+    expect(text(root, '.cart__blocked')).toBe('cart.unavailable_checkout')
+    expect(root.querySelector('.cart__shipping')).toBeNull()
+    expect(rows(root)).toContainEqual(['cart.shipping', 'cart.shipping_amount'])
+
+    const remove = gone.querySelector<HTMLButtonElement>('.cart-line__remove')!
     expect(remove.getAttribute('aria-label')).toBe('cart.delete cart.removed_product')
-
     remove.click()
+    await settle()
+
     expect(removeItem).toHaveBeenCalledWith('line-1')
+    expect(checkout().disabled).toBe(false)
+    expect(root.querySelector('.cart__blocked')).toBeNull()
+    expect(root.querySelector('.cart__shipping')).not.toBeNull()
   })
 
   it('opens the checkout page in the same tab', async () => {

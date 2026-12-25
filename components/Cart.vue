@@ -101,6 +101,7 @@ import CartLine from '~/components/CartLine.vue'
 import Notification from '~/components/Notification.vue'
 import { useUniquePieces } from '~/composables/useUniquePieces'
 import { useCartStore } from '~/stores/cart'
+import { isDeletedProduct } from '~/utils/cartLine'
 import { cartTotals } from '~/utils/cartTotals'
 import { focusWithRing } from '~/utils/focus'
 import type { CartItem } from '~/types/swell'
@@ -117,7 +118,7 @@ const uniqueIds = useUniquePieces(() => cartStore.getCartOpened && items.value.l
 
 // A line without a level is not known to be out of stock
 const isUnavailable = (item: CartItem) => item.product?.stock_level != null && item.product.stock_level <= 0
-const isCheckoutDisabled = computed(() => items.value.some(item => item.product && isUnavailable(item)))
+const isCheckoutDisabled = computed(() => items.value.some(item => isDeletedProduct(item) || isUnavailable(item)))
 
 function checkout() {
   const url = cartStore.getCart?.checkout_url

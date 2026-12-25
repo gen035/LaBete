@@ -37,6 +37,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { isDeletedProduct } from '~/utils/cartLine'
 import { withSwellImageWidth } from '~/utils/swellImage'
 import type { CartItem } from '~/types/swell'
 
@@ -56,8 +57,7 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const formatPrice = usePriceFormat()
 
-// A product deleted from the shop leaves its line behind, with no page to link to
-const exists = computed(() => !!props.item.product?.slug)
+const exists = computed(() => !isDeletedProduct(props.item))
 const name = computed(() => (exists.value && props.item.product?.name) || t('cart.removed_product'))
 const path = computed(() => localePath({ name: 'products-product-slug', params: { slug: props.item.product?.slug } }))
 // Twice the displayed width, for dense screens
