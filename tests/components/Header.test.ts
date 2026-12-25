@@ -10,6 +10,7 @@ const apps: App[] = []
 beforeEach(() => {
   setActivePinia(createPinia())
   vi.stubGlobal('useSwitchLocalePath', () => (code: string) => `/${code}`)
+  vi.stubGlobal('useNavCurrent', () => () => undefined)
 })
 
 afterEach(() => {
