@@ -33,7 +33,8 @@ beforeEach(() => {
   const globals = { computed, ref, watch, nextTick, onMounted, useId, useRoute }
   for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value)
   vi.stubGlobal('useI18n', () => ({ t: (key: string) => key }))
-  vi.stubGlobal('useLocalePath', () => (to: { params: { slug: string } }) => `/produits/produit/${to.params.slug}`)
+  vi.stubGlobal('useLocalePath', () => (to: 'products' | { params: { slug: string } }) =>
+    typeof to === 'string' ? '/produits' : `/produits/produit/${to.params.slug}`)
   vi.stubGlobal('usePriceFormat', () => String)
   vi.stubGlobal('useRuntimeConfig', () => ({ public: { swellPreview: false } }))
   vi.stubGlobal('useNuxtApp', () => ({
@@ -380,14 +381,21 @@ describe('Cart drawer states', () => {
     expect(root.querySelector('s')).toBeNull()
   })
 
-  it('offers only to keep shopping when empty', async () => {
+  it('offers only the shop when empty', async () => {
     items = []
-    const { root, cart } = await openCart()
+    const { root } = await openCart()
 
-    expect(text(root, '.cart__empty')).toBe('cart.empty')
-    expect(root.querySelector('.cart__shipping, .cart__totals, .cart__checkout')).toBeNull()
+    expect(text(root, '.cart__empty-title')).toBe('cart.empty')
+    expect(root.querySelector('.cart__shop')!.getAttribute('href')).toBe('/produits')
+    expect(root.querySelector('.cart__shipping, .cart__footer')).toBeNull()
+  })
 
-    root.querySelector<HTMLButtonElement>('.cart__continue')!.click()
+  it('closes from the shop link of the empty cart when already in the shop', async () => {
+    items = []
+    const { root, cart, open } = await mountCart('/produits')
+    await open()
+
+    root.querySelector<HTMLAnchorElement>('.cart__shop')!.click()
     expect(cart.getCartOpened).toBe(false)
   })
 

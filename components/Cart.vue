@@ -46,49 +46,54 @@
               :unique="uniqueIds.has(item.product_id ?? item.product?.id ?? '')"
               :removing="removingId === item.id"
               @remove="removeItem(item, $event)"
-              @open="onProductClick"
+              @open="onLinkClick"
             />
           </ul>
-          <p v-else class="cart__empty">{{ $t('cart.empty') }}</p>
+          <div v-else class="cart__empty">
+            <svg class="cart__empty-icon" viewBox="0 0 32 40" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M1.5 11.5h29l-2 27h-25zM9.5 11.5V8a6.5 6.5 0 0 1 13 0v3.5" />
+            </svg>
+            <h3 class="cart__empty-title">{{ $t('cart.empty') }}</h3>
+            <p class="cart__empty-text">{{ $t('cart.empty_text') }}</p>
+            <NuxtLink :to="shopPath" class="cart__shop" @click="onLinkClick($event, shopPath)">{{ $t('cart.empty_button') }}</NuxtLink>
+          </div>
         </div>
 
-        <div class="cart__footer">
-          <template v-if="items.length">
-            <dl class="cart__totals">
-              <div class="cart__row">
-                <dt>{{ $t('cart.subtotal') }}</dt>
-                <dd class="cart__amount">{{ formatPrice(totals.subtotal) }}</dd>
-              </div>
-              <div v-if="totals.discount" class="cart__row">
-                <dt>{{ $t('cart.promo') }}</dt>
-                <dd class="cart__amount">-{{ formatPrice(totals.discount) }}</dd>
-              </div>
-              <div class="cart__row">
-                <dt>{{ $t('cart.shipping') }}</dt>
-                <dd v-if="totals.freeShipping.qualifies && !isCheckoutDisabled" class="cart__free">{{ $t('cart.shipping_free') }}</dd>
-                <dd v-else class="cart__later">{{ $t('cart.shipping_amount') }}</dd>
-              </div>
-              <div class="cart__row">
-                <dt class="cart__later">{{ $t('cart.taxes') }}</dt>
-                <dd class="cart__later">{{ $t('cart.taxes_amount') }}</dd>
-              </div>
-              <div class="cart__row cart__row--total">
-                <dt>{{ $t('cart.total') }}</dt>
-                <dd class="cart__total">{{ formatPrice(totals.estimatedTotal) }}</dd>
-              </div>
-            </dl>
-            <p v-if="isCheckoutDisabled" :id="blockedId" class="cart__blocked">{{ $t('cart.unavailable_checkout') }}</p>
-            <button
-              type="button"
-              class="cart__checkout"
-              :disabled="isCheckoutDisabled"
-              :aria-describedby="isCheckoutDisabled ? blockedId : undefined"
-              @click="checkout"
-            >
-              <i class="fa-solid fa-lock" aria-hidden="true"></i>
-              {{ $t('cart.checkout') }}
-            </button>
-          </template>
+        <div v-if="items.length" class="cart__footer">
+          <dl class="cart__totals">
+            <div class="cart__row">
+              <dt>{{ $t('cart.subtotal') }}</dt>
+              <dd class="cart__amount">{{ formatPrice(totals.subtotal) }}</dd>
+            </div>
+            <div v-if="totals.discount" class="cart__row">
+              <dt>{{ $t('cart.promo') }}</dt>
+              <dd class="cart__amount">-{{ formatPrice(totals.discount) }}</dd>
+            </div>
+            <div class="cart__row">
+              <dt>{{ $t('cart.shipping') }}</dt>
+              <dd v-if="totals.freeShipping.qualifies && !isCheckoutDisabled" class="cart__free">{{ $t('cart.shipping_free') }}</dd>
+              <dd v-else class="cart__later">{{ $t('cart.shipping_amount') }}</dd>
+            </div>
+            <div class="cart__row">
+              <dt class="cart__later">{{ $t('cart.taxes') }}</dt>
+              <dd class="cart__later">{{ $t('cart.taxes_amount') }}</dd>
+            </div>
+            <div class="cart__row cart__row--total">
+              <dt>{{ $t('cart.total') }}</dt>
+              <dd class="cart__total">{{ formatPrice(totals.estimatedTotal) }}</dd>
+            </div>
+          </dl>
+          <p v-if="isCheckoutDisabled" :id="blockedId" class="cart__blocked">{{ $t('cart.unavailable_checkout') }}</p>
+          <button
+            type="button"
+            class="cart__checkout"
+            :disabled="isCheckoutDisabled"
+            :aria-describedby="isCheckoutDisabled ? blockedId : undefined"
+            @click="checkout"
+          >
+            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            {{ $t('cart.checkout') }}
+          </button>
           <button type="button" class="cart__continue" @click="close">{{ $t('cart.continue') }}</button>
         </div>
       </div>
@@ -111,6 +116,8 @@ const titleId = useId()
 const blockedId = useId()
 const drawer = ref<HTMLDialogElement>()
 const formatPrice = usePriceFormat()
+const localePath = useLocalePath()
+const shopPath = computed(() => localePath('products'))
 const route = useRoute()
 const items = computed(() => cartStore.getCartProducts)
 const totals = computed(() => cartTotals(cartStore.getCart))
@@ -125,7 +132,7 @@ function checkout() {
   if (url) window.open(url, '_self')
 }
 
-function onProductClick(event: MouseEvent, path: string) {
+function onLinkClick(event: MouseEvent, path: string) {
   // The link prevents default for the clicks it handles itself (not with a modifier key).
   // The page already open changes no route, so the watcher below would not close the cart.
   if (event.defaultPrevented && path === route.path) close()
