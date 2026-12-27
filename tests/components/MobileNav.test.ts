@@ -20,9 +20,11 @@ const settings = {
 const apps: App[] = []
 let cart: { getCartProductsCount: number, setCartOpened: (opened: boolean) => void }
 let now: number
+let switchPath: (code: string) => string
 
 beforeEach(() => {
   now = 1e12
+  switchPath = code => `/${code}/brand`
   vi.spyOn(Date, 'now').mockImplementation(() => now)
   setActivePinia(createPinia())
   useMainStore().$patch({ settings })
@@ -45,8 +47,8 @@ async function mountNav(locale: 'fr' | 'en' = 'fr', path = `/${locale}/index`) {
   const translate = (key: string) =>
     key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], messages)
   vi.stubGlobal('useI18n', () => ({ locale: ref(locale), t: translate, tm: translate, rt: (message: string) => message }))
-  vi.stubGlobal('useLocalePath', () => (name: string) => `/${locale}/${name}`)
-  vi.stubGlobal('useSwitchLocalePath', () => (code: string) => `/${code}/index`)
+  vi.stubGlobal('useLocalePath', () => (name: string, code: string = locale) => `/${code}/${name}`)
+  vi.stubGlobal('useSwitchLocalePath', () => (code: string) => switchPath(code))
 
   const router = createRouter({
     history: createMemoryHistory(),
@@ -167,6 +169,16 @@ describe('MobileNav', () => {
     await nextTick()
 
     expect(dialog.open).toBe(false)
+  })
+
+  it.each([
+    ['the translated page', (code: string) => `/${code}/brand`, ['/fr/brand', '/en/brand']],
+    ['each home page when there is no translation', () => '', ['/fr/index', '/en/index']],
+  ])('links the languages to %s', async (_case, path, hrefs) => {
+    switchPath = path
+    const { dialog } = await mountNav()
+
+    expect(links(dialog, '.mobile-nav__language a').map(([, href]) => href)).toEqual(hrefs)
   })
 
   it('omits a social network that has no URL', async () => {

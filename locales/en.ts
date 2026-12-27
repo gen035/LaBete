@@ -62,10 +62,32 @@ export default {
     }
   },
   error: {
-    title: 'An Error Occurred',
-    home: 'Back home',
+    title: 'Something went wrong',
+    text: 'The problem is on our side, not yours. Please try again in a few minutes.',
+    home: 'Back to home',
+    shop: 'Visit the shop',
     notFound: {
-      text: 'Page not found'
+      title: 'Page not found',
+      text: 'The link may be broken, or the page may have moved. Don’t worry: our jewellery is still here.'
+    },
+    suggestions: {
+      label: 'You may be looking for',
+      products: {
+        title: 'Shop',
+        text: 'Necklaces, earrings, bracelets and watches'
+      },
+      events: {
+        title: 'Events',
+        text: 'Where to meet Johanne in person'
+      },
+      artist: {
+        title: 'The Creator',
+        text: 'Johanne Champigny’s story'
+      },
+      contact: {
+        title: 'Contact',
+        text: 'A question? Write to us'
+      }
     }
   },
   event: {

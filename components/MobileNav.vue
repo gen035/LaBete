@@ -32,7 +32,7 @@
           <NuxtLink
             v-for="language in languages"
             :key="language.code"
-            :to="switchLocalePath(language.code)"
+            :to="languagePath(language.code)"
             :class="['mobile-nav__language-link', { 'is-active': language.code === locale }]"
             :lang="language.code"
             :aria-label="language.name"
@@ -68,6 +68,9 @@ const links = computed(() =>
   // vue-i18n types `tm` as a generic message value, not the array it returns
   (tm('nav.links') as { name: string, text: string }[]).map(link => ({ name: rt(link.name), text: rt(link.text) })),
 )
+
+// An unmatched address has no translation: go to the other language's home page
+const languagePath = (code: 'fr' | 'en') => switchLocalePath(code) || localePath('index', code)
 
 // Where focus goes back to on close, and whether it shows a ring (keyboard users only).
 let opener: HTMLElement | undefined
