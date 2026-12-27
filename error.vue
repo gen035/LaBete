@@ -68,8 +68,8 @@ onBeforeUnmount(() => {
   mainStore.setNavOpened(false)
 })
 
-// The language is read from the URL: an error can come before i18n is set up. On the server the request is
-// Nuxt's internal error one, and `ssrContext.url` holds the address the visitor asked for.
+// The home link takes its language from the URL, so it does not depend on the locale i18n was left with. On the
+// server the request is Nuxt's internal error one, and `ssrContext.url` holds the address the visitor asked for.
 const path = useNuxtApp().ssrContext?.url ?? window.location.pathname
 const home = /^\/en([/?#]|$)/.test(path) ? '/en' : '/'
 

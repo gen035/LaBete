@@ -5,6 +5,7 @@ import ProductPage from '~/pages/products/product/[slug].vue'
 
 const get = vi.fn()
 const fetchProductsBySlugs = vi.fn()
+const setRecommended = vi.fn()
 const product = { id: 'p1', name: 'Collier Gabon', slug: 'collier-gabon', price: 80, stock_level: 1, up_sells: [] }
 
 vi.mock('v-lazy-image', () => ({ default: () => null }))
@@ -12,6 +13,7 @@ vi.mock('v-lazy-image', () => ({ default: () => null }))
 beforeEach(() => {
   get.mockReset()
   fetchProductsBySlugs.mockReset()
+  setRecommended.mockReset()
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.stubGlobal('computed', computed)
   vi.stubGlobal('defineI18nRoute', () => {})
@@ -24,7 +26,7 @@ beforeEach(() => {
   vi.stubGlobal('useLocalePath', () => () => '/produits')
   vi.stubGlobal('usePriceFormat', () => (price: number) => `${price} $`)
   vi.stubGlobal('useProductApi', () => ({ get }))
-  vi.stubGlobal('useProductStore', () => ({ fetchProductsBySlugs, setRecommended: () => {}, getProductRecommended: null }))
+  vi.stubGlobal('useProductStore', () => ({ fetchProductsBySlugs, setRecommended, getProductRecommended: null }))
   vi.stubGlobal('useAsyncData', async (_key: string, handler: (nuxtApp: object) => Promise<unknown>) => {
     try {
       return { data: ref(await handler({ runWithContext: (fn: () => unknown) => fn() })), error: ref() }
@@ -72,5 +74,7 @@ describe('Product page', () => {
     fetchProductsBySlugs.mockRejectedValue(new TypeError('fetch failed'))
 
     expect(await render()).toContain('Collier Gabon</h1>')
+    // Or the previous product's recommendations would stay on screen
+    expect(setRecommended).toHaveBeenCalledWith(null)
   })
 })
