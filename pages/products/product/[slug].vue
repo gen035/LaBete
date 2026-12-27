@@ -1,5 +1,5 @@
 <template>
-  <section class="content product">
+  <section v-if="product" class="content product">
       <section class="container-lg">
         <a :href="productsPath" class="product__back" @click.prevent="goBack">
           <i class="fas fa-arrow-left" aria-hidden="true" />
@@ -7,7 +7,7 @@
         </a>
         <div class="row">
           <div class="col-md-6 col-lg-5 product__gallery">
-            <Carousel v-if="product && product.images && product.images.length > 0" :wrap-around="true" :items-to-show="1" :style="{ '--gallery-ratio': galleryRatio }">
+            <Carousel v-if="product.images && product.images.length > 0" :wrap-around="true" :items-to-show="1" :style="{ '--gallery-ratio': galleryRatio }">
               <Slide v-for="(image, index) in product.images" :key="index">
                 <!-- First photo is the LCP element: server-render it and fetch it first instead of lazy-loading a placeholder. -->
                 <img v-if="index === 0" :src="imageSrc(image.file?.url)" :srcset="imageSrcset(image.file?.url)" :sizes="IMAGE_SIZES" :alt="`${product.name} - ${index}`" fetchpriority="high"/>
@@ -23,12 +23,12 @@
             <img v-if="$i18n.locale === 'en'" src="~/assets/images/quebec_en.png" class="product__badge" />
           </div>
           <div class="col-md-6 offset-lg-1 product__detail d-lg-flex flex-lg-column">
-            <div v-if="product && !available" class="mb-2 product__price price price--sold">
+            <div v-if="!available" class="mb-2 product__price price price--sold">
               <span>{{$t('product.sold')}}</span>
             </div>
-            <h1 class="product__title">{{product?.name}}</h1>
-            <div class="product__description order-lg-2" v-html="product?.description" />
-            <div v-if="product && available" class="product__buy order-lg-1">
+            <h1 class="product__title">{{product.name}}</h1>
+            <div class="product__description order-lg-2" v-html="product.description" />
+            <div v-if="available" class="product__buy order-lg-1">
               <div v-if="!product.sale" class="product__price price">{{ formatPrice(Number(product.price)) }}</div>
               <div v-else class="product__price price price--sale">
                 <span>{{ formatPrice(Number(product.price)) }}</span>
@@ -86,28 +86,42 @@ const formatPrice = usePriceFormat()
 const productApi = useProductApi()
 const productStore = useProductStore()
 
-const { data: product } = useAsyncData(`product-${locale.value}-${route.params.slug}`, async (nuxtApp) => {
+const errorMessage = (err: unknown) => (err instanceof Error && err.message) || String(err)
+
+const { data: product, error } = await useAsyncData(`product-${locale.value}-${route.params.slug}`, async (nuxtApp) => {
+  let p
   try {
-    const p = await productApi.get(String(route.params.slug), {
+    p = await productApi.get(String(route.params.slug), {
       expand: ['cross_sells', 'up_sells']
     })
-
-    if (p) {
-      const upSells = Array.isArray(p.up_sells)
-        ? p.up_sells.filter(item =>
-          typeof item === 'object' && item !== null && !Array.isArray(item),
-        )
-        : []
-      // The store action calls composables; the await above dropped the Nuxt context on SSR.
-      await nuxtApp.runWithContext(() => productStore.fetchProductsBySlugs(upSells))
-    }
-
-    return p || null
   } catch (err) {
-    console.error('[product] Failed to fetch product:', (err instanceof Error && err.message) || String(err))
-    return null
+    console.error('[product] Failed to fetch product:', errorMessage(err))
+    throw err
   }
+
+  // Swell answers an unknown slug with no product rather than an error
+  if (!p) return null
+
+  const upSells = Array.isArray(p.up_sells)
+    ? p.up_sells.filter(item =>
+      typeof item === 'object' && item !== null && !Array.isArray(item),
+    )
+    : []
+  try {
+    // The store action calls composables; the await above dropped the Nuxt context on SSR.
+    await nuxtApp.runWithContext(() => productStore.fetchProductsBySlugs(upSells))
+  } catch (err) {
+    // The product loaded: show it without recommendations, not those of a previous product
+    console.error('[product] Failed to fetch related products:', errorMessage(err))
+    productStore.setRecommended(null)
+  }
+
+  return p
 })
+
+// A failure is not a 404: search engines would drop a product that is still sold
+if (error.value) throw createError({ statusCode: 502, statusMessage: 'Product unavailable', fatal: true })
+if (!product.value) throw createError({ statusCode: 404, statusMessage: 'Product not found', fatal: true })
 
 const available = computed(() => !!product.value && isInStock(product.value))
 
