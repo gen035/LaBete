@@ -6,10 +6,15 @@
     <PageLoader />
     <slot />
     <MobileNav />
-    <NewsletterModal />
+    <!-- No popup over an error page -->
+    <NewsletterModal v-if="!error" />
     <CookieModal />
     <CookiePreferencesModal />
-    <MessageModal />
+    <MessageModal v-if="!error" />
     <Footer />
   </div>
 </template>
+
+<script setup lang="ts">
+const error = useError()
+</script>
