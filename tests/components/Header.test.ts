@@ -7,9 +7,13 @@ import { useCartStore } from '~/stores/cart'
 
 const apps: App[] = []
 
+let switchPath: (code: string) => string
+
 beforeEach(() => {
   setActivePinia(createPinia())
-  vi.stubGlobal('useSwitchLocalePath', () => (code: string) => `/${code}`)
+  switchPath = code => `/${code}/contact`
+  vi.stubGlobal('useSwitchLocalePath', () => (code: string) => switchPath(code))
+  vi.stubGlobal('useNavCurrent', () => () => undefined)
 })
 
 afterEach(() => {
@@ -19,8 +23,8 @@ afterEach(() => {
 
 async function mountHeader(locale: 'fr' | 'en' = 'fr') {
   vi.stubGlobal('useI18n', () => ({ tm: () => [], rt: String }))
-  vi.stubGlobal('useLocalePath', () => (name: string) =>
-    ({ fr: { index: '/', contact: '/contact' }, en: { index: '/en', contact: '/en/contact' } })[locale][name as 'index'])
+  vi.stubGlobal('useLocalePath', () => (name: string, code: 'fr' | 'en' = locale) =>
+    ({ fr: { index: '/', contact: '/contact' }, en: { index: '/en', contact: '/en/contact' } })[code][name as 'index'])
 
   const router = createRouter({
     history: createMemoryHistory(),
@@ -46,6 +50,17 @@ describe('Header', () => {
     const { root } = await mountHeader(locale)
 
     expect(root.querySelector('.header__logo-wrapper a')!.getAttribute('href')).toBe(href)
+  })
+
+  it.each([
+    ['the translated page', (code: string) => `/${code}/contact`, ['/fr/contact', '/en/contact']],
+    ['each home page when there is no translation', () => '', ['/', '/en']],
+  ])('links the languages to %s', async (_case, path, hrefs) => {
+    switchPath = path
+    const { root } = await mountHeader()
+    const languages = [...root.querySelectorAll('.top-bar__list a')].slice(1)
+
+    expect(languages.map(link => link.getAttribute('href'))).toEqual(hrefs)
   })
 
   it('opens the cart from a button that holds focus, so the drawer can give it back', async () => {

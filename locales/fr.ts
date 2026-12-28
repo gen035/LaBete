@@ -31,6 +31,10 @@ export default {
       text: 'Retrouvez La Bête dans les salons et marchés d’artisans tout au long de l’année.',
       button: 'Voir nos événements'
     },
+    press: {
+      title: 'Espace presse',
+      text: 'Téléchargez notre documentation et notre logo.'
+    },
     alt: 'Femme portant un bracelet et des boucles d’oreilles La Bête, téléphone à la main'
   },
   cookie: {
@@ -58,9 +62,31 @@ export default {
   },
   error: {
     title: 'Une erreur est survenue',
-    home: 'Retour à l\'accueil',
+    text: 'Le problème vient de notre côté, pas du vôtre. Réessayez dans quelques minutes.',
+    home: 'Retour à l’accueil',
+    shop: 'Voir la boutique',
     notFound: {
-      text: 'Page introuvable'
+      title: 'Page introuvable',
+      text: 'Le lien est peut-être brisé, ou la page a été déplacée. Pas d’inquiétude\u00a0: nos bijoux, eux, sont toujours là.'
+    },
+    suggestions: {
+      label: 'Vous cherchiez peut-être',
+      products: {
+        title: 'Boutique',
+        text: 'Colliers, boucles d’oreilles, bracelets et montres'
+      },
+      events: {
+        title: 'Événements',
+        text: 'Où rencontrer Johanne en personne'
+      },
+      artist: {
+        title: 'La créatrice',
+        text: 'L’histoire de Johanne Champigny'
+      },
+      contact: {
+        title: 'Contact',
+        text: 'Une question? Écrivez-nous'
+      }
     }
   },
   filters: {

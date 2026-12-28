@@ -13,7 +13,7 @@
       <nav>
         <ul>
           <li v-for="link in links" :key="link.name">
-            <NuxtLink :to="localePath(link.name)" class="mobile-nav__link">
+            <NuxtLink :to="localePath(link.name)" class="mobile-nav__link" :aria-current="navCurrent(link.name)">
               <span class="mobile-nav__label">{{ link.text }}</span>
               <i class="fa-solid fa-chevron-right mobile-nav__chevron" aria-hidden="true"></i>
             </NuxtLink>
@@ -32,7 +32,7 @@
           <NuxtLink
             v-for="language in languages"
             :key="language.code"
-            :to="switchLocalePath(language.code)"
+            :to="languagePath(language.code)"
             :class="['mobile-nav__language-link', { 'is-active': language.code === locale }]"
             :lang="language.code"
             :aria-label="language.name"
@@ -59,6 +59,7 @@ const mainStore = useMainStore()
 const cartStore = useCartStore()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
+const navCurrent = useNavCurrent()
 const { locale, tm, rt } = useI18n()
 const route = useRoute()
 const dialog = ref<HTMLDialogElement>()
@@ -67,6 +68,9 @@ const links = computed(() =>
   // vue-i18n types `tm` as a generic message value, not the array it returns
   (tm('nav.links') as { name: string, text: string }[]).map(link => ({ name: rt(link.name), text: rt(link.text) })),
 )
+
+// An unmatched address has no translation: go to the other language's home page
+const languagePath = (code: 'fr' | 'en') => switchLocalePath(code) || localePath('index', code)
 
 // Where focus goes back to on close, and whether it shows a ring (keyboard users only).
 let opener: HTMLElement | undefined

@@ -202,15 +202,20 @@
     }
   }
 
-  &__events {
+  // Events, then press downloads.
+  &__band {
     padding: 48px 0;
 
     @include media-breakpoint-up(md) {
       padding: 64px 0;
     }
+
+    &--press {
+      border-top: 1px solid $border-subtle;
+    }
   }
 
-  &__events-layout {
+  &__band-layout {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -223,7 +228,7 @@
     }
   }
 
-  &__events-title {
+  &__band-title {
     margin: 0;
     color: $dark-grey;
     font-family: $font-serif;
@@ -235,7 +240,7 @@
     }
   }
 
-  &__events-text {
+  &__band-text {
     margin: 12px 0 0;
     color: $medium-grey;
     font-size: $text-base;

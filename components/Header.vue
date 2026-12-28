@@ -14,10 +14,10 @@
           </NuxtLink>
         </li>
         <li>
-          <NuxtLink :to="switchLocalePath('fr')">Français</NuxtLink>
+          <NuxtLink :to="languagePath('fr')">Français</NuxtLink>
         </li>
         <li>
-          <NuxtLink :to="switchLocalePath('en')">English</NuxtLink>
+          <NuxtLink :to="languagePath('en')">English</NuxtLink>
         </li>
       </ul>
     </div>
@@ -44,8 +44,7 @@
             >
               <NuxtLink
                 :to="localePath(link.name)"
-                active-class="active"
-                exact
+                :aria-current="navCurrent(link.name)"
               >
                 {{ link.text }}
               </NuxtLink>
@@ -71,7 +70,11 @@ const mainStore = useMainStore()
 const cartStore = useCartStore()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
+const navCurrent = useNavCurrent()
 const { tm, rt } = useI18n()
+
+// An unmatched address has no translation: go to the other language's home page
+const languagePath = (code: 'fr' | 'en') => switchLocalePath(code) || localePath('index', code)
 
 const promo = computed(() => mainStore.settings?.promo)
 

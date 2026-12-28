@@ -25,13 +25,14 @@ No ESLint script is defined.
 
 ## Layout
 
-- `pages/` – routes. Each page calls `defineI18nRoute({ paths: { fr, en } })` (i18n `customRoutes: 'page'`), e.g. `/produits/produit/[slug]` ↔ `/products/product/[slug]`. Add both paths for every new page.
+- `pages/` – routes. Each page calls `defineI18nRoute({ paths: { fr, en } })` (i18n `customRoutes: 'page'`), e.g. `/produits/produit/[slug]` ↔ `/products/product/[slug]`. Add both paths for every new page. `app.vue` sets `<html lang>`, the canonical link and the hreflang links from these paths (`error.vue` sets the language itself); don't set them in a page.
 - `components/` – auto-imported Vue components, all `<script setup lang="ts">`.
 - `stores/` – Pinia stores (`main`, `cart`, `product`). The `store/` dir is an empty Nuxt 2 leftover.
-- `composables/` – `useProductApi` (Swell product source switch), `usePriceFormat` (locale-aware CAD formatting).
+- `composables/` – `useProductApi` (Swell product source switch), `usePriceFormat` (locale-aware CAD formatting), `useNavCurrent` (`aria-current` of menu links, by section), `usePressKit` (press downloads of the Prismic `contact` document, for the footer).
 - `utils/` – `productSeo.ts` (meta/JSON-LD), `swellImage.ts` (`withSwellImageWidth`), `eventDates.ts` (Montreal calendar days), `contactChannel.ts`, `focus.ts`.
 - `types/` – shared types. `prismic.ts`: one `…Data` / `…Document` pair per Prismic custom type, written by hand and wired into `$prismic.client`; update it when a model changes in Prismic, the compiler cannot notice. Pass the type for linked documents: `getByID<SeoDocument>(id, { lang: '*' })`. `swell.ts`: `Product`, `ProductListResponse`, `Category`, `Cart`, `CartItem`. `v-lazy-image.d.ts`: that package ships no types.
 - `server/api/products/` + `server/utils/swellBackend.ts` – preview-only Swell Backend API proxy.
+- `server/error/` – static bilingual page for server errors: `handler.ts` (added before Nuxt's error handler in `nuxt.config.ts`, production builds only, 5xx HTML requests; also makes 5xx JSON uncacheable) and `page.ts` (self-contained HTML; its copy and colours repeat `locales/` and `_settings.scss`, so change them together). Its images are in `public/error/`. `plugins/error-page.server.ts` fails the render of `error.vue` when it, or the layout around it, throws, so a 404 that crashes gets this page too instead of a blank one.
 - `plugins/` – `01.swell.ts` (init swell-js, re-init on locale switch, provides `$swell`), `02.init.server.ts` (loads Swell categories + Prismic `settings`/`newslettermodal`/`message_modal` into the main store). No Bootstrap JS is loaded: the cart drawer, modals, mobile menu and previous-events year filter are handled by the components themselves, so `data-bs-*` attributes do nothing.
 - `locales/fr.ts`, `locales/en.ts` – UI strings; a key missing from either file is a type error.
 - `assets/styles/` – SCSS entry `application.scss`, in this order:

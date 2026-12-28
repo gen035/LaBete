@@ -41,7 +41,7 @@
           color: $dark-grey;
           text-decoration: none;
         }
-        &.active {
+        &[aria-current] {
           &::after {
             background-color: $gold;
             bottom: -4px;

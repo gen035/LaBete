@@ -55,10 +55,10 @@ html:has(.mobile-nav[open]) {
   font-size: $text-xl;
 }
 
-// Current page marker.
+// Current page or section marker.
 .mobile-nav__link,
 .mobile-nav__contact {
-  &[aria-current='page'] .mobile-nav__label::after {
+  &[aria-current] .mobile-nav__label::after {
     display: inline-block;
     width: 6px;
     height: 6px;

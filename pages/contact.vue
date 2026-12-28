@@ -64,19 +64,51 @@
           </div>
         </div>
       </div>
-      <div class="contact__events">
+      <div class="contact__band">
         <div class="container">
           <div class="row">
             <div class="col-lg-10 offset-lg-1">
-              <div class="contact__events-layout">
+              <div class="contact__band-layout">
                 <div>
-                  <h2 class="contact__events-title">{{ $t('contact.events.title') }}</h2>
-                  <p class="contact__events-text">{{ $t('contact.events.text') }}</p>
+                  <h2 class="contact__band-title">{{ $t('contact.events.title') }}</h2>
+                  <p class="contact__band-text">{{ $t('contact.events.text') }}</p>
                 </div>
                 <NuxtLink class="button-simple contact__events-button" :to="localePath('events')">
                   {{ $t('contact.events.button') }}
                 </NuxtLink>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div v-if="downloads.length" class="contact__band contact__band--press">
+        <div class="container">
+          <div class="row">
+            <div class="col-lg-10 offset-lg-1">
+              <h2 class="contact__band-title">{{ $t('contact.press.title') }}</h2>
+              <p class="contact__band-text">{{ $t('contact.press.text') }}</p>
+              <ul class="contact__cards">
+                <li v-for="file in downloads" :key="file.url">
+                  <a
+                    class="contact__card"
+                    :href="file.url"
+                    data-track=""
+                    data-track-category="contact"
+                    data-track-action="download"
+                    :data-track-label="file.name.toLowerCase()"
+                  >
+                    <span class="contact__icon" aria-hidden="true"><i class="fa-solid fa-file-zipper" /></span>
+                    <span class="contact__info">
+                      <strong class="contact__label">{{ file.name }}</strong>
+                    </span>
+                    <span class="contact__action">
+                      {{ file.action }}
+                      <i class="fa-solid fa-download" aria-hidden="true" />
+                    </span>
+                    <i class="contact__chevron fa-solid fa-download" aria-hidden="true" />
+                  </a>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
@@ -89,6 +121,7 @@
 import { asText } from '@prismicio/client'
 import type { ContactData, SeoDocument, WithSeo } from '~/types/prismic'
 import { contactChannel, type ContactChannel } from '~/utils/contactChannel'
+import { pressFiles } from '~/utils/pressFiles'
 
 defineI18nRoute({
   paths: {
@@ -142,6 +175,8 @@ const cards = computed(() => (content.value?.contact_items ?? [])
       text: asText(item.display_text ?? []) || asText(item.handle ?? [])
     }]
   }))
+
+const downloads = computed(() => pressFiles(content.value?.documents))
 
 useHead(computed(() => ({
   title: content.value?._seo?.title ? asText(content.value._seo.title) : 'La Bête',

@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 // unhead's link types omit the legacy `apple-touch-icon-precomposed` rel
 const precomposedIcon = 'apple-touch-icon-precomposed' as string as 'apple-touch-icon'
 
@@ -53,6 +55,17 @@ export default defineNuxtConfig({
     '~/plugins/02.init.server.ts',
   ],
 
+  hooks: {
+    // The static page for server errors goes before Nuxt's handler, which still answers everything else.
+    // Setting `nitro.errorHandler` instead would remove Nuxt's.
+    'nitro:config'(nitroConfig) {
+      nitroConfig.errorHandler = [
+        fileURLToPath(new URL('./server/error/handler', import.meta.url)),
+        ...[nitroConfig.errorHandler ?? []].flat(),
+      ]
+    },
+  },
+
   prismic: {
     endpoint: 'labete',
     preview: false,
@@ -62,6 +75,8 @@ export default defineNuxtConfig({
   i18n: {
     // Resolve `langDir` from the project root instead of the default `i18n/`
     restructureDir: '.',
+    // Canonical and hreflang links always point to production, also on previews
+    baseUrl: 'https://www.la-bete.com',
     customRoutes: 'page',
     compilation: {
       strictMessage: false,
