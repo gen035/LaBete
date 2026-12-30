@@ -38,7 +38,7 @@ No ESLint script is defined.
 - Cart amounts come from `cartTotals()`: subtotal `sub_total`, total `sub_total - discount_total`, never `grand_total` (includes taxes and shipping after a visit to checkout). `FREE_SHIPPING_THRESHOLD` (200) mirrors the Swell shipping rule for Canada; change both together.
 - `locales/fr.ts`, `locales/en.ts` – UI strings; a key missing from either file is a type error.
 - `assets/styles/` – SCSS entry `application.scss`, in this order:
-  - Bootstrap `functions`, then `config/_settings.scss`, then only the Bootstrap partials the templates use (utilities, root, reboot, type, containers, grid, form-check, alert, progress, close, transitions, helpers). Using a new Bootstrap component means adding its partial there first.
+  - Bootstrap `functions`, then `config/_settings.scss`, then only the Bootstrap partials the templates use (utilities, root, reboot, type, containers, grid, alert, progress, close, transitions, helpers). Using a new Bootstrap component means adding its partial there first.
   - `config/_settings.scss` holds every shared value: colours (brand gold `$gold: #bb9842`, `$color-alert`, `$overlay-bg`, …), fonts (`$font-sans`, `$font-serif`), font sizes (`$text-xs` … `$text-3xl`), `$radius`/`$radius-pill`, durations (`$duration-fast|base|slow`), z-index layers (`$z-*`), and the Bootstrap configuration (`$primary: $gold`, `$border-radius: $radius`, `$headings-font-family: $font-serif`). Because it loads before Bootstrap's variables, any name Bootstrap also defines (`$font-size-base`, `$transition-base`, `$red`, …) reconfigures Bootstrap: avoid those names unless that is the intent.
   - `base/`, then `modules/` (shared blocks `_dialog.scss`, `_price.scss` and `_pill.scss` first, then one partial per component; the cart drawer is `_cart.scss` and `_cart_line.scss`), then `specific/` (one partial per page).
   - Fonts (Assistant 400/600/700, PT Serif) load from Google Fonts via `<link>` tags in `nuxt.config.ts`, not a CSS `@import`.
@@ -78,10 +78,12 @@ No ESLint script is defined.
 - Format prices with `usePriceFormat()`, never by string concatenation.
 - SCSS (enforced by `yarn lint:sass`):
   - BEM class names: one block per component or page, `block__element--modifier` in kebab-case, `is-*` for state set from JS (e.g. `.pill.is-active`). The partial is named after its block (`.product-card` → `modules/_product_card.scss`); page partials go in `specific/`. Add new partials to `application.scss`.
-  - Shared helper classes used across components keep their names: `content`, `title-h1`, `title-h2`, `button-simple`. Use the shared blocks instead of new copies: `.dialog` (`__panel`, `__panel--split`, `__close`, `__image`, `__content`) for modals (the cart drawer has its own `.cart` block), `.price` (`--sale`, `--sold`, `__original`) for prices, `.pill` (`--light`, `is-active`) for rounded filter links/toggles.
+  - Shared helper classes used across components keep their names: `content`, `title-h1`, `title-h2`, `button-simple`. Use the shared blocks instead of new copies: `.dialog` (`__panel`, `__panel--split`, `__close`, `__image`, `__content`) for modals (the cart drawer and the cookie settings are native `<dialog>` elements with their own blocks, `.cart` and `.cookie-preferences`), `.price` (`--sale`, `--sold`, `__original`) for prices, `.pill` (`--light`, `is-active`) for rounded filter links/toggles.
   - Use tokens from `config/_settings.scss`, never literals: colours only in `config/` (no hex or named colours elsewhere), breakpoints with `@include media-breakpoint-up(sm|md|lg|xl)` (no raw `min-width`/`max-width`), durations with `$duration-*`, stacking with `$z-*`. Transition the properties that change, never `transition: all`.
   - Sass `@import` deprecation warnings from Bootstrap are silenced intentionally in `nuxt.config.ts`.
-- Google Analytics scripts load only when `VERCEL_ENV` is `production`.
+- Google Analytics loads only when `VERCEL_ENV` is `production` and the visitor has accepted performance cookies (`plugins/analytics.ts`).
+- Cookie choices are read and saved through `useCookieConsent()`: performance (Google Analytics), personalisation (`labete_language`), media (YouTube, asked in `VideoCard` when not accepted). A new optional cookie or embed must wait for its category. `labete_newsletter`, `labete_cookie_seen` and `swell-session` are essential.
+- Language links call `useLanguagePreference().choose()`; `middleware/language.global.ts` redirects (302) a later visit to that language, on the server only.
 
 ## Git workflow
 

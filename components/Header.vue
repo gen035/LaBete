@@ -14,10 +14,10 @@
           </NuxtLink>
         </li>
         <li>
-          <NuxtLink :to="languagePath('fr')">Français</NuxtLink>
+          <NuxtLink :to="languagePath('fr')" @click="chooseLanguage('fr')">Français</NuxtLink>
         </li>
         <li>
-          <NuxtLink :to="languagePath('en')">English</NuxtLink>
+          <NuxtLink :to="languagePath('en')" @click="chooseLanguage('en')">English</NuxtLink>
         </li>
       </ul>
     </div>
@@ -62,6 +62,7 @@
 </template>
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useLanguagePreference } from '~/composables/useLanguagePreference'
 import { useCartStore } from '~/stores/cart'
 import { useMainStore } from '~/stores/main'
 import { focusClicked } from '~/utils/focus'
@@ -71,6 +72,7 @@ const cartStore = useCartStore()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const navCurrent = useNavCurrent()
+const { choose: chooseLanguage } = useLanguagePreference()
 const { tm, rt } = useI18n()
 
 // An unmatched address has no translation: go to the other language's home page

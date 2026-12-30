@@ -52,17 +52,27 @@ export default {
     alt: 'Femme portant un bracelet et des boucles d’oreilles La Bête, téléphone à la main'
   },
   cookie: {
-    text: 'Ce site Web utilise des cookies pour vous garantir la meilleure expérience sur notre site. En continuant à utiliser ce site Web, vous consentez à l\'utilisation de cookies conformément à notre <a href="https://la-bete.com/politique-confidentialite" target="_blank">politique de confidentialité</a>.',
-    accept: 'Accepter',
-    params: 'Paramètres',
-    save: 'Sauvegarder',
+    title: 'Votre vie privée',
+    text: 'Nous utilisons des témoins (cookies) essentiels au bon fonctionnement du site et, avec votre accord, d’autres pour mesurer l’audience, retenir vos préférences et lire des vidéos. Voir notre',
+    policy: 'politique de confidentialité',
+    accept: 'Tout accepter',
+    refuse: 'Refuser',
+    refuse_all: 'Tout refuser',
+    customize: 'Personnaliser',
+    customize_more: 'mes choix',
+    settings: 'Paramètres des témoins',
+    intro: 'Choisissez les témoins que vous acceptez. Vous pourrez changer d’avis en tout temps avec le lien «\u00a0{link}\u00a0» au bas de chaque page.',
+    always: 'Toujours actifs',
+    save: 'Enregistrer mes choix',
     list: {
       essential: 'Essentiels',
       essential_description: 'Les cookies essentiels ne collectent pas de données personnelles et ne suivent pas le comportement des utilisateurs à des fins de marketing et sont fondamentaux pour offrir une expérience utilisateur transparente et sécurisée sur les sites Web.',
       performance: 'Performance',
       performance_description: 'Les cookies de performance collectent des données sur l\'utilisation du site Web (par exemple, les pages vues) à des fins d\'analyse et d\'amélioration du site.',
       personalisation: 'Personnalisation',
-      personalisation_description: 'Les cookies de personnalisation personnalisent l\'expérience utilisateur en fonction des préférences, mais ne sont pas utilisés à des fins de marketing ou de partage de données.'
+      personalisation_description: 'Les cookies de personnalisation retiennent la langue que vous choisissez pour vos prochaines visites. Ils ne sont pas utilisés à des fins de marketing ou de partage de données.',
+      media: 'Médias',
+      media_description: 'Les cookies de médias peuvent être déposés par YouTube lorsque vous regardez une vidéo sur le site. Sans votre accord, nous vous le demanderons avant la lecture.'
     }
   },
     blog: {
@@ -132,7 +142,9 @@ export default {
     ongoing: 'En cours'
   },
   video: {
-    play: 'Lire la vidéo'
+    play: 'Lire la vidéo',
+    consent: 'Cette vidéo vient de YouTube, qui peut déposer ses propres témoins. Votre accord vaudra pour toutes nos vidéos.',
+    allow: 'Autoriser et lire'
   },
   artist: {
     eyebrow: 'La créatrice'
