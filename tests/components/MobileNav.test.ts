@@ -32,6 +32,8 @@ beforeEach(() => {
   for (const [name, value] of Object.entries({ computed, ref, watch, onMounted, onBeforeUnmount, useRoute, useMainStore, useNavCurrent })) {
     vi.stubGlobal(name, value)
   }
+  vi.stubGlobal('useCookie', () => ref(null))
+  vi.stubGlobal('useState', () => ref(null))
   vi.stubGlobal('useCartStore', () => cart)
   vi.stubGlobal('useRouteBaseName', () => (route: RouteLocationNormalizedLoaded) => route.params.page)
 })

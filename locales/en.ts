@@ -54,17 +54,27 @@ export default {
     alt: 'Woman wearing a La Bête bracelet and earrings, phone in hand'
   },
   cookie: {
-    text: 'This website uses cookies to ensure you get the best experience on our site. By continuing to use this website, you consent to the use of cookies in accordance with our <a href="https://la-bete.com/en/privacy-policy">Privacy Policy.</a>',
-    accept: 'Accept',
-    params: 'Settings',
-    save: 'Save',
+    title: 'Your privacy',
+    text: 'We use cookies that are essential to the site and, with your consent, others to measure traffic, remember your preferences and play videos. See our',
+    policy: 'privacy policy',
+    accept: 'Accept all',
+    refuse: 'Decline',
+    refuse_all: 'Decline all',
+    customize: 'Customize',
+    customize_more: 'my choices',
+    settings: 'Cookie settings',
+    intro: 'Choose the cookies you accept. You can change your mind at any time with the “{link}” link at the bottom of every page.',
+    always: 'Always active',
+    save: 'Save my choices',
     list: {
       essential: 'Essential cookies',
       essential_description: 'Essential cookies do not collect personal data or track user behavior for marketing purposes and are fundamental for delivering a seamless and secure user experience on websites.',
       performance: 'Performance cookies',
       performance_description: 'Performance cookies collect data on website usage (e.g., page views) for analysis and site improvement.',
       personalisation: 'Personalization cookies',
-      personalisation_description: 'Personalization cookies customize user experiences based on preferences but are not used for marketing or data sharing.'
+      personalisation_description: 'Personalization cookies remember the language you choose for your next visits. They are not used for marketing or data sharing.',
+      media: 'Media cookies',
+      media_description: 'Media cookies may be set by YouTube when you watch a video on the site. Without your consent, we will ask before playing one.'
     }
   },
   blog: {
@@ -110,7 +120,9 @@ export default {
     ongoing: 'Ongoing'
   },
   video: {
-    play: 'Play video'
+    play: 'Play video',
+    consent: 'This video comes from YouTube, which may set its own cookies. Your consent will apply to all our videos.',
+    allow: 'Allow and play'
   },
   artist: {
     eyebrow: 'The Creator'
@@ -640,7 +652,11 @@ export default {
     }
 ],
   events: {
-    empty: "Currently, there are no upcoming events scheduled."
+    empty: {
+      eyebrow: 'Between shows',
+      title: 'No events are planned at the moment',
+      text: 'Until we meet, all the creations are still available online. A question about a piece? Johanne is happy to answer.'
+    }
   },
   product: {
     couleur: {

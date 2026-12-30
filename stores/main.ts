@@ -5,7 +5,6 @@ import type { Category } from '~/types/swell'
 export const useMainStore = defineStore('main', {
   state: () => ({
     categories:                   [] as Category[],
-    cookieModalOpened:            true,
     cookiePreferencesModalOpened: false,
     error:                        null as unknown,
     newsletter: {
@@ -20,7 +19,6 @@ export const useMainStore = defineStore('main', {
 
   actions: {
     setCategories(categories: Category[])        { this.categories = categories },
-    setCookieModal(v: boolean)                   { this.cookieModalOpened = v },
     setCookiePreferencesModal(v: boolean)        { this.cookiePreferencesModalOpened = v },
     setError(error: unknown)                     { this.error = error },
     setMessageOpened(v: boolean)                 { this.messageOpened = v },

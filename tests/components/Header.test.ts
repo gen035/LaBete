@@ -1,6 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, h, type App } from 'vue'
+import { createApp, h, type App, ref } from 'vue'
 import { createMemoryHistory, createRouter, RouterLink } from 'vue-router'
 import Header from '~/components/Header.vue'
 import { useCartStore } from '~/stores/cart'
@@ -14,6 +14,8 @@ beforeEach(() => {
   switchPath = code => `/${code}/contact`
   vi.stubGlobal('useSwitchLocalePath', () => (code: string) => switchPath(code))
   vi.stubGlobal('useNavCurrent', () => () => undefined)
+  vi.stubGlobal('useCookie', () => ref(null))
+  vi.stubGlobal('useState', () => ref(null))
 })
 
 afterEach(() => {

@@ -1,6 +1,9 @@
 .brand {
   .block {
     margin-bottom: 48px;
+    &:last-child {
+      margin-bottom: 0;
+    }
     .row {
       align-items: center;
       display: flex;
