@@ -1,6 +1,9 @@
 .return {
   p {
     margin-bottom: 15px;
+    &:last-child {
+      margin-bottom: 0;
+    }
     strong {
       font-weight: bold;
       margin-top: 15px;

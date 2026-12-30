@@ -9,7 +9,14 @@
               class="events__content"
           />
           <h2 class="events__heading">{{ content.title_upcoming?.[0]?.text }}</h2>
-          <div v-if="upcomingEvents.length === 0" class="events__empty">{{ $t('events.empty') }}</div>
+          <div v-if="upcomingEvents.length === 0" class="events__empty">
+            <img class="events__empty-photo" src="/events/booth.jpg" alt="" width="800" height="784" />
+            <div class="events__empty-body">
+              <p class="events__empty-eyebrow">{{ $t('events.empty.eyebrow') }}</p>
+              <h3 class="events__empty-title">{{ $t('events.empty.title') }}</h3>
+              <p class="events__empty-text">{{ $t('events.empty.text') }}</p>
+            </div>
+          </div>
           <Event
             v-for="(event, index) in upcomingEvents"
             :key="index"

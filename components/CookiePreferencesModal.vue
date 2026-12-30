@@ -1,115 +1,80 @@
 <template>
   <client-only>
-    <div>
-      <div
-          role="dialog"
-          class="dialog cookie-preferences"
-          v-if="mainStore.cookiePreferencesModalOpened"
-      >
-        <div class="dialog__panel cookie-preferences__panel">
-          <div class="cookie-preferences__header">
-            <h1>{{ $t('cookie.params') }}</h1>
-          </div>
+    <dialog ref="dialog" class="cookie-preferences" tabindex="-1" :aria-labelledby="titleId" @close="close">
+      <div v-if="mainStore.cookiePreferencesModalOpened" class="cookie-preferences__panel">
+        <div class="cookie-preferences__header">
+          <h2 :id="titleId" class="cookie-preferences__title">{{ $t('cookie.settings') }}</h2>
+          <button type="button" class="cookie-preferences__close" :aria-label="$t('header.close')" @click="close">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="cookie-preferences__body">
+          <p class="cookie-preferences__intro">{{ $t('cookie.intro', { link: $t('footer.cookies') }) }}</p>
 
           <div class="cookie-preferences__item">
-            <div class="cookie-preferences__text">
-              <h3>{{ $t('cookie.list.essential') }}</h3>
-              <p>{{ $t('cookie.list.essential_description') }}</p>
+            <div>
+              <h3 class="cookie-preferences__name">{{ $t('cookie.list.essential') }}</h3>
+              <p class="cookie-preferences__description">{{ $t('cookie.list.essential_description') }}</p>
             </div>
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" checked disabled>
-            </div>
+            <span class="cookie-preferences__always">{{ $t('cookie.always') }}</span>
           </div>
 
-          <div class="cookie-preferences__item">
-            <div class="cookie-preferences__text">
-              <h3>{{ $t('cookie.list.performance') }}</h3>
-              <p>{{ $t('cookie.list.performance_description') }}</p>
+          <div v-for="category in categories" :key="category" class="cookie-preferences__item">
+            <div>
+              <h3 class="cookie-preferences__name">
+                <label :for="`${id}-${category}`">{{ $t(`cookie.list.${category}`) }}</label>
+              </h3>
+              <p :id="`${id}-${category}-description`" class="cookie-preferences__description">{{ $t(`cookie.list.${category}_description`) }}</p>
             </div>
-            <div class="form-check form-switch">
-              <input
-                class="form-check-input"
-                type="checkbox"
-                v-model="perfEnabled"
-                id="perfCheck"
-                @change="setCookieCategory('LABETE_PRIVACY_PERF')"
-              >
-            </div>
+            <input
+              :id="`${id}-${category}`"
+              v-model="draft[category]"
+              type="checkbox"
+              role="switch"
+              class="cookie-preferences__switch"
+              :aria-describedby="`${id}-${category}-description`"
+            >
           </div>
 
-          <div class="cookie-preferences__item">
-            <div class="cookie-preferences__text">
-              <h3>{{ $t('cookie.list.personalisation') }}</h3>
-              <p>{{ $t('cookie.list.personalisation_description') }}</p>
-            </div>
-            <div class="form-check form-switch">
-              <input
-                class="form-check-input"
-                type="checkbox"
-                v-model="persoEnabled"
-                id="persoCheck"
-                @change="setCookieCategory('LABETE_PRIVACY_PERSO')"
-              >
-            </div>
-          </div>
+          <p class="cookie-preferences__policies">
+            <NuxtLink :to="localePath('cookie-policy')" @click="close">{{ $t('footer.policy.cookie') }}</NuxtLink>
+            ·
+            <NuxtLink :to="localePath('privacy-policy')" @click="close">{{ $t('footer.policy.privacy') }}</NuxtLink>
+          </p>
+        </div>
 
-          <CustomButton
-              @click="save"
-              :aria-label="$t('cookie.save')"
-              :text="$t('cookie.save')"
-              icon="fa-save"
-          />
+        <div class="cookie-preferences__footer">
+          <button type="button" class="button-simple button-simple--outline cookie-preferences__refuse" @click="refuseAll">{{ $t('cookie.refuse_all') }}</button>
+          <button type="button" class="button-simple button-simple--outline" @click="acceptAll">{{ $t('cookie.accept') }}</button>
+          <button type="button" class="button-simple cookie-preferences__save" @click="save(draft)">{{ $t('cookie.save') }}</button>
         </div>
       </div>
-    </div>
+    </dialog>
   </client-only>
 </template>
+
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useMainStore } from '~/stores/main'
+const categories = ['performance', 'personalisation', 'media'] as const
 
 const mainStore = useMainStore()
-const labeteCookieSeen = useCookie<boolean | null>('labete_cookie_seen', { maxAge: 365 * 24 * 60 * 60 })
-const labetePrivacyPerf = useCookie<boolean | null>('LABETE_PRIVACY_PERF', { maxAge: 365 * 24 * 60 * 60 })
-const labetePrivacyPerso = useCookie<boolean | null>('LABETE_PRIVACY_PERSO', { maxAge: 365 * 24 * 60 * 60 })
-// Cookies to clear when revoking consent categories
-const cookieGa = useCookie('_ga')
-const cookieGid = useCookie('_gid')
-const cookieGat = useCookie('_gat')
-const cookieI18n = useCookie('i18n_redirected')
-const cookieNewsletter = useCookie('labete_newsletter')
-const cookieSeen = useCookie('labete_cookie_seen')
+const localePath = useLocalePath()
+const id = useId()
+const titleId = useId()
+const dialog = ref<HTMLDialogElement>()
+const { choices, save, acceptAll, refuseAll } = useCookieConsent()
 
-// The switches start from the cookies, then keep their own state.
-const perfEnabled = ref(!!labetePrivacyPerf.value)
-const persoEnabled = ref(!!labetePrivacyPerso.value)
+// What the switches show; written to the cookies by "save" only.
+const draft = ref(choices())
 
-type Category = 'LABETE_PRIVACY_PERF' | 'LABETE_PRIVACY_PERSO'
+const close = () => mainStore.setCookiePreferencesModal(false)
 
-const deleteCookies = (category: Category) => {
-  if (category === 'LABETE_PRIVACY_PERF') {
-    cookieGa.value = null
-    cookieGid.value = null
-    cookieGat.value = null
-  } else {
-    cookieI18n.value = null
-    cookieNewsletter.value = null
-    cookieSeen.value = null
-  }
-}
-
-const setCookieCategory = (category: Category) => {
-  const consent = category === 'LABETE_PRIVACY_PERF' ? labetePrivacyPerf : labetePrivacyPerso
-  if (consent.value) {
-    consent.value = null
-    deleteCookies(category)
-  } else {
-    consent.value = true
-  }
-}
-
-const save = () => {
-  labeteCookieSeen.value = true
-  window.location.reload()
-}
+// Post: the panel is rendered. The browser gives focus back to the opener on close.
+watch(() => mainStore.cookiePreferencesModalOpened, (opened) => {
+  if (!opened) return dialog.value?.close()
+  draft.value = choices()
+  dialog.value?.showModal()
+  // Focusing the close button here would ring it after a tap in WebKit.
+  dialog.value?.focus({ preventScroll: true })
+}, { flush: 'post' })
 </script>

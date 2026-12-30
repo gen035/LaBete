@@ -1,5 +1,5 @@
 .artist {
-  padding: 32px 0 64px;
+  padding-top: 32px;
 
   @include media-breakpoint-up(md) {
     padding-top: 56px;
@@ -85,6 +85,10 @@
 
     p {
       margin: 0 0 18px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
     }
 
     // Opening paragraph as a lead.

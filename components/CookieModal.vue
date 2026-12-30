@@ -1,59 +1,40 @@
 <template>
   <client-only>
-    <div>
-      <div
-          role="dialog"
-          :aria-label="$t('cookie.text')"
-          class="cookie-banner"
-          v-if="mainStore.cookieModalOpened && !labeteCookieSeen"
-      >
-        <div class="cookie-banner__panel">
-          <div class="cookie-banner__content" v-html="$t('cookie.text')" />
-          <div class="cookie-banner__buttons">
-            <CustomButton
-                @click="accept"
-                :aria-label="$t('cookie.accept')"
-                :text="$t('cookie.accept')"
-                icon="fa-check"
-            />
-            <CustomButton
-                @click="openSettings"
-                :aria-label="$t('cookie.params')"
-                :text="$t('cookie.params')"
-                icon="fa-cog"
-            />
-          </div>
+    <section v-if="!seen" class="cookie-banner" :aria-labelledby="titleId">
+      <div class="container cookie-banner__layout">
+        <span class="cookie-banner__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5M8.5 8.5v.01M16 15.5v.01M12 12v.01M11 17v.01M7 14v.01" />
+          </svg>
+        </span>
+        <h2 :id="titleId" class="cookie-banner__title">{{ $t('cookie.title') }}</h2>
+        <p class="cookie-banner__text">
+          {{ $t('cookie.text') }}
+          <NuxtLink :to="localePath('privacy-policy')" class="cookie-banner__link">{{ $t('cookie.policy') }}</NuxtLink>.
+        </p>
+        <div class="cookie-banner__buttons">
+          <button type="button" class="button-simple" @click="acceptAll">{{ $t('cookie.accept') }}</button>
+          <button type="button" class="button-simple button-simple--outline" @click="refuseAll">{{ $t('cookie.refuse') }}</button>
+          <button type="button" class="cookie-banner__customize" @click="customize">
+            {{ $t('cookie.customize') }} <span class="cookie-banner__customize-more">{{ $t('cookie.customize_more') }}</span>
+          </button>
         </div>
       </div>
-    </div>
+    </section>
   </client-only>
 </template>
+
 <script setup lang="ts">
-import { useMainStore } from '~/stores/main'
+import { focusClicked } from '~/utils/focus'
 
 const mainStore = useMainStore()
-const labeteCookieSeen = useCookie<boolean | null>('labete_cookie_seen', { maxAge: 365 * 24 * 60 * 60 })
-const labetePrivacyPerf = useCookie<boolean | null>('LABETE_PRIVACY_PERF', { maxAge: 365 * 24 * 60 * 60 })
-const labetePrivacyPerso = useCookie<boolean | null>('LABETE_PRIVACY_PERSO', { maxAge: 365 * 24 * 60 * 60 })
+const localePath = useLocalePath()
+const titleId = useId()
+const { seen, acceptAll, refuseAll } = useCookieConsent()
 
-const forcePageReload = () => {
-  window.location.reload()
-}
-
-const setModalCookie = () => {
-  mainStore.setCookieModal(false)
-  labeteCookieSeen.value = true
-  forcePageReload()
-}
-
-const accept = () => {
-  labetePrivacyPerf.value = true
-  labetePrivacyPerso.value = true
-  setModalCookie()
-}
-
-const openSettings = () => {
-  mainStore.setCookieModal(false)
+// The banner stays behind the settings: closing them without a choice comes back to it.
+function customize(event: MouseEvent) {
+  focusClicked(event)
   mainStore.setCookiePreferencesModal(true)
 }
 </script>

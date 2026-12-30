@@ -13,6 +13,10 @@
       }
     }
   }
+  // "Show more" at the end of the list
+  .row:last-child > .button {
+    margin-bottom: 0;
+  }
   .no-products {
     h3 {
       text-transform: uppercase;

@@ -1,7 +1,19 @@
 .footer {
+  // The space under every page: pages add none of their own.
+  margin-top: 48px;
   border-top: 3px solid $gold;
   background-color: $beige;
   color: $dark-grey;
+
+  @include media-breakpoint-up(md) {
+    margin-top: 64px;
+  }
+
+  // These pages end in a full-width band, which touches the footer.
+  .home ~ &,
+  .events ~ & {
+    margin-top: 0;
+  }
 
   :focus-visible {
     outline: 2px solid $gold-dark;

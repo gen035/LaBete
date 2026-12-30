@@ -73,3 +73,19 @@
     color: $gold;
   }
 }
+
+// On a <button>, which has a border of its own.
+button.button-simple {
+  border: 1px solid $dark-grey;
+  font-size: $text-sm;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.button-simple--outline {
+  color: $dark-grey;
+  background: $white;
+  &:hover {
+    color: $gold-dark;
+  }
+}

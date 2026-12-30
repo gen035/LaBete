@@ -36,6 +36,7 @@
             :class="['mobile-nav__language-link', { 'is-active': language.code === locale }]"
             :lang="language.code"
             :aria-label="language.name"
+            @click="chooseLanguage(language.code)"
           >
             {{ language.code.toUpperCase() }}
           </NuxtLink>
@@ -48,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { useLanguagePreference } from '~/composables/useLanguagePreference'
 import { focusWithRing } from '~/utils/focus'
 
 const languages = [
@@ -60,6 +62,7 @@ const cartStore = useCartStore()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const navCurrent = useNavCurrent()
+const { choose: chooseLanguage } = useLanguagePreference()
 const { locale, tm, rt } = useI18n()
 const route = useRoute()
 const dialog = ref<HTMLDialogElement>()

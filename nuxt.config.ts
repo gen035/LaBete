@@ -35,12 +35,6 @@ export default defineNuxtConfig({
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=PT+Serif&family=Assistant:wght@400;600;700&display=swap' },
         { rel: 'stylesheet', href: '/font-awesome/css/all.min.css' },
       ],
-      script: [
-        ...(process.env.VERCEL_ENV?.toLowerCase() === 'production' ? [
-          { src: 'https://www.googletagmanager.com/gtag/js?id=G-TBQWHYP39H', async: true },
-          { src: '/ga.js', async: true },
-        ] : []),
-      ],
     },
   },
 
@@ -116,6 +110,7 @@ export default defineNuxtConfig({
       swellPublicKey: process.env.SWELL_PUBLIC_KEY,
       swellStoreId:   process.env.SWELL_STORE_ID,
       swellPreview:   process.env.VERCEL_ENV?.toLowerCase() !== 'production',
+      googleAnalyticsId: process.env.VERCEL_ENV?.toLowerCase() === 'production' ? 'G-TBQWHYP39H' : '',
     },
   },
 })

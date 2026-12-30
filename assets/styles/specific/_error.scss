@@ -113,10 +113,10 @@
   }
 
   &__suggestions {
-    padding: 32px 0 48px;
+    padding-top: 32px;
 
     @include media-breakpoint-up(lg) {
-      padding: 56px 0 80px;
+      padding-top: 56px;
     }
   }
 
