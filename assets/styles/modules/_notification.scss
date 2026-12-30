@@ -11,9 +11,17 @@
     left: auto;
   }
 
-  // Over the open drawer, below its close button.
-  &.is-over-cart {
-    top: 72px;
-    z-index: $z-cart-notification;
+  // Inside the open cart drawer, above the lines: a modal dialog hides the rest of the page.
+  &--in-cart {
+    position: static;
+    flex-shrink: 0;
+
+    .alert {
+      margin: 12px 16px 0;
+
+      @include media-breakpoint-up(md) {
+        margin: 16px 24px 0;
+      }
+    }
   }
 }
