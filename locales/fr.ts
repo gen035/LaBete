@@ -639,7 +639,11 @@ export default {
     }
 ],
   events: {
-    empty: "Actuellement, aucun événement n'est prévu."
+    empty: {
+      eyebrow: 'Entre deux salons',
+      title: 'Aucun événement n’est prévu pour l’instant',
+      text: 'En attendant de vous rencontrer, toutes les créations restent disponibles en ligne. Une question sur une pièce? Johanne vous répond avec plaisir.'
+    }
   },
   product: {
     couleur: {

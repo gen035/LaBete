@@ -640,7 +640,11 @@ export default {
     }
 ],
   events: {
-    empty: "Currently, there are no upcoming events scheduled."
+    empty: {
+      eyebrow: 'Between shows',
+      title: 'No events are planned at the moment',
+      text: 'Until we meet, all the creations are still available online. A question about a piece? Johanne is happy to answer.'
+    }
   },
   product: {
     couleur: {
